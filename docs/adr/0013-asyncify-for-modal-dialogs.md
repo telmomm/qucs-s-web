@@ -1,6 +1,6 @@
 # ADR-0013: Asyncify for modal dialogs
 
-- **Status:** Proposed (to be validated in Phase 1)
+- **Status:** Accepted. Validated in Phase 1: modal QMessageBox/QDialog work. Cost still to measure (Q4).
 - **Date:** 2026-11-27
 
 ## Context

@@ -26,7 +26,7 @@ set(qucs-suite_SOURCE_DIR "${UPSTREAM_DIR}")
 
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets LinguistTools)
 set(QT_VERSION ${Qt6Core_VERSION})
-message(STATUS "Qucs-S Web ${PROJECT_VERSION} / Qucs-S ${QUCS_VERSION} / Qt ${QT_VERSION}")
+message(STATUS "Qucs-S Web ${qucs-s-web_VERSION} / Qucs-S ${QUCS_VERSION} / Qt ${QT_VERSION}")
 
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
@@ -35,10 +35,19 @@ endif()
 
 option(QUCS_WEB_BUILD_ADAPTERS "Build qucs-s-web adapters" ON)
 
+if(EMSCRIPTEN)
+  # Qt for WASM has no QProcess. Force-include the facade into every C++ TU,
+  # before any other header, so upstream compiles unmodified (ADR-0014).
+  add_compile_options("SHELL:-include ${CMAKE_SOURCE_DIR}/adapters/process/qucsweb_qprocess_shim.h")
+endif()
+
 # --- Upstream GUI ---
 add_subdirectory("${UPSTREAM_DIR}/qucs" upstream-qucs)
 
 # --- Our code ---
+if(EMSCRIPTEN AND NOT QUCS_WEB_BUILD_ADAPTERS)
+  message(FATAL_ERROR "The WASM build needs the adapters (QProcess facade)")
+endif()
 if(QUCS_WEB_BUILD_ADAPTERS)
   add_subdirectory(adapters)
 endif()

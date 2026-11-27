@@ -1,6 +1,6 @@
 # ADR-0002: Qt for WebAssembly as interface technology
 
-- **Status:** Proposed, pending PoC (Gate G1)
+- **Status:** Accepted. Gate G1 passed on 2026-11-27 (docs/FEASIBILITY_REPORT.md)
 - **Date:** 2026-11-27
 
 ## Context

@@ -24,19 +24,21 @@ Last updated: 2026-11-27.
 | D12 | Modal dialogs (`QDialog::exec()`) | Link with **`-sASYNCIFY`** in the PoC | Upstream has at least 59 `exec()` calls in 25 files, plus static `QMessageBox` and `QFileDialog` helpers. The default Qt WASM build cannot re-enter the event loop. JSPI needs Qt built from source, so it is deferred. | [0013](adr/0013-asyncify-for-modal-dialogs.md) |
 | D13 | Does SpiceSharp/ngspice_wasm exist? | **No.** The repository returns "not found". Removed from the audit list. | `git ls-remote` on 2026-11-27 | none |
 | D15 | Public hosting (was Q10) | **https://github.com/telmomm/qucs-s-web** (personal account). Moving to an organisation later is possible: GitHub keeps redirects. | Owner decision, 2026-11-27 | none |
+| D16 | How does process-dependent upstream code compile on WASM? | **QProcess facade**, force-included, with a launcher extension point. 0 upstream patches for the 22 `QProcess` files. | First WASM build: all 15 failing TUs were QProcess-only | [0014](adr/0014-qprocess-facade.md) |
+| D17 | Docker image architecture | **Multi-arch** (native linux/arm64 on Apple Silicon, linux/amd64 in CI). No emulation. | Docker Desktop here: arm64, 4 GB RAM. aqt provides `linux_gcc_arm64` for 6.10.3. | [0012](adr/0012-docker-canonical-build.md) |
 | D14 | Status of wokwi/ngspice-wasm | Build scripts only (Docker + `minimal-ngspice` branch, `emsdk latest`, so not pinned). MIT licence. Last commit 2022-11-01. **Reference, not dependency.** | Repository inspection | none |
 
 ## Open questions (to close with evidence)
 
 | # | Question | Closed by | Evidence needed |
 |---|----------|-----------|-----------------|
-| Q1 | Does Qt PrintSupport build for WASM? Qt docs say "Printing is not supported", but upstream links `Qt6::PrintSupport`. | WP1 / WP2 | Configure result. Fallback: patch that makes printing optional under `#ifdef Q_OS_WASM` and offers PDF/SVG export through download. |
-| Q2 | Is the Qt Xml module shipped in the prebuilt WASM Qt? It is not on the "tested modules" list. | WP2 | Check `lib/cmake/Qt6Xml` in the installed kit |
-| Q3 | Does `QSvgWidget` (SvgWidgets) work? | WP2 | Smoke test |
-| Q4 | Asyncify vs JSPI: size and performance cost | WP2 (end) | Binary size and startup time, measured for both |
+| Q1 | Does Qt PrintSupport work on WASM? | WP2 | **Partly answered:** `Qt6PrintSupport` is shipped in the 6.10.3 WASM kit and upstream configures against it. Runtime printing is still expected to be a no-op (Qt docs), so offer PDF/SVG download instead. |
+| Q2 | ~~Is Qt Xml in the WASM kit?~~ **Closed: yes** (`lib/cmake/Qt6Xml` present in 6.10.3 wasm_singlethread) | | |
+| Q3 | Does `QSvgWidget` work? | WP2 | **Partly answered:** `Qt6SvgWidgets` is shipped. Rendering still to be checked in the smoke test. |
+| Q4 | Asyncify vs JSPI: size and performance cost. **Partly answered:** Asyncify works for every modal dialog tested so far. | WP2 (end) | Measure against a non-Asyncify build. Firefox startup is ~17 s. |
 | Q5 | How to persist projects: IDBFS or OPFS (Origin Private File System)? | WP3 | Data survives a reload in Chromium and Firefox |
-| Q6 | Remote API results format: raw ngspice rawfile, Qucs dataset (`.dat`), or both? | WP5 | Trace how `AbstractSpiceKernel` converts ngspice output into a Qucs dataset |
-| Q7 | Where to intercept simulation: replace `QProcess` inside `AbstractSpiceKernel`, or add a new kernel class? | WP1 → WP5 | Call-graph of `extsimkernels/` |
+| Q6 | ~~Results format~~ **Closed:** the native ngspice output files plus the log, with their original names. The client converts them with upstream `convertToQucsData`. | | [TECHNICAL_DESIGN §4](TECHNICAL_DESIGN.md) |
+| Q7 | Where to intercept simulation? **Answered:** only the `a_simProcess->start()` step in `Ngspice::slotSimulate` (ngspice.cpp:496-502) and the finished/output plumbing. Exact patch shape still open: provider pointer in the kernel vs. a `QProcess`-like facade. | WP5 | [TECHNICAL_DESIGN §4](TECHNICAL_DESIGN.md) |
 | Q8 | Can `qucsator_rf` (C++, no Qt) be compiled to WASM as a second local engine? | WP4 (optional) | Build attempt. This could be a cheaper first local engine than ngspice. |
 | Q9 | Backend stack: language, queue, database | WP6 (start) | Decide only after M3. Suggested default: Python (FastAPI) + Redis queue + PostgreSQL + rootless containers. |
 | Q10 | ~~Repository hosting~~ closed → D15. Project domain still open. | WP8 | Owner decision |

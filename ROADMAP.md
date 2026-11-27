@@ -28,30 +28,35 @@ The goal is evidence, not features. The output is
 [FEASIBILITY_REPORT.md](docs/FEASIBILITY_REPORT.md).
 
 ### 1.1 Reference desktop build
-- [ ] Build Qucs-S 26.1.1 natively (macOS, Qt 6.10.3) to get reference behaviour
-- [ ] Record native build steps in `docs/BUILDING.md#native-reference`
+- [x] Build Qucs-S 26.1.1 natively (macOS, Qt 6.10.3) to get reference behaviour (`build/native/qucs/qucs-s.app`)
+- [x] Record native build steps in `docs/BUILDING.md#native-reference` (needs the Xcode.app toolchain, see E1)
 
 ### 1.2 Toolchain
-- [ ] Build `docker/Dockerfile` (emsdk 4.0.7 + Qt 6.10.3 wasm_singlethread + host Qt)
-- [ ] Verify Qt Xml, PrintSupport, Svg and SvgWidgets are present in the WASM kit (Q1–Q3)
-- [ ] `scripts/verify-build.sh` checks versions against `toolchain.lock`
+- [~] Build `docker/Dockerfile` (emsdk 4.0.7 + Qt 6.10.3 wasm_singlethread + host Qt; multi-arch amd64/arm64)
+- [x] Verify Qt Xml, PrintSupport, Svg and SvgWidgets are present in the WASM kit (Q1–Q3)
+- [x] `scripts/verify-build.sh` checks versions against `toolchain.lock`
+- [x] Native development toolchain (emsdk + aqt) on macOS arm64
 
 ### 1.3 First compile, upstream unmodified
-- [ ] Superbuild configures only `qucs/` + `library/` (D11)
-- [ ] Run the configure and record every error in the feasibility report
-- [ ] Classify errors: CMake / missing module / unsupported API / link
+- [x] Superbuild configures only `qucs/` + `library/` (D11)
+- [x] Run the configure and record every error in the feasibility report
+- [x] Classify errors: CMake / missing module / unsupported API / link (E1–E9)
 
 ### 1.4 Minimal patches
-- [ ] `0001`: build only the GUI target and make PrintSupport optional
-- [ ] `0002`: `Q_OS_WASM` guards for `QLibrary`, Octave, `startDetached`
-- [ ] Link with `-sASYNCIFY`; preload `library/`
-- [ ] Each patch documented in `patches/README.md`
+- [x] ~~Build only the GUI target / optional PrintSupport~~: solved without patches (superbuild; PrintSupport is shipped)
+- [x] ~~`Q_OS_WASM` guards for process APIs~~: replaced by the QProcess facade (ADR-0014), with no patch
+- [x] `0001`/`0002`: no Qt objects or QSettings during static initialisation (runtime E8/E9)
+- [x] Qt WASM finalisation for the plain `add_executable` target (E7)
+- [x] Link with `-sASYNCIFY`; preload `library/`
+- [x] Each patch documented in `patches/README.md`
 
 ### 1.5 Run in the browser
-- [ ] `scripts/serve.sh` serves the build with correct MIME types
-- [ ] GUI renders in Chromium and Firefox
-- [ ] Basic interaction: menus, place a resistor, move it, open a dialog
-- [ ] Measure: `.wasm` size, load time, memory
+- [x] `scripts/serve.sh` serves the build with correct MIME types
+- [x] GUI renders in Chromium (MS Edge) and Firefox (Playwright `tests/smoke/`)
+- [x] Basic interaction: place a resistor, open/cancel its modal properties dialog
+- [~] Measure: `.wasm` size and load time done; memory pending
+
+**Gate G1 reached on 2026-11-27: continue** ([FEASIBILITY_REPORT.md](docs/FEASIBILITY_REPORT.md)).
 
 **Gate G1 (M1): does the original GUI start and react in the browser with
 reasonable patches?**
@@ -60,6 +65,9 @@ reasonable patches?**
 - No → stop and revise scope (PROJECT.md §20.1). Writing a custom editor is **not** a fallback.
 
 ## Phase 2: Editor & files (WP3) → **M2, M3**
+
+- [ ] Skip the desktop first-run dialogs on WASM (preconfigured settings; no "simulator not found" chain)
+- [ ] Investigate slow startup in Firefox (~17 s vs ~3 s in Edge)
 
 - [ ] Schematic editor smoke checklist: place, wire, edit properties, undo, zoom
 - [ ] Filesystem adapter: import a project (upload → MEMFS)
@@ -134,7 +142,7 @@ Optional for the product. Must never block Phases 2–4.
 
 | Milestone | Result | Phase | Status |
 |-----------|--------|-------|--------|
-| M1 | Qucs-S starts in the browser via WASM | 1 | ☐ |
+| M1 | Qucs-S starts in the browser via WASM | 1 | ☑ 2026-11-27 |
 | M2 | Schematic editor operational | 2 | ☐ |
 | M3 | Project created, saved and reopened | 2 | ☐ |
 | M4 | ngspice-WASM runs reference cases | 5 | ☐ |

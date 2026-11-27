@@ -20,4 +20,5 @@ Then add the file name to `series` and document it below.
 ## Index
 | Patch | Purpose | Files | Upstreamable | Since |
 |---|---|---|---|---|
-| — | none yet | | | |
+| 0001 | Do not read settings during static initialization (lazy `mousyMutationParams`/`keyboardMutationParams`) | `qucs/schematic_element.cpp` | Yes | 26.1.1 |
+| 0002 | Create the component property validator on first use (lazy `Val_CompProp`) | `qucs/qucs_actions.cpp` | Yes | 26.1.1 |

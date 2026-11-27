@@ -14,7 +14,7 @@ QT_VERSION=6.10.3
 # Prebuilt WebAssembly variant: singlethread first (no COOP/COEP needed).
 QT_WASM_ARCH=wasm_singlethread
 # Modules required by upstream qucs/CMakeLists.txt (qtbase covers Core/Gui/Widgets/Xml/PrintSupport).
-QT_MODULES="qtsvg"
+QT_MODULES=""   # qtsvg and qttools are part of the base install in 6.10 (aqt rejects "-m qtsvg")
 QT_HOST_ARCH=linux_gcc_64
 
 # --- Emscripten --------------------------------------------------------------

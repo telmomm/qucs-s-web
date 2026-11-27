@@ -4,16 +4,16 @@ Status values: Pending · Works · Partial · Broken · Excluded. Each "Works" n
 
 | Feature | Initial target | Status | Test | Notes |
 |---|---|---|---|---|
-| GUI start | Yes | Pending | `tests/smoke/` | M1 |
-| Schematic editor | Yes | Pending | | M2 |
-| Add components | Yes | Pending | | |
-| Edit properties | Yes | Pending | | Modal dialogs → Asyncify |
+| GUI start | Yes | **Works** (Edge, Firefox) | `tests/smoke/startup.spec.mjs` | M1. First-run shows 3 desktop dialogs |
+| Schematic editor | Yes | Partial | `tests/smoke/editor.spec.mjs` | M2 |
+| Add components | Yes | **Works** | `tests/smoke/editor.spec.mjs` | Resistor placed |
+| Edit properties | Yes | Partial | `tests/smoke/editor.spec.mjs` | Modal dialog opens/cancels (Asyncify). Editing values not yet tested |
 | Connect components | Yes | Pending | | |
 | Save schematic | Yes | Pending | | |
 | Open schematic | Yes | Pending | | |
 | Import/export project | Yes | Pending | | M3 |
 | Persistence across reload | Yes | Pending | | Q5 |
-| Component library | Evaluate | Pending | | `library/` preload ~4 MB |
+| Component library | Evaluate | Partial | | Palette renders. `library/` preloaded (3.8 MB) |
 | External models | Evaluate | Pending | | |
 | DC analysis | Yes, remote first | Pending | `tests/simulation/` | |
 | AC analysis | Yes, remote first | Pending | | |
@@ -32,6 +32,6 @@ Status values: Pending · Works · Partial · Broken · Excluded. Each "Works" n
 ## Browsers
 | Browser | Version | Status |
 |---|---|---|
-| Chromium-based | current | Pending |
-| Firefox | current | Pending |
+| Chromium-based | MS Edge (Playwright channel) | Works (M1) |
+| Firefox | Playwright Firefox 1.57 | Works (M1), slower start |
 | Safari | — | After validation |

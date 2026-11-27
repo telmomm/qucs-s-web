@@ -1,0 +1,16 @@
+{
+  "name": "qucs-s-web-smoke",
+  "private": true,
+  "description": "Browser smoke tests for the Qucs-S Web WASM build",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:edge": "playwright test --project=msedge",
+    "test:chromium": "playwright test --project=chromium",
+    "test:firefox": "playwright test --project=firefox"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.57.0"
+  }
+}

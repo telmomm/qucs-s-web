@@ -3,7 +3,7 @@
 | ADR | Title | Status |
 |-----|-------|--------|
 | [0001](0001-keep-qucs-s-as-upstream.md) | Keep Qucs-S as upstream | Accepted |
-| [0002](0002-qt-webassembly.md) | Qt for WebAssembly as interface technology | Proposed (PoC) |
+| [0002](0002-qt-webassembly.md) | Qt for WebAssembly as interface technology | Accepted (G1 passed) |
 | [0003](0003-decoupled-simulation.md) | Decoupled simulation | Proposed |
 | [0004](0004-remote-backend-primary.md) | Remote backend as main scaling mode | Proposed |
 | [0005](0005-ngspice-wasm-subproject.md) | ngspice-WASM as independent sub-project | Proposed |
@@ -14,6 +14,7 @@
 | [0010](0010-english-documentation.md) | English documentation | Accepted |
 | [0011](0011-upstream-submodule-and-patch-series.md) | Upstream submodule + patch series + superbuild | Accepted |
 | [0012](0012-docker-canonical-build.md) | Docker as canonical build environment | Accepted |
-| [0013](0013-asyncify-for-modal-dialogs.md) | Asyncify for modal dialogs | Proposed |
+| [0013](0013-asyncify-for-modal-dialogs.md) | Asyncify for modal dialogs | Accepted (validated in PoC) |
+| [0014](0014-qprocess-facade.md) | QProcess facade instead of patching call sites | Accepted |
 
 New ADRs: copy [0000-template.md](0000-template.md), take the next number, add a row here.

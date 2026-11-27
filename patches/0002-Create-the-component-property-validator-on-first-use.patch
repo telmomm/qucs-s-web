@@ -1,0 +1,52 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Qucs-S Web <qucs-s-web@users.noreply.github.com>
+Date: Fri, 27 Nov 2026 19:06:46 +0100
+Subject: [PATCH] Create the component property validator on first use
+
+Val_CompProp was a namespace-scope QRegularExpressionValidator, so it
+was constructed while static constructors run, before main(). QValidator
+creates a QLocale, which on WebAssembly queries navigator.languages via
+emscripten::val before embind has registered its builtin types, and the
+application aborts at startup (BindingError: emval::as has unknown
+type j).
+
+Construct the validator lazily in a function-local static. Behaviour on
+desktop is unchanged.
+---
+ qucs/qucs_actions.cpp | 13 ++++++++++---
+ 1 file changed, 10 insertions(+), 3 deletions(-)
+
+diff --git a/qucs/qucs_actions.cpp b/qucs/qucs_actions.cpp
+index 8456ec0..acfd947 100644
+--- a/qucs/qucs_actions.cpp
++++ b/qucs/qucs_actions.cpp
+@@ -72,7 +72,14 @@
+ 
+ // for editing component name on schematic
+ QRegularExpression Expr_CompProp;
+-QRegularExpressionValidator Val_CompProp(Expr_CompProp, 0);
++// Created on first use, not during static initialization: a QValidator
++// constructs a QLocale, which must not happen before main() (it crashes on
++// WebAssembly, where the locale backend is not available yet).
++static QRegularExpressionValidator& compPropValidator()
++{
++  static QRegularExpressionValidator validator(Expr_CompProp, nullptr);
++  return validator;
++}
+ 
+ // -----------------------------------------------------------------------
+ // This function is called from all toggle actions.
+@@ -1376,8 +1383,8 @@ void QucsApp::slotApplyCompText() {
+   view->MAx2 = editTextTopLeft.x();
+   view->MAy2 = editTextTopLeft.y();
+ 
+-  Val_CompProp.setRegularExpression(Expr_CompProp);
+-  editText->setValidator(&Val_CompProp);
++  compPropValidator().setRegularExpression(Expr_CompProp);
++  editText->setValidator(&compPropValidator());
+ 
+   editText->setText(s);
+   editText->setStyleSheet("color: black; background-color: " +
+-- 
+2.49.0
+

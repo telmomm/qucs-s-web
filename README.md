@@ -17,9 +17,11 @@ The project only adds the layers the browser needs:
 
 ## Status
 
-**Phase: feasibility (Sprint 1).** Nothing runs in a browser yet. The first
-deliverable is a reproducible proof that the original Qucs-S GUI starts in
-WebAssembly (milestone M1). See [ROADMAP.md](ROADMAP.md).
+**Phase 1 done: milestone M1 reached (2026-11-27).** The original Qucs-S
+26.1.1 GUI compiles to WebAssembly and runs in Chromium-based browsers and
+Firefox. You can place components and edit their properties. Simulation and
+file open/save are not available yet. See [ROADMAP.md](ROADMAP.md) and
+[docs/FEASIBILITY_REPORT.md](docs/FEASIBILITY_REPORT.md).
 
 | Component | Pinned version |
 |-----------|----------------|

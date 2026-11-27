@@ -3,6 +3,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: Se
 
 ## [Unreleased]
 ### Added
+- First working WebAssembly build: the Qucs-S 26.1.1 GUI starts in MS Edge and Firefox (milestone M1).
+- QProcess facade for WASM (ADR-0014). WASM target finalisation for upstream's plain executable.
+- Patches 0001 and 0002: no QSettings/QLocale use during static initialisation.
+- Playwright smoke tests (`tests/smoke/`), feasibility report.
+- Multi-arch Docker build image (native arm64 on Apple Silicon).
+### Changed
+- Build calls cmake with Qt's WASM toolchain file directly (the kit's `qt-cmake` is not usable on macOS/Linux).
+- `toolchain.lock`: no `qtsvg` module flag (part of the base install in Qt 6.10).
+### Added (Phase 0)
 - Repository skeleton (temporary monorepo), documentation, ADR-0001 to ADR-0013, roadmap.
 - Qucs-S 26.1.1 (`b88d6fe`) pinned as submodule; `toolchain.lock` (Qt 6.10.3, Emscripten 4.0.7).
 - Superbuild CMake, Docker build image, build/patch/sync/serve scripts.

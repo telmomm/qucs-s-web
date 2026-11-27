@@ -1,1 +1,3 @@
 # One patch file per line, applied in order. Lines starting with # are ignored.
+0001-Do-not-read-settings-during-static-initialization.patch
+0002-Create-the-component-property-validator-on-first-use.patch

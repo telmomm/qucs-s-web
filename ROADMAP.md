@@ -66,7 +66,7 @@ reasonable patches?**
 
 ## Phase 2: Editor & files (WP3) → **M2, M3**
 
-- [ ] Skip the desktop first-run dialogs on WASM (preconfigured settings; no "simulator not found" chain)
+- [x] Skip the desktop first-run dialogs on WASM: patch 0003 sets WASM defaults, and a placeholder ngspice path keeps the Simulation menu enabled
 
 - [ ] Schematic editor smoke checklist: place, wire, edit properties, undo, zoom
 - [ ] Filesystem adapter: import a project (upload → MEMFS)

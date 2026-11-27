@@ -49,6 +49,7 @@ npx playwright test --project=msedge --project=firefox
 | E11 | Docker compile | `moc: version GLIBC_2.38 not found` | Prebuilt Qt 6.10 Linux host tools need glibc ≥ 2.38, but `emscripten/emsdk` is Ubuntu 22.04 (2.35) | Final image is `ubuntu:24.04`, with `/emsdk` copied from the official image (`COPY --from`) |
 | E12 | Docker link | `wasm-opt: libatomic.so.1: cannot open shared object file` | binaryen needs `libatomic1`, which the emsdk image had and Ubuntu 24.04 does not install by default | Install `libatomic1`. An `ldd` check in the Dockerfile now fails the image build on any missing library |
 | E13 | Docker link (intermittent) | `wasm-opt … parse exception: Section extends beyond end of input` | `wasm-opt` read `qucs-s.wasm` while it was still being written through the macOS bind mount | Not reproducible on retry. `scripts/docker-build.sh` retries the build once |
+| E14 | Tests (Firefox) | Clicks and moves had no effect in Qt under Playwright Firefox, and the old editor test passed without verifying anything | Playwright's Firefox driver sends `pointerType: ""`, and Qt for WASM ignores unknown pointer types. A real Firefox sends `"mouse"` | Test-only init script maps `""` to `"mouse"`. The editor test now asserts that screen regions change after each action |
 
 ## 4. Patches applied
 

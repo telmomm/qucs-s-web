@@ -1,0 +1,5 @@
+Qucs-S Web placeholder for /usr/local/bin/ngspice in the WebAssembly virtual
+file system. Upstream Qucs-S only checks that the simulator path exists
+(misc::simulatorExists) to enable the Simulation menu. Starting it goes through
+the QProcess facade (ADR-0014), which reports that simulation is not available
+yet until the ngspice-wasm launcher is plugged in (Phase 3, ADR-0015).

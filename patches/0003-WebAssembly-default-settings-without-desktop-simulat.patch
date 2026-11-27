@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Qucs-S Web <qucs-s-web@users.noreply.github.com>
+Date: Fri, 27 Nov 2026 20:56:39 +0100
+Subject: [PATCH] WebAssembly: default settings without desktop simulator
+ discovery
+
+In the browser build there are no simulator executables to look for,
+so the first-run detection always ended in a chain of three dialogs
+(no simulators found, executable locations, no simulation backend).
+
+Under Q_OS_WASM, default to firstRun=false and ngspice at a fixed path
+of the virtual file system, where the web runtime provides it.
+Desktop builds are unaffected.
+---
+ qucs/settings.cpp | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/qucs/settings.cpp b/qucs/settings.cpp
+index 6a58598..e2f4ea9 100644
+--- a/qucs/settings.cpp
++++ b/qucs/settings.cpp
+@@ -83,6 +83,15 @@ void settingsManager::initDefaults()
+     m_Defaults["NgspiceCompatMode"] = spicecompat::NgspDefault;
+     m_Defaults["AllowFlexibleWires"] = false;
+     m_Defaults["AllowLayingWiresAnew"] = false;
++
++#ifdef Q_OS_WASM
++    // Browser (WebAssembly) build: there are no desktop simulator executables
++    // to discover, so skip the first-run detection dialogs. The web runtime
++    // provides ngspice at a fixed path of the virtual file system.
++    m_Defaults["firstRun"] = false;
++    m_Defaults["DefaultSimulator"] = spicecompat::simNgspice;
++    m_Defaults["NgspiceExecutable"] = "/usr/local/bin/ngspice";
++#endif
+ }
+ 
+ void settingsManager::initAliases()
+-- 
+2.49.0
+

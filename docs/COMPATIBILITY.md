@@ -4,9 +4,9 @@ Status values: Pending · Works · Partial · Broken · Excluded. Each "Works" n
 
 | Feature | Initial target | Status | Test | Notes |
 |---|---|---|---|---|
-| GUI start | Yes | **Works** (Edge, Firefox) | `tests/smoke/startup.spec.mjs` | M1. First-run shows 3 desktop dialogs |
+| GUI start | Yes | **Works** (Edge, Firefox) | `tests/smoke/startup.spec.mjs` | M1. Opens straight into the main window (patch 0003) |
 | Schematic editor | Yes | Partial | `tests/smoke/editor.spec.mjs` | M2 |
-| Add components | Yes | **Works** | `tests/smoke/editor.spec.mjs` | Resistor placed |
+| Add components | Yes | **Works** (Edge, Firefox) | `tests/smoke/editor.spec.mjs` | Resistor placement verified by a screen-region change |
 | Edit properties | Yes | Partial | `tests/smoke/editor.spec.mjs` | Modal dialog opens/cancels (Asyncify). Editing values not yet tested |
 | Connect components | Yes | Pending | | |
 | Save schematic | Yes | Pending | | |
@@ -33,5 +33,5 @@ Status values: Pending · Works · Partial · Broken · Excluded. Each "Works" n
 | Browser | Version | Status |
 |---|---|---|
 | Chromium-based | MS Edge (Playwright channel) | Works (M1) |
-| Firefox | Playwright Firefox 1.57 | Works (M1), slower start |
+| Firefox | Playwright Firefox 1.57 (144) | Works. Automated input needs a pointerType shim (E14). Manual check in a real Firefox pending |
 | Safari | — | After validation |

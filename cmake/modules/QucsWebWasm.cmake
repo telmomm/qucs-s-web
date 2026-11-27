@@ -39,6 +39,8 @@ function(qucs_web_configure_wasm_target target)
     "SHELL:-Os"
     # Component library in the virtual FS (TECHNICAL_DESIGN.md §3).
     "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/upstream/qucs_s/library@/share/qucs-s/library"
+    # Simulator path expected by patch 0003 (adapters/simulation/ngspice-placeholder).
+    "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/adapters/simulation/ngspice-placeholder@/usr/local/bin/ngspice"
   )
 
   if(TARGET qucs_web_adapters)

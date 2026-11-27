@@ -69,12 +69,14 @@ reasonable patches?**
 - [x] Skip the desktop first-run dialogs on WASM: patch 0003 sets WASM defaults, and a placeholder ngspice path keeps the Simulation menu enabled
 
 - [ ] Schematic editor smoke checklist: place, wire, edit properties, undo, zoom
-- [ ] Filesystem adapter: import a project (upload → MEMFS)
-- [ ] Export project / schematic (MEMFS → download, `.zip` for projects)
+- [x] Browser menu → Upload from computer: the file is copied into the persistent `QucsWorkspace` (`files.spec.mjs`, Edge + Firefox)
+- [x] Browser menu → Download file / Download folder as .zip. Our own stored-ZIP writer; the archive passes `unzip -t` and the round trip is byte-identical (`files.spec.mjs`)
+- [ ] Upload a project .zip (extract into the workspace)
+- [ ] Manual check of the Chromium native file picker (`showOpenFilePicker`; tests use the `<input type=file>` fallback)
 - [x] ~~Route `QFileDialog::get*` through an adapter~~: not needed. Qt's own file dialogs browse the persistent virtual file system, and Save As and Open work unmodified
 - [ ] Check E15 (doubled keystrokes) in a real Firefox
 - [x] Persistence: IDBFS + autoPersist on the home directory (Q5). A schematic survives closing the tab (`persistence.spec.mjs`, Edge; Firefox blocked by E15)
-- [ ] Reference projects in `tests/projects/` (RC, RL, divider, diode, BJT, op-amp, subcircuit)
+- [~] Reference projects in `tests/projects/`: one upstream example so far. Still to add: RC, RL, divider, diode, BJT, op-amp, subcircuit
 - [ ] Round-trip test: create in Web → open in desktop Qucs-S, and the reverse
 - [ ] Fill in `docs/COMPATIBILITY.md` for the editor rows
 

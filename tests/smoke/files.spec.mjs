@@ -1,0 +1,107 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// "Browser" menu (adapters/filesystem/qucsweb_filesmenu.cpp): file transfer
+// between the user's computer and the persistent virtual file system.
+//   1. Upload a real upstream example: it lands in ~/QucsWorkspace byte-identical.
+//   2. Download it again: the downloaded file is byte-identical (lossless round trip).
+//   3. Download QucsWorkspace as .zip: `unzip -t` validates the archive and
+//      the extracted schematic is byte-identical.
+//
+// Coordinates: 1280x720 viewport, shell header 40 px. "Browser" sits between
+// "View" and "Help" in the menu bar.
+import { test, expect } from '@playwright/test';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { clickUntilChanged, openApp, pointerTypeShim, stepper } from './helpers.mjs';
+
+test.use({ viewport: { width: 1280, height: 720 } });
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const FIXTURE = path.join(here, '../projects/upstream-examples/AC_Passive_analysis.sch');
+const FIXTURE_NAME = path.basename(FIXTURE);
+const STORED = `/home/web_user/QucsWorkspace/${FIXTURE_NAME}`;
+
+const BROWSER_MENU = { x: 565, y: 51 };
+const MENU_REGION = { x: 540, y: 60, width: 340, height: 140 };
+const ITEM = { upload: 77, downloadFile: 104, downloadZip: 131 };   // y of each entry
+const DIALOG = { x: 300, y: 90, width: 660, height: 450 };
+
+// Read a stored file from the IDBFS database as base64 (never creates the DB
+// or keeps it open, see persistence.spec.mjs).
+const readStoredBase64 = (page, key) => page.evaluate(([db, k]) => new Promise((resolve) => {
+  const req = indexedDB.open(db);
+  req.onupgradeneeded = () => req.transaction.abort();
+  req.onerror = () => resolve(null);
+  req.onsuccess = () => {
+    const d = req.result;
+    const done = (v) => { d.close(); resolve(v); };
+    if (!d.objectStoreNames.contains('FILE_DATA')) return done(null);
+    const get = d.transaction('FILE_DATA').objectStore('FILE_DATA').get(k);
+    get.onsuccess = () => {
+      const c = get.result?.contents;
+      if (!c) return done(null);
+      let s = '';
+      for (const b of c) s += String.fromCharCode(b);
+      done(btoa(s));
+    };
+    get.onerror = () => done(null);
+  };
+}), ['/home/web_user', key]);
+
+test('upload, download and zip round trip through the Browser menu', async ({ page }, testInfo) => {
+  await page.addInitScript(pointerTypeShim);
+  // Qt uses the File System Access API (window.showOpenFilePicker) when the
+  // browser has it (Chromium). Playwright cannot drive that native picker, so
+  // hide it: Qt then falls back to <input type=file>, the path Firefox and
+  // Safari always use, which Playwright intercepts as a 'filechooser' event.
+  // The Chromium picker itself needs a manual check (docs/COMPATIBILITY.md).
+  await page.addInitScript(() => { delete window.showOpenFilePicker; });
+  const step = stepper(page, testInfo);
+  const fixture = readFileSync(FIXTURE);
+  const openMenu = () => clickUntilChanged(page, BROWSER_MENU.x, BROWSER_MENU.y, MENU_REGION);
+
+  await openApp(page);
+
+  // 1. Upload from computer -> ~/QucsWorkspace
+  await step('01-browser-menu', openMenu);
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    page.mouse.click(600, ITEM.upload),
+  ]);
+  await chooser.setFiles(FIXTURE);
+  await step('02-uploaded', async () => {});
+  await expect.poll(() => readStoredBase64(page, STORED), { timeout: 10_000 })
+    .toBe(fixture.toString('base64'));
+
+  // 2. Download file to computer: Qt's file dialog opens in QucsWorkspace.
+  await step('03-browser-menu', openMenu);
+  await step('04-download-dialog', () => clickUntilChanged(page, 600, ITEM.downloadFile, DIALOG));
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.mouse.dblclick(520, 195),   // first (only) entry in the file list
+  ]);
+  expect(download.suggestedFilename()).toBe(FIXTURE_NAME);
+  const downloaded = readFileSync(await download.path());
+  expect(downloaded.equals(fixture), 'downloaded file is byte-identical to the uploaded one').toBe(true);
+
+  // 3. Download QucsWorkspace as .zip: click "Choose" in the directory dialog
+  //    (not Enter: keyboard input is unreliable under Playwright Firefox, E15).
+  await step('05-browser-menu', openMenu);
+  await step('06-zip-dialog', () => clickUntilChanged(page, 600, ITEM.downloadZip, DIALOG));
+  const [zipDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    page.mouse.click(904, 480),      // "Choose"
+  ]);
+  expect(zipDownload.suggestedFilename()).toBe('QucsWorkspace.zip');
+  const zipPath = await zipDownload.path();
+  const listing = execFileSync('unzip', ['-t', zipPath], { encoding: 'utf8' });
+  expect(listing).toContain('No errors detected');
+  const outDir = mkdtempSync(path.join(tmpdir(), 'qucs-s-web-zip-'));
+  execFileSync('unzip', ['-q', zipPath, '-d', outDir]);
+  const extracted = readFileSync(path.join(outDir, 'QucsWorkspace', FIXTURE_NAME));
+  expect(extracted.equals(fixture), 'zip entry is byte-identical').toBe(true);
+
+  await expect(page.locator('#error')).toBeHidden();
+});

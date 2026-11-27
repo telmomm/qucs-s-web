@@ -14,6 +14,7 @@
 // IndexedDB automatically, so projects survive a page reload. Decision: Q5
 // (docs/DECISIONS.md).
 #include "qucsweb_startup.h"
+#include "filesystem/qucsweb_filesmenu.h"
 
 #ifdef __EMSCRIPTEN__
 
@@ -57,6 +58,9 @@ void startup()
         qInfo("Qucs-S Web: %s is persistent (IndexedDB)", qPrintable(home));
     else
         qWarning("Qucs-S Web: %s is NOT persistent; files are lost on reload", qPrintable(home));
+
+    // "Browser" menu: upload/download between the virtual FS and the computer.
+    installBrowserFilesMenuWhenReady();
 }
 } // namespace
 

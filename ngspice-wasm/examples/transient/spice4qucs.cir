@@ -1,0 +1,15 @@
+* Qucs 26.1.1  rc_step_tran.sch
+V1 in 0 DC 0 PULSE(0 1 0 1N 1N {(100M)-(0)-(1N)-(1N)}) AC 0
+R1 in out  1K tc1=0.0 tc2=0.0
+C1 0 out  1U
+
+.control
+
+tran 1e-05 0.005 0
+write spice4qucs.tr1.plot v(in) v(out)
+destroy all
+reset
+
+exit
+.endc
+.END

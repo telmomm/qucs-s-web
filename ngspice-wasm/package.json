@@ -1,0 +1,25 @@
+{
+  "name": "ngspice-wasm",
+  "version": "0.1.0",
+  "description": "ngspice compiled to WebAssembly with a structured, asynchronous Web Worker API",
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./dist/api/ngspice-wasm.mjs",
+    "./engine": "./dist/runtime/engine.mjs"
+  },
+  "scripts": {
+    "build": "emscripten/build.sh",
+    "build:docker": "emscripten/docker-build.sh",
+    "stage": "sh emscripten/stage-js.sh",
+    "test": "sh emscripten/stage-js.sh && node --test --test-concurrency=1 'tests/regression/*.test.mjs'",
+    "test:browser": "sh emscripten/stage-js.sh && playwright test --config tests/browser/playwright.config.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.57.0"
+  }
+}

@@ -1,0 +1,145 @@
+# Roadmap
+
+Step-by-step plan derived from [docs/PROJECT.md §18–21](docs/PROJECT.md).
+Tick items as they are completed and link the PR or commit. **Do not start a
+phase while the previous gate is failing** unless the limitation is written
+down and accepted in [docs/DECISIONS.md](docs/DECISIONS.md).
+
+Legend: `[ ]` todo · `[~]` in progress · `[x]` done · **Gate** = go/no-go decision.
+
+---
+
+## Phase 0: Foundation (WP0) — *done*
+
+- [x] Read master document; record initial decisions ([DECISIONS.md](docs/DECISIONS.md))
+- [x] Repository skeleton (monorepo, docs, ADRs, scripts, CI stub)
+- [x] Pin Qucs-S 26.1.1 as submodule; create `toolchain.lock`
+- [x] Licence decision: GPL-3.0-or-later (ADR-0007)
+- [x] Preliminary upstream audit ([UPSTREAM_AUDIT.md](docs/UPSTREAM_AUDIT.md))
+- [x] Public repository: https://github.com/telmomm/qucs-s-web (D15)
+- [x] English translation of the master document ([docs/PROJECT.md](docs/PROJECT.md))
+- [x] First commit + tag `v0.0.0`
+
+**Phase 0 complete (2026-11-27).**
+
+## Phase 1: Feasibility Sprint (WP1 + WP2) → **M1** — *current*
+
+The goal is evidence, not features. The output is
+[FEASIBILITY_REPORT.md](docs/FEASIBILITY_REPORT.md).
+
+### 1.1 Reference desktop build
+- [ ] Build Qucs-S 26.1.1 natively (macOS, Qt 6.10.3) to get reference behaviour
+- [ ] Record native build steps in `docs/BUILDING.md#native-reference`
+
+### 1.2 Toolchain
+- [ ] Build `docker/Dockerfile` (emsdk 4.0.7 + Qt 6.10.3 wasm_singlethread + host Qt)
+- [ ] Verify Qt Xml, PrintSupport, Svg and SvgWidgets are present in the WASM kit (Q1–Q3)
+- [ ] `scripts/verify-build.sh` checks versions against `toolchain.lock`
+
+### 1.3 First compile, upstream unmodified
+- [ ] Superbuild configures only `qucs/` + `library/` (D11)
+- [ ] Run the configure and record every error in the feasibility report
+- [ ] Classify errors: CMake / missing module / unsupported API / link
+
+### 1.4 Minimal patches
+- [ ] `0001`: build only the GUI target and make PrintSupport optional
+- [ ] `0002`: `Q_OS_WASM` guards for `QLibrary`, Octave, `startDetached`
+- [ ] Link with `-sASYNCIFY`; preload `library/`
+- [ ] Each patch documented in `patches/README.md`
+
+### 1.5 Run in the browser
+- [ ] `scripts/serve.sh` serves the build with correct MIME types
+- [ ] GUI renders in Chromium and Firefox
+- [ ] Basic interaction: menus, place a resistor, move it, open a dialog
+- [ ] Measure: `.wasm` size, load time, memory
+
+**Gate G1 (M1): does the original GUI start and react in the browser with
+reasonable patches?**
+- Yes → Phase 2.
+- Partly → list the blockers and decide whether each one is in or out of scope.
+- No → stop and revise scope (PROJECT.md §20.1). Writing a custom editor is **not** a fallback.
+
+## Phase 2: Editor & files (WP3) → **M2, M3**
+
+- [ ] Schematic editor smoke checklist: place, wire, edit properties, undo, zoom
+- [ ] Filesystem adapter: import a project (upload → MEMFS)
+- [ ] Export project / schematic (MEMFS → download, `.zip` for projects)
+- [ ] Route `QFileDialog::get*` through the adapter (patch `0003`)
+- [ ] Persistence: IDBFS vs OPFS spike; pick one (Q5); survives a reload
+- [ ] Reference projects in `tests/projects/` (RC, RL, divider, diode, BJT, op-amp, subcircuit)
+- [ ] Round-trip test: create in Web → open in desktop Qucs-S, and the reverse
+- [ ] Fill in `docs/COMPATIBILITY.md` for the editor rows
+
+**Gate G2 (M3): a circuit is created, saved, closed and reopened, and the
+file is byte-compatible with desktop Qucs-S.**
+
+## Phase 3: Simulation seam (WP5, first half)
+
+- [ ] Map the simulation call-graph in `extsimkernels/` (Q7)
+- [ ] Design `SimulationProvider` against the real code (`docs/TECHNICAL_DESIGN.md`)
+- [ ] `UnsupportedProvider`: a clear "simulation not available" message instead of a hang
+- [ ] Decide the results format (Q6)
+- [ ] Freeze v1 of [SIMULATION_API.md](docs/SIMULATION_API.md) as an OpenAPI spec
+
+## Phase 4: Remote simulation MVP (WP5 second half + WP6 minimal) → **M5, M6**
+
+- [ ] Pick the backend stack (Q9)
+- [ ] `simulation-backend`: API + single worker running pinned ngspice in a container
+- [ ] Isolation baseline: non-root user, CPU/memory/time limits, no network, tmp workdir
+- [ ] `RemoteApiProvider` in `adapters/simulation/` (QNetworkAccessManager, async polling)
+- [ ] DC, AC and transient reference circuits shown in Qucs-S graphs
+- [ ] Numerical comparison against the desktop with stated tolerances (`tests/simulation/`)
+
+**Gate G3 (M6): a remote simulation started from Qucs-S Web shows its results
+in the original Qucs-S diagrams.**
+
+## Phase 5: ngspice-wasm (WP4): runs in parallel from Phase 2 → **M4**
+
+Optional for the product. Must never block Phases 2–4.
+
+- [ ] Audit wokwi/ngspice-wasm and EEsim in depth (D14). Pin the ngspice version.
+- [ ] Reproducible build in `ngspice-wasm/` (pinned emsdk, Docker)
+- [ ] Structured JS API in a Web Worker (no raw command console)
+- [ ] DC, AC and transient examples, plus regression tests
+- [ ] `LocalWasmProvider` in Qucs-S Web
+- [ ] Optional: qucsator_rf to WASM spike (Q8)
+
+## Phase 6: Scalable backend (WP6) → **M7**
+
+- [ ] Queue + scheduler + N stateless workers
+- [ ] External storage for inputs and results; expiry and cleanup
+- [ ] Quotas (concurrency, CPU, memory, duration, size)
+- [ ] Observability (job id, timings, resources; no secrets in logs)
+- [ ] Load and concurrency tests
+
+## Phase 7: Integration & security (WP7)
+
+- [ ] AuthN/AuthZ (pluggable, e.g. OIDC; never inside Qucs-S core)
+- [ ] Remote project storage mode (optional; the app must still work offline)
+- [ ] Threat model and isolation tests (`docs/SECURITY.md`)
+- [ ] Failure recovery: worker crash, timeout, cancel
+
+## Phase 8: Release & maintenance (WP8) → **M8, M9**
+
+- [ ] Full CI: fetch → patch → build → test → publish artefacts + licence bundle
+- [ ] Rehearse an upstream bump (26.1.1 → next) with `scripts/update-upstream.sh` (M8)
+- [ ] Complete the licence review in `THIRD_PARTY_NOTICES.md`
+- [ ] User docs, deployment guide, examples
+- [ ] Release `v0.1.0` (M9)
+- [ ] Split `ngspice-wasm/` and `simulation-backend/` into their own repositories (ADR-0008)
+
+---
+
+## Milestones
+
+| Milestone | Result | Phase | Status |
+|-----------|--------|-------|--------|
+| M1 | Qucs-S starts in the browser via WASM | 1 | ☐ |
+| M2 | Schematic editor operational | 2 | ☐ |
+| M3 | Project created, saved and reopened | 2 | ☐ |
+| M4 | ngspice-WASM runs reference cases | 5 | ☐ |
+| M5 | Qucs-S Web submits a remote simulation | 4 | ☐ |
+| M6 | Remote results shown in Qucs-S | 4 | ☐ |
+| M7 | Backend runs several isolated jobs | 6 | ☐ |
+| M8 | Reproducible upstream update | 8 | ☐ |
+| M9 | First public documented release | 8 | ☐ |

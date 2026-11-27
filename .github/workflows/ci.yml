@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      wasm_build:
+        description: "Run the full WASM build (slow)"
+        type: boolean
+        default: false
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { submodules: true, fetch-depth: 1 }
+      - name: Submodule matches toolchain.lock
+        run: |
+          source toolchain.lock
+          test "$(git -C upstream/qucs_s rev-parse HEAD)" = "$QUCS_S_COMMIT"
+      - name: Patches apply cleanly
+        run: ./scripts/apply-patches.sh
+      - name: Shellcheck
+        run: shellcheck -x scripts/*.sh emscripten/*.sh
+
+  wasm-build:
+    if: github.event_name == 'workflow_dispatch' && inputs.wasm_build
+    needs: checks
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { submodules: true, fetch-depth: 1 }
+      - run: ./scripts/apply-patches.sh
+      - run: docker build -t qucs-s-web-build -f docker/Dockerfile .
+      - run: docker run --rm -v "$PWD":/src -w /src qucs-s-web-build ./emscripten/build.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qucs-s-web-wasm
+          path: |
+            build/wasm/*.html
+            build/wasm/*.js
+            build/wasm/*.wasm
+            build/wasm/*.data
+            build/logs/

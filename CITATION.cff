@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use Qucs-S Web, please cite it as below, and also cite Qucs-S."
+title: "Qucs-S Web"
+type: software
+license: GPL-3.0-or-later
+version: 0.0.0
+date-released: 2026-11-27
+authors:
+  - name: "Qucs-S Web contributors"
+references:
+  - type: software
+    title: "Qucs-S: Quite universal circuit simulator with SPICE"
+    repository-code: "https://github.com/ra3xdh/qucs_s"
+    license: GPL-2.0-or-later

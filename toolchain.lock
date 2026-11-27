@@ -1,0 +1,38 @@
+# toolchain.lock — single source of truth for pinned versions.
+# Shell-sourceable (KEY=VALUE). Read by scripts/ and docker/.
+# Every change here must be reflected in CHANGELOG.md and, if it changes
+# behaviour, in docs/FEASIBILITY_REPORT.md or docs/COMPATIBILITY.md.
+
+# --- Upstream Qucs-S ---------------------------------------------------------
+QUCS_S_REPO=https://github.com/ra3xdh/qucs_s
+QUCS_S_TAG=26.1.1
+QUCS_S_COMMIT=b88d6fe20d3c0803507f38cc7fdef67c174a40ed
+
+# --- Qt ----------------------------------------------------------------------
+# Same minor as upstream CI (.github/workflows/deploy.yml: QT_VERSION 6.10.3).
+QT_VERSION=6.10.3
+# Prebuilt WebAssembly variant: singlethread first (no COOP/COEP needed).
+QT_WASM_ARCH=wasm_singlethread
+# Modules required by upstream qucs/CMakeLists.txt (qtbase covers Core/Gui/Widgets/Xml/PrintSupport).
+QT_MODULES="qtsvg"
+QT_HOST_ARCH=linux_gcc_64
+
+# --- Emscripten --------------------------------------------------------------
+# Mandated by Qt 6.10 (doc.qt.io/qt-6.10/wasm.html: "Emscripten 4.0.7").
+EMSDK_VERSION=4.0.7
+
+# --- Host build tools --------------------------------------------------------
+CMAKE_VERSION=3.28   # ubuntu:24.04 apt package
+NINJA_VERSION=1.11   # ubuntu:24.04 apt package
+AQTINSTALL_VERSION=3.3.0
+BUILD_IMAGE_BASE=ubuntu:24.04
+
+# --- ngspice (WP4 / WP6) -----------------------------------------------------
+# Not pinned yet: to be fixed during the ngspice-wasm audit (WP4.1).
+NGSPICE_REPO=https://git.code.sf.net/p/ngspice/ngspice
+NGSPICE_VERSION=TBD
+
+# --- Build options (initial PoC) ---------------------------------------------
+# ASYNCIFY is required because upstream uses modal QDialog::exec() widely (see docs/UPSTREAM_AUDIT.md).
+WASM_LINK_FLAGS="-sASYNCIFY -Os"
+WASM_INITIAL_MEMORY_MB=256

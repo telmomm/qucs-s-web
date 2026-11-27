@@ -1,0 +1,10 @@
+/build/
+/dist/
+*.user
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+ngspice-wasm/dist/
+ngspice-wasm/build/

@@ -1,0 +1,5 @@
+[submodule "upstream/qucs_s"]
+	path = upstream/qucs_s
+	url = https://github.com/ra3xdh/qucs_s
+	shallow = true
+	branch = master

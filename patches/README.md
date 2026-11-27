@@ -1,0 +1,23 @@
+# Patches on upstream Qucs-S
+
+Applied in the order of [`series`](series) by `scripts/apply-patches.sh` onto the commit in `toolchain.lock`.
+
+## Creating / refreshing a patch
+```bash
+./scripts/apply-patches.sh
+cd upstream/qucs_s && git checkout -b work   # temporary, never pushed
+# ...edit, commit one logical change per commit...
+git format-patch -1 -o ../../patches --start-number <NNNN>
+git checkout --detach && git branch -D work
+```
+Then add the file name to `series` and document it below.
+
+## Rules
+- One logical change per patch; smallest diff possible; no cosmetic changes.
+- Prefer `#ifdef Q_OS_WASM` guards that upstream could accept.
+- Prefer new code in `adapters/` and a minimal hook over larger patches.
+
+## Index
+| Patch | Purpose | Files | Upstreamable | Since |
+|---|---|---|---|---|
+| — | none yet | | | |

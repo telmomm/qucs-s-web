@@ -1,0 +1,30 @@
+ngspice-wasm: make the "shell" command fail with a clear error message.
+
+Applies to ngspice-47 with `patch -p1`. Active only when NGSPICE_WASM_SANDBOX
+is defined (emscripten/build.sh passes -DNGSPICE_WASM_SANDBOX). Process
+creation (system, popen) is also blocked at link level by
+src/bindings/sandbox.c, so this patch only improves the message.
+
+This patch modifies an ngspice file and is offered under the same terms as
+that file (ngspice "Modified BSD" licence, see upstream COPYING).
+
+--- a/src/frontend/com_shell.c
++++ b/src/frontend/com_shell.c
+@@ -24,6 +24,17 @@
+     int   status;
+     char *shell = NULL;
+
++#ifdef NGSPICE_WASM_SANDBOX
++    /* ngspice-wasm: running host commands is not allowed. */
++    NG_IGNORE(shell);
++    NG_IGNORE(wl);
++    (void) fprintf(cp_err,
++        "Error: the 'shell' command is disabled in ngspice-wasm.\n");
++    status = -1;
++    cp_vset("shellstatus", CP_NUM, &status);
++    return;
++#endif
++
+ #ifdef HAS_PROGREP
+     SetAnalyse("shell", 0);
+ #endif

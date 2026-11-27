@@ -1,0 +1,28 @@
+ngspice-wasm: fix the build with --disable-xspice.
+
+In ngspice-47, CKTsetOpt() has an `#else` branch that handles OPT_ENH_RSHUNT
+when XSPICE is disabled, but that enum value is only declared under
+`#ifdef XSPICE` (include/ngspice/optdefs.h), so the file does not compile:
+
+  cktsopt.c:254:10: error: use of undeclared identifier 'OPT_ENH_RSHUNT'
+
+The "rshunt" option itself is only registered with XSPICE, so the branch is
+unreachable without XSPICE. Removing it restores the non-XSPICE build without
+changing behaviour. Candidate for upstreaming.
+
+This patch modifies an ngspice file and is offered under the same terms as
+that file (ngspice "Modified BSD" licence, see upstream COPYING).
+
+--- a/src/spicelib/analysis/cktsopt.c
++++ b/src/spicelib/analysis/cktsopt.c
+@@ -250,10 +250,6 @@
+           fprintf(stderr, "WARNING - Rshunt option too small.  Ignored.\n");
+         }
+         break;
+-#else
+-    case OPT_ENH_RSHUNT:
+-        fprintf(stderr, "WARNING - Option Rshunt available only with XSPICE enabled.\n");
+-        break;
+ #endif
+ /* gtri - end - wbk - add new options */
+     default:

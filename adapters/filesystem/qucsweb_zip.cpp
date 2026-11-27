@@ -5,6 +5,7 @@
 #include <QtCore/QDirIterator>
 #include <QtCore/QFile>
 #include <QtCore/QFileInfo>
+#include <QtCore/QObject>
 
 #include <array>
 
@@ -36,7 +37,7 @@ void dosDateTime(const QDateTime &dt, quint16 *time, quint16 *date)
 
 } // namespace
 
-quint32 crc32(const QByteArray &data)
+quint32 zipCrc32(const QByteArray &data)
 {
     static const std::array<quint32, 256> table = [] {
         std::array<quint32, 256> t{};
@@ -67,7 +68,7 @@ void ZipWriter::addDirectory(const QString &path, const QDateTime &modified)
 void ZipWriter::addEntry(const QString &name, const QByteArray &data, const QDateTime &modified, bool isDir)
 {
     const QByteArray fileName = name.toUtf8();
-    const quint32 crc = isDir ? 0 : crc32(data);
+    const quint32 crc = isDir ? 0 : zipCrc32(data);
     const quint32 size = quint32(data.size());
     const quint32 offset = quint32(m_local.size());
     quint16 time = 0, date = 0;
@@ -158,6 +159,168 @@ QByteArray zipDirectory(const QString &dirPath, int *fileCount)
     if (fileCount)
         *fileCount = files;
     return zip.finish();
+}
+
+} // namespace qucsweb
+
+// ---- Reading ----------------------------------------------------------------
+
+#include <zlib.h>   // Qt's bundled zlib (Qt6::ZlibPrivate, z_-prefixed symbols)
+
+namespace qucsweb {
+namespace {
+
+quint16 get16(const QByteArray &b, qint64 at)
+{
+    return quint16(quint8(b[at])) | quint16(quint8(b[at + 1])) << 8;
+}
+
+quint32 get32(const QByteArray &b, qint64 at)
+{
+    return quint32(get16(b, at)) | quint32(get16(b, at + 2)) << 16;
+}
+
+QDateTime fromDos(quint16 time, quint16 date)
+{
+    const QDate d(1980 + (date >> 9), (date >> 5) & 0x0f, date & 0x1f);
+    const QTime t(time >> 11, (time >> 5) & 0x3f, (time & 0x1f) * 2);
+    return QDateTime(d.isValid() ? d : QDate(1980, 1, 1), t.isValid() ? t : QTime(0, 0));
+}
+
+bool inflateRaw(const char *src, qint64 srcSize, qint64 expected, QByteArray *out)
+{
+    out->resize(expected);
+    z_stream zs{};
+    if (inflateInit2(&zs, -MAX_WBITS) != Z_OK)   // raw deflate, no zlib header
+        return false;
+    zs.next_in = reinterpret_cast<Bytef *>(const_cast<char *>(src));
+    zs.avail_in = uInt(srcSize);
+    zs.next_out = reinterpret_cast<Bytef *>(out->data());
+    zs.avail_out = uInt(expected);
+    const int rc = inflate(&zs, Z_FINISH);
+    const bool ok = rc == Z_STREAM_END && qint64(zs.total_out) == expected;
+    inflateEnd(&zs);
+    return ok;
+}
+
+} // namespace
+
+QString sanitizeZipPath(const QString &name)
+{
+    if (name.contains(QChar(0)))
+        return {};
+    QString p = name;
+    p.replace(u'\\', u'/');
+    if (p.startsWith(u'/') || (p.size() > 1 && p.at(1) == u':'))
+        return {};   // absolute or drive letter
+    QStringList parts;
+    const auto segments = p.split(u'/', Qt::SkipEmptyParts);
+    for (const QString &seg : segments) {
+        if (seg == QLatin1String("."))
+            continue;
+        if (seg == QLatin1String(".."))
+            return {};   // never climb out of the destination
+        parts << seg;
+    }
+    if (parts.isEmpty() || parts.size() > 32)
+        return {};
+    return parts.join(u'/');
+}
+
+bool readZip(const QByteArray &zip, QList<ZipEntry> *entries, QString *error, int *skipped,
+             const ZipLimits &limits)
+{
+    auto fail = [error](const QString &msg) { if (error) *error = msg; return false; };
+    entries->clear();
+    if (skipped)
+        *skipped = 0;
+    const qint64 n = zip.size();
+    if (n < 22)
+        return fail(QObject::tr("Not a ZIP archive (too small)."));
+
+    // Find the End Of Central Directory record (it may be followed by a comment).
+    qint64 eocd = -1;
+    for (qint64 i = n - 22; i >= qMax<qint64>(0, n - 22 - 65535); --i) {
+        if (get32(zip, i) == 0x06054b50) {
+            eocd = i;
+            break;
+        }
+    }
+    if (eocd < 0)
+        return fail(QObject::tr("Not a ZIP archive (no central directory)."));
+    const int count = get16(zip, eocd + 10);
+    const quint32 cdSize = get32(zip, eocd + 12);
+    const quint32 cdOffset = get32(zip, eocd + 16);
+    if (count == 0xffff || cdOffset == 0xffffffffu)
+        return fail(QObject::tr("ZIP64 archives are not supported."));
+    if (count > limits.maxEntries)
+        return fail(QObject::tr("The archive has too many entries (%1).").arg(count));
+    if (qint64(cdOffset) + cdSize > eocd)
+        return fail(QObject::tr("Corrupt ZIP archive (central directory)."));
+
+    qint64 total = 0;
+    qint64 pos = cdOffset;
+    for (int i = 0; i < count; ++i) {
+        if (pos + 46 > eocd || get32(zip, pos) != 0x02014b50)
+            return fail(QObject::tr("Corrupt ZIP archive (entry %1).").arg(i + 1));
+        const quint16 flags = get16(zip, pos + 8);
+        const quint16 method = get16(zip, pos + 10);
+        const quint16 time = get16(zip, pos + 12), date = get16(zip, pos + 14);
+        const quint32 crc = get32(zip, pos + 16);
+        const quint32 csize = get32(zip, pos + 20), usize = get32(zip, pos + 24);
+        const quint16 nameLen = get16(zip, pos + 28), extraLen = get16(zip, pos + 30),
+                      commentLen = get16(zip, pos + 32);
+        const quint32 localOffset = get32(zip, pos + 42);
+        if (pos + 46 + nameLen > eocd)
+            return fail(QObject::tr("Corrupt ZIP archive (entry name)."));
+        const QByteArray rawName = zip.mid(pos + 46, nameLen);
+        pos += 46 + nameLen + extraLen + commentLen;
+
+        const QString name = (flags & (1u << 11)) ? QString::fromUtf8(rawName) : QString::fromLatin1(rawName);
+        const bool isDir = name.endsWith(u'/') || name.endsWith(u'\\');
+        const QString safe = sanitizeZipPath(name);
+        if (safe.isEmpty() || safe == QLatin1String("__MACOSX") || safe.startsWith(QLatin1String("__MACOSX/"))
+            || QFileInfo(safe).fileName() == QLatin1String(".DS_Store")) {
+            if (skipped)
+                ++*skipped;
+            continue;
+        }
+        if (flags & 1u)
+            return fail(QObject::tr("Encrypted ZIP entries are not supported (%1).").arg(safe));
+        if (usize == 0xffffffffu || csize == 0xffffffffu)
+            return fail(QObject::tr("ZIP64 archives are not supported."));
+
+        ZipEntry e;
+        e.path = safe;
+        e.isDir = isDir;
+        e.modified = fromDos(time, date);
+        if (!isDir) {
+            total += usize;
+            if (total > limits.maxTotalBytes)
+                return fail(QObject::tr("The archive is too large once extracted (limit %1 MB).")
+                                .arg(limits.maxTotalBytes / (1024 * 1024)));
+            if (qint64(localOffset) + 30 > n || get32(zip, localOffset) != 0x04034b50)
+                return fail(QObject::tr("Corrupt ZIP archive (local header of %1).").arg(safe));
+            const qint64 dataAt = qint64(localOffset) + 30 + get16(zip, localOffset + 26)
+                                  + get16(zip, localOffset + 28);
+            if (dataAt + csize > n)
+                return fail(QObject::tr("Corrupt ZIP archive (data of %1).").arg(safe));
+            if (method == 0) {
+                if (csize != usize)
+                    return fail(QObject::tr("Corrupt ZIP archive (size of %1).").arg(safe));
+                e.data = zip.mid(dataAt, csize);
+            } else if (method == 8) {
+                if (!inflateRaw(zip.constData() + dataAt, csize, usize, &e.data))
+                    return fail(QObject::tr("Could not decompress %1.").arg(safe));
+            } else {
+                return fail(QObject::tr("Unsupported compression method %1 in %2.").arg(method).arg(safe));
+            }
+            if (zipCrc32(e.data) != crc)
+                return fail(QObject::tr("Checksum error in %1: the archive is damaged.").arg(safe));
+        }
+        entries->append(e);
+    }
+    return true;
 }
 
 } // namespace qucsweb

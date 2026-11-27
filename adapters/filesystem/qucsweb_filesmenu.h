@@ -11,7 +11,7 @@ namespace qucsweb {
 
 // Adds a "Browser" menu (before "Help") with file transfer between the
 // browser's virtual file system and the user's computer:
-//   - Upload from computer...       (into ~/QucsWorkspace by default)
+//   - Upload from computer...       (into ~/QucsWorkspace; a .zip is extracted)
 //   - Download file to computer...  (any file of the virtual file system)
 //   - Download folder as .zip...    (e.g. a whole Qucs project)
 // Uses Qt's browser-native QFileDialog::getOpenFileContent/saveFileContent.

@@ -7,6 +7,7 @@
 
 #include <QtCore/QByteArray>
 #include <QtCore/QDateTime>
+#include <QtCore/QList>
 #include <QtCore/QString>
 
 namespace qucsweb {
@@ -36,6 +37,33 @@ private:
 QByteArray zipDirectory(const QString &dir, int *fileCount = nullptr);
 
 // CRC-32 (IEEE 802.3), as used by ZIP.
-quint32 crc32(const QByteArray &data);
+quint32 zipCrc32(const QByteArray &data);
+
+// ---- Reading (uploads are untrusted input) ---------------------------------
+
+struct ZipEntry
+{
+    QString path;     // sanitised, '/'-separated, relative, no trailing '/'
+    QByteArray data;  // empty for directories
+    bool isDir = false;
+    QDateTime modified;
+};
+
+struct ZipLimits
+{
+    qint64 maxTotalBytes = 256ll * 1024 * 1024;   // uncompressed, whole archive
+    int maxEntries = 10000;
+};
+
+// Returns a safe relative path, or an empty string if the entry must be
+// rejected (absolute path, "..", drive letter, empty, NUL, too deep).
+QString sanitizeZipPath(const QString &name);
+
+// Parses a ZIP archive (stored and deflate entries; no ZIP64, no
+// encryption). Verifies every CRC-32 and enforces the limits. Entries with
+// unsafe paths and macOS "__MACOSX/" metadata are skipped and counted in
+// *skipped. Returns false with a user-readable *error on failure.
+bool readZip(const QByteArray &zip, QList<ZipEntry> *entries, QString *error,
+             int *skipped = nullptr, const ZipLimits &limits = {});
 
 } // namespace qucsweb

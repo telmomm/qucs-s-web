@@ -11,7 +11,7 @@ Status values: Pending · Works · Partial · Broken · Excluded. Each "Works" n
 | Connect components | Yes | Pending | | |
 | Save schematic | Yes | **Works** (Edge) | `tests/smoke/persistence.spec.mjs` | Qt's Save As dialog over the virtual FS. Firefox: E15 |
 | Open schematic | Yes | **Works** (Edge) | `tests/smoke/persistence.spec.mjs` | |
-| Import/export project | Yes | Partial (Edge, Firefox) | `tests/smoke/files.spec.mjs` | Browser menu: upload a file, download a file, download a folder as .zip (byte-identical round trip). No .zip upload yet. Chromium's native picker is tested manually only |
+| Import/export project | Yes | Partial (Edge, Firefox) | `tests/smoke/files.spec.mjs` | Browser menu: upload a file, download a file, download a folder as .zip (byte-identical round trip). Uploading a .zip extracts a project safely. Chromium's native picker is tested manually only |
 | Persistence across reload | Yes | **Works** (Edge) | `tests/smoke/persistence.spec.mjs` | IndexedDB (IDBFS, autoPersist), per browser profile |
 | Component library | Evaluate | Partial | | Palette renders. `library/` preloaded (3.8 MB) |
 | External models | Evaluate | Pending | | |

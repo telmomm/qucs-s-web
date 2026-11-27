@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./configure --help)",
+      "Bash(chmod +x /Users/telmomm/Desktop/qucs-s-web/.claude/worktrees/agent-a207546c4c3fcba75/ngspice-wasm/emscripten/build.sh)"
+    ]
+  }
+}

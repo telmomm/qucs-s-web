@@ -46,17 +46,75 @@ QString safeFileName(const QString &reported)
     return name;
 }
 
+// Extracts an uploaded .zip (e.g. a project folder "name_prj/...") into
+// QucsWorkspace, keeping its folder structure.
+void extractZipUpload(QMainWindow *win, const QString &name, const QByteArray &content)
+{
+    QList<ZipEntry> entries;
+    QString error;
+    int skipped = 0;
+    if (!readZip(content, &entries, &error, &skipped)) {
+        QMessageBox::warning(win, QObject::tr("Upload"),
+                             QObject::tr("Could not extract %1:\n%2").arg(name, error));
+        return;
+    }
+    const QDir ws(workspaceDir());
+    QStringList existing;
+    for (const ZipEntry &e : std::as_const(entries))
+        if (!e.isDir && QFileInfo::exists(ws.filePath(e.path)))
+            existing << e.path;
+    if (!existing.isEmpty()) {
+        const QString list = existing.mid(0, 8).join(QStringLiteral("\n"))
+                             + (existing.size() > 8 ? QStringLiteral("\n...") : QString());
+        if (QMessageBox::question(win, QObject::tr("Upload"),
+                                  QObject::tr("%n file(s) already exist in QucsWorkspace:\n%1\n\nReplace them?",
+                                              nullptr, int(existing.size())).arg(list))
+            != QMessageBox::Yes)
+            return;
+    }
+    int written = 0;
+    QStringList topLevel;
+    for (const ZipEntry &e : std::as_const(entries)) {
+        const QString target = ws.filePath(e.path);
+        const QString top = e.path.section(u'/', 0, 0);
+        if (!topLevel.contains(top))
+            topLevel << top;
+        if (e.isDir) {
+            QDir().mkpath(target);
+            continue;
+        }
+        QDir().mkpath(QFileInfo(target).absolutePath());
+        QFile f(target);
+        if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate) || f.write(e.data) != e.data.size()) {
+            QMessageBox::warning(win, QObject::tr("Upload"),
+                                 QObject::tr("Could not write %1: %2").arg(target, f.errorString()));
+            return;
+        }
+        f.close();   // triggers the IndexedDB persist
+        ++written;
+    }
+    QString msg = QObject::tr("Extracted %1 file(s) from %2 into QucsWorkspace (%3).")
+                      .arg(written).arg(name, topLevel.join(QStringLiteral(", ")));
+    if (skipped)
+        msg += QObject::tr(" Skipped %1 unsafe or system entries.").arg(skipped);
+    showStatus(win, msg);
+}
+
 void uploadFromComputer(QMainWindow *w)
 {
     QPointer<QMainWindow> win(w);
     QFileDialog::getOpenFileContent(
-        QObject::tr("Qucs files (*.sch *.dpl *.sym *.lib *.dat *.v *.va *.cir *.sp *.txt);;All files (*)"),
+        QObject::tr("Qucs files and projects (*.sch *.dpl *.sym *.lib *.dat *.v *.va *.cir *.sp *.txt *.zip);;All files (*)"),
         [win](const QString &reportedName, const QByteArray &content) {
             if (reportedName.isEmpty())
                 return;   // cancelled
             const QString name = safeFileName(reportedName);
             if (name.isEmpty()) {
                 QMessageBox::warning(win, QObject::tr("Upload"), QObject::tr("Invalid file name."));
+                return;
+            }
+            if (name.endsWith(QLatin1String(".zip"), Qt::CaseInsensitive)) {
+                extractZipUpload(win, name, content);
                 return;
             }
             const QString target = QDir(workspaceDir()).filePath(name);
@@ -122,7 +180,7 @@ void installBrowserFilesMenu(QMainWindow *w)
     menu->setToolTipsVisible(true);
 
     QAction *up = menu->addAction(QObject::tr("&Upload from computer..."), w, [w] { uploadFromComputer(w); });
-    up->setToolTip(QObject::tr("Copy a file from your computer into QucsWorkspace"));
+    up->setToolTip(QObject::tr("Copy a file from your computer into QucsWorkspace. A .zip is extracted (e.g. a project)."));
     QAction *down = menu->addAction(QObject::tr("&Download file to computer..."), w, [w] { downloadFile(w); });
     down->setToolTip(QObject::tr("Save a file from the browser workspace to your computer"));
     QAction *zip = menu->addAction(QObject::tr("Download folder as .&zip..."), w, [w] { downloadFolderZip(w); });

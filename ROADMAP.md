@@ -71,7 +71,7 @@ reasonable patches?**
 - [ ] Schematic editor smoke checklist: place, wire, edit properties, undo, zoom
 - [x] Browser menu → Upload from computer: the file is copied into the persistent `QucsWorkspace` (`files.spec.mjs`, Edge + Firefox)
 - [x] Browser menu → Download file / Download folder as .zip. Our own stored-ZIP writer; the archive passes `unzip -t` and the round trip is byte-identical (`files.spec.mjs`)
-- [ ] Upload a project .zip (extract into the workspace)
+- [x] Upload a project .zip: extracted into the workspace with stored or deflate entries and CRC-32 checks. Path traversal, absolute paths and `__MACOSX` are rejected, with size and entry limits (`files.spec.mjs`, Edge + Firefox)
 - [ ] Manual check of the Chromium native file picker (`showOpenFilePicker`; tests use the `<input type=file>` fallback)
 - [x] ~~Route `QFileDialog::get*` through an adapter~~: not needed. Qt's own file dialogs browse the persistent virtual file system, and Save As and Open work unmodified
 - [ ] Check E15 (doubled keystrokes) in a real Firefox

@@ -10,7 +10,7 @@
 // "View" and "Help" in the menu bar.
 import { test, expect } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -42,8 +42,10 @@ const readStoredBase64 = (page, key) => page.evaluate(([db, k]) => new Promise((
     get.onsuccess = () => {
       const c = get.result?.contents;
       if (!c) return done(null);
+      // IDBFS stores an Int8Array: reinterpret as unsigned bytes for btoa.
+      const bytes = new Uint8Array(c.buffer, c.byteOffset, c.byteLength);
       let s = '';
-      for (const b of c) s += String.fromCharCode(b);
+      for (const b of bytes) s += String.fromCharCode(b);
       done(btoa(s));
     };
     get.onerror = () => done(null);
@@ -103,5 +105,52 @@ test('upload, download and zip round trip through the Browser menu', async ({ pa
   const extracted = readFileSync(path.join(outDir, 'QucsWorkspace', FIXTURE_NAME));
   expect(extracted.equals(fixture), 'zip entry is byte-identical').toBe(true);
 
+  await expect(page.locator('#error')).toBeHidden();
+});
+
+// Builds a deflate-compressed project .zip like real tools do, plus entries
+// that must be rejected: path traversal, absolute path and macOS metadata.
+function makeProjectZip(dir) {
+  const zipPath = path.join(dir, 'Demo_prj.zip');
+  const script = [
+    'import sys, zipfile',
+    'out, sch = sys.argv[1], sys.argv[2]',
+    'with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:',
+    '    z.writestr("Demo_prj/", "")',
+    '    z.write(sch, "Demo_prj/AC_Passive_analysis.sch")',
+    '    z.writestr("Demo_prj/notes.txt", "hello \\u00e9\\n" * 200)',
+    '    z.writestr("../evil.txt", "must not be written")',
+    '    z.writestr("/abs.txt", "must not be written")',
+    '    z.writestr("__MACOSX/Demo_prj/._AC_Passive_analysis.sch", "junk")',
+  ].join('\n');
+  execFileSync('python3', ['-I', '-c', script, zipPath, FIXTURE]);
+  return zipPath;
+}
+
+test('uploading a project .zip extracts it safely into QucsWorkspace', async ({ page }, testInfo) => {
+  await page.addInitScript(pointerTypeShim);
+  await page.addInitScript(() => { delete window.showOpenFilePicker; });   // see above
+  const step = stepper(page, testInfo);
+  const fixture = readFileSync(FIXTURE);
+  const zipPath = makeProjectZip(mkdtempSync(path.join(tmpdir(), 'qucs-s-web-upzip-')));
+
+  await openApp(page);
+  await step('01-browser-menu', () => clickUntilChanged(page, BROWSER_MENU.x, BROWSER_MENU.y, MENU_REGION));
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    page.mouse.click(600, ITEM.upload),
+  ]);
+  await chooser.setFiles(zipPath);
+  await step('02-extracted', async () => {});
+
+  const ws = '/home/web_user/QucsWorkspace';
+  await expect.poll(() => readStoredBase64(page, `${ws}/Demo_prj/AC_Passive_analysis.sch`), { timeout: 10_000 })
+    .toBe(fixture.toString('base64'));
+  const notes = Buffer.from(await readStoredBase64(page, `${ws}/Demo_prj/notes.txt`), 'base64').toString('utf8');
+  expect(notes).toBe('hello \u00e9\n'.repeat(200));
+  for (const bad of ['/home/web_user/evil.txt', `${ws}/evil.txt`, `${ws}/abs.txt`, '/abs.txt',
+                     `${ws}/__MACOSX/Demo_prj/._AC_Passive_analysis.sch`]) {
+    expect(await readStoredBase64(page, bad), `${bad} must not exist`).toBeNull();
+  }
   await expect(page.locator('#error')).toBeHidden();
 });

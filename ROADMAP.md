@@ -77,11 +77,16 @@ reasonable patches?**
 - [ ] Check E15 (doubled keystrokes) in a real Firefox
 - [x] Persistence: IDBFS + autoPersist on the home directory (Q5). A schematic survives closing the tab (`persistence.spec.mjs`, Edge; Firefox blocked by E15)
 - [~] Reference projects in `tests/projects/`: one upstream example so far. Still to add: RC, RL, divider, diode, BJT, op-amp, subcircuit
-- [ ] Round-trip test: create in Web → open in desktop Qucs-S, and the reverse
-- [ ] Fill in `docs/COMPATIBILITY.md` for the editor rows
+- [x] Round trip with desktop Qucs-S 26.1.1 (`compat-desktop.spec.mjs`, needs `QUCS_S_DESKTOP`). Desktop → web → desktop gives an identical ngspice netlist; a schematic drawn in the web netlists on the desktop. Byte differences are only the version header, view geometry, marker format and one label offset (Q14)
+- [x] Fill in `docs/COMPATIBILITY.md` for the editor rows
 
 **Gate G2 (M3): a circuit is created, saved, closed and reopened, and the
 file is byte-compatible with desktop Qucs-S.**
+
+**Status (2026-11-27): met in Chromium, with one adjustment.** Saving with
+26.1.1 rewrites the version header and view geometry on any platform, so the
+check is netlist equivalence, not byte identity. Firefox is pending E15
+(doubled keystrokes; manual check).
 
 ## Phase 3: Simulation seam (WP5, first half)
 

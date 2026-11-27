@@ -3,7 +3,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: Se
 
 ## [Unreleased]
 ### Added
-- Phase 2: opens straight into the editor (patch 0003). Projects persist in IndexedDB (IDBFS, start-up hook). New "Browser" menu to upload files, download files and download a folder as .zip. Smoke tests for persistence and file round trip.
+- Phase 2: opens straight into the editor (patch 0003). Projects persist in IndexedDB (IDBFS, start-up hook). New "Browser" menu to upload files, download files and download a folder as .zip. Smoke tests for persistence and file round trip. Project .zip upload with safe extraction. Interchange test with desktop Qucs-S (identical netlists).
 - First working WebAssembly build: the Qucs-S 26.1.1 GUI starts in MS Edge and Firefox (milestone M1).
 - QProcess facade for WASM (ADR-0014). WASM target finalisation for upstream's plain executable.
 - Patches 0001 and 0002: no QSettings/QLocale use during static initialisation.

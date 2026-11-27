@@ -72,4 +72,6 @@ cmake --build build/native --target qucs-s
 ./scripts/verify-build.sh     # checks tool versions and artefacts
 cd tests/smoke && npm install && npx playwright install firefox
 npx playwright test --project=msedge --project=firefox   # or --project=chromium
+# Interchange with desktop Qucs-S (needs the native build of §5):
+QUCS_S_DESKTOP=build/native/qucs/qucs-s.app/Contents/MacOS/qucs-s npx playwright test compat --project=msedge
 ```

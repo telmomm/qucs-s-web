@@ -16,17 +16,17 @@ test('Qucs-S GUI starts', async ({ page }, testInfo) => {
   const t0 = Date.now();
   await page.goto('/qucs-s.html');
 
-  // qtloader hides #qtspinner and shows #screen once the app is running.
+  // The shell (web/shell/qucs-s.html.in) hides #splash and shows #screen once Qt is running.
   try {
     await expect(page.locator('#screen')).toBeVisible({ timeout: 150_000 });
   } catch (e) {
-    const status = await page.locator('#qtstatus').innerText().catch(() => '?');
-    console.log(`#qtstatus: ${status}`);
+    const status = await page.locator('#error-text').innerText().catch(() => '?');
+    console.log(`#error-text: ${status}`);
     console.log(consoleAll.slice(-60).join('\n'));
     await page.screenshot({ path: path.join(testInfo.outputDir, 'startup-failed.png') });
     throw e;
   }
-  await expect(page.locator('#qtspinner')).toBeHidden();
+  await expect(page.locator('#splash')).toBeHidden();
   const loadMs = Date.now() - t0;
 
   // Give Qt a moment to paint the main window.
@@ -38,7 +38,5 @@ test('Qucs-S GUI starts', async ({ page }, testInfo) => {
   console.log(`load time: ${loadMs} ms, screenshot: ${shot}`);
   console.log(`console errors (${consoleErrors.length}):\n${consoleErrors.slice(0, 20).join('\n')}`);
 
-  // Qt for WASM renders each top-level window into a shadow-DOM container.
-  const status = await page.locator('#qtstatus').innerText();
-  expect(status).not.toContain('Application exit');
+  await expect(page.locator('#error')).toBeHidden();
 });

@@ -9,6 +9,12 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 source "$root/emscripten/environment.sh"
 
 build_type="${1:-Release}"
+case "$build_type" in
+  Release|Debug|RelWithDebInfo|MinSizeRel) ;;
+  *) echo "error: build type must be Release, Debug, RelWithDebInfo or MinSizeRel (got '$build_type')." >&2
+     echo "hint: in zsh, '#' is not a comment unless 'setopt interactivecomments' is set." >&2
+     exit 2 ;;
+esac
 build_dir="${BUILD_DIR:-$root/build/wasm}"
 log_dir="$build_dir/logs"; mkdir -p "$log_dir"
 

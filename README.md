@@ -1,19 +1,32 @@
-# Qucs-S Web
+<p align="center">
+  <img src="assets/logos/qucs-s-web-horizontal.svg" alt="Qucs-S Web" width="440">
+</p>
 
-> Adapt Qucs-S for the web — do not build another Qucs-S.
+<p align="center">
+  <strong>Circuit simulation in the browser.</strong><br>
+  Bringing the Qucs-S desktop experience to the web with WebAssembly, through an open, reproducible development effort.
+</p>
+
+<p align="center">
+  <em>Experimental · early development · not yet available for general use</em>
+</p>
+
+---
+
+> Adapt Qucs-S for the web. Do not build another Qucs-S.
 
 Qucs-S Web runs the **original** [Qucs-S](https://github.com/ra3xdh/qucs_s)
-circuit simulator GUI directly in a web browser, compiled to WebAssembly with
-Qt for WebAssembly and Emscripten. No installation of Qucs-S, Qt or simulation
-engines is required on the user's machine.
+circuit simulator GUI in a web browser, compiled to WebAssembly with Qt for
+WebAssembly and Emscripten. Users install nothing, and all computation runs
+on their own machine: the app is a set of static files that can be hosted on
+GitHub Pages, with no server-side component.
 
 The project only adds the layers the browser needs:
 
 1. A reproducible WebAssembly build of upstream Qucs-S.
 2. Browser file-system and project persistence adapters.
-3. A simulation adapter that decouples the GUI from local process execution.
-4. Remote simulation through an HTTP API (primary mode for multi-user deployments).
-5. Optional in-browser simulation with ngspice compiled to WebAssembly.
+3. A simulation adapter that decouples the GUI from process execution.
+4. In-browser simulation with ngspice compiled to WebAssembly ([ADR-0015](docs/adr/0015-local-only-simulation-static-hosting.md)).
 
 ## Status
 
@@ -23,20 +36,24 @@ Firefox. You can place components and edit their properties. Simulation and
 file open/save are not available yet. See [ROADMAP.md](ROADMAP.md) and
 [docs/FEASIBILITY_REPORT.md](docs/FEASIBILITY_REPORT.md).
 
+<p align="center">
+  <img src="docs/images/m1-editor.png" alt="Actual capture: Qucs-S 26.1.1 schematic editor running in the browser (Qucs-S Web, milestone M1)" width="720"><br>
+  <sub>Actual capture of the experimental build in MS Edge, milestone M1.</sub>
+</p>
+
 | Component | Pinned version |
 |-----------|----------------|
 | Qucs-S upstream | 26.1.1 (`b88d6fe`) |
 | Qt for WebAssembly | 6.10.3 (single-threaded) |
 | Emscripten | 4.0.7 |
-| ngspice | TBD (WP4) |
+| ngspice | TBD (Phase 3) |
 
 All pins live in [toolchain.lock](toolchain.lock).
 
 ## Repository layout
 
 This is a **temporary monorepo** ([ADR-0008](docs/adr/0008-temporary-monorepo.md)).
-`ngspice-wasm/` and `simulation-backend/` are designed to be split into their
-own repositories once they are stable.
+`ngspice-wasm/` is designed to be split into its own repository once it is stable.
 
 ```text
 qucs-s-web/
@@ -46,12 +63,12 @@ qucs-s-web/
 ├── cmake/                Superbuild helpers and toolchain files
 ├── emscripten/           Environment and build scripts for the WASM target
 ├── docker/               Reproducible build image
-├── web/                  HTML shell and deployment configs (static hosting)
+├── assets/               Brand identity: logos, social preview, brand guide
+├── web/                  Branded HTML shell and deployment configs (static hosting)
 ├── tests/                Build, smoke, project-compatibility and simulation tests
 ├── scripts/              Upstream sync, patch application, build verification
 ├── docs/                 Design, audit, ADRs, compatibility matrix
-├── ngspice-wasm/         Sub-project: ngspice for WebAssembly (WP4)
-└── simulation-backend/   Sub-project: remote simulation API and workers (WP6)
+└── ngspice-wasm/         Sub-project: ngspice for WebAssembly, the simulation engine (WP4)
 ```
 
 ## Quick start (developers)
@@ -59,9 +76,11 @@ qucs-s-web/
 ```bash
 git clone --recurse-submodules https://github.com/telmomm/qucs-s-web.git qucs-s-web
 cd qucs-s-web
-./scripts/docker-build.sh           # Docker image + patches + WASM build → build/wasm-docker
-./scripts/serve.sh build/wasm-docker # http://localhost:8000/qucs-s.html
+./scripts/docker-build.sh
+./scripts/serve.sh build/wasm-docker
 ```
+
+Then open http://localhost:8000/qucs-s.html.
 
 Full instructions: [docs/BUILDING.md](docs/BUILDING.md).
 
@@ -83,4 +102,6 @@ components keep their own licences: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOT
 and [ADR-0007](docs/adr/0007-licence-gpl3-or-later.md).
 
 Qucs-S Web is an independent project. It is not affiliated with or endorsed
-by the Qucs-S developers.
+by the Qucs-S developers. The Qucs-S name identifies the upstream software
+this adaptation is based on. The Qucs-S Web brand assets are in
+[assets/](assets/) (see [assets/brand/brand-guide.md](assets/brand/brand-guide.md)).

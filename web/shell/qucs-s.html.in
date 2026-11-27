@@ -1,0 +1,191 @@
+<!doctype html>
+<!--
+  SPDX-License-Identifier: GPL-3.0-or-later
+  Qucs-S Web HTML shell. It replaces Qt's default wasm_shell.html (configured
+  by cmake/modules/QucsWebWasm.cmake). Keep it a thin wrapper (ADR-0006):
+  branding, loading state, error state, licence and source links.
+  Layout: a small header (project name + logo), the Qt area (#app, which holds
+  the splash and the Qt container #screen), and a small footer (developer,
+  repository, licence). Qt resizes to #screen, so header and footer heights
+  are subtracted from the Qt window. Keep them small and fixed.
+  Brand: assets/brand/brand-guide.md.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, user-scalable=0">
+    <title>Qucs-S Web: circuit simulation in the browser (experimental)</title>
+    <meta name="description" content="Experimental WebAssembly build of the Qucs-S circuit simulator GUI. Independent project, not affiliated with the Qucs-S developers.">
+    <meta name="theme-color" content="#FF7900">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <style>
+      :root {
+        --qsw-orange: #FF7900;
+        --qsw-charcoal: #252B31;
+        --qsw-warm-white: #F7F4EF;
+        --qsw-mid-grey: #62686D;
+        --qsw-light-grey: #D8D6D2;
+        --qsw-font: Montserrat, Arial, sans-serif;
+        --qsw-header-h: 40px;
+        --qsw-footer-h: 26px;
+      }
+      html, body { padding: 0; margin: 0; overflow: hidden; height: 100%; }
+      body {
+        display: flex; flex-direction: column;
+        background: var(--qsw-warm-white); color: var(--qsw-charcoal); font-family: var(--qsw-font);
+      }
+
+      /* Header: project name and logo. */
+      #qsw-header {
+        flex: 0 0 var(--qsw-header-h); height: var(--qsw-header-h); box-sizing: border-box;
+        display: flex; align-items: center; gap: .75rem; padding: 0 .9rem;
+        border-bottom: 1px solid var(--qsw-light-grey); background: var(--qsw-warm-white);
+      }
+      #qsw-header a.brand { display: flex; align-items: center; height: 100%; }
+      #qsw-header img.brand-logo { height: 26px; width: auto; display: block; }
+      #qsw-header .descriptor { color: var(--qsw-mid-grey); font-size: .8rem; font-weight: 600; white-space: nowrap; }
+
+      /* Qt area: the splash while loading, then the Qt container. */
+      #app { flex: 1 1 auto; position: relative; min-height: 0; }
+      #screen { width: 100%; height: 100%; display: none; }
+
+      /* Footer: developer, repository, licence. */
+      #qsw-footer {
+        flex: 0 0 var(--qsw-footer-h); height: var(--qsw-footer-h); box-sizing: border-box;
+        display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 .9rem;
+        border-top: 1px solid var(--qsw-light-grey); background: var(--qsw-warm-white);
+        color: var(--qsw-mid-grey); font-size: .72rem; white-space: nowrap; overflow: hidden;
+      }
+      #qsw-footer .left, #qsw-footer .right { overflow: hidden; text-overflow: ellipsis; }
+      #qsw-footer a { color: var(--qsw-charcoal); text-decoration: none; }
+      #qsw-footer a:hover { text-decoration: underline; }
+      #qsw-footer .sep { margin: 0 .35rem; color: var(--qsw-light-grey); }
+      @media (max-width: 720px) {
+        #qsw-header .descriptor, #qsw-footer .right { display: none; }
+      }
+
+      #splash {
+        position: absolute; inset: 0; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 1.25rem; padding: 2rem;
+        box-sizing: border-box; text-align: center; overflow: auto;
+      }
+      #splash img.logo { width: min(440px, 80vw); height: auto; }
+      .tagline { margin: 0; font-size: 1.15rem; font-weight: 600; }
+      .badge {
+        display: inline-block; padding: .2rem .6rem; border-radius: 999px;
+        background: var(--qsw-charcoal); color: var(--qsw-warm-white);
+        font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+      }
+      #qsw-header .badge { font-size: .6rem; padding: .15rem .5rem; }
+      .progress {
+        width: min(360px, 70vw); height: 6px; border-radius: 3px; overflow: hidden;
+        background: var(--qsw-light-grey);
+      }
+      .progress > div {
+        width: 35%; height: 100%; border-radius: 3px; background: var(--qsw-orange);
+        animation: qsw-slide 1.4s ease-in-out infinite;
+      }
+      @keyframes qsw-slide { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+      @media (prefers-reduced-motion: reduce) { .progress > div { animation: none; width: 100%; opacity: .6; } }
+      #status { margin: 0; min-height: 1.4em; color: var(--qsw-mid-grey); font-size: .95rem; }
+      #error { display: none; max-width: 560px; color: var(--qsw-charcoal); }
+      #error code { display: block; margin: .75rem 0; padding: .6rem .8rem; border-radius: 6px;
+        background: #fff; border: 1px solid var(--qsw-light-grey); font-size: .85rem; text-align: left;
+        white-space: pre-wrap; word-break: break-word; }
+      button {
+        font: inherit; font-weight: 700; color: #fff; background: var(--qsw-orange);
+        border: 0; border-radius: 8px; padding: .55rem 1.2rem; cursor: pointer;
+      }
+      button:focus-visible, a:focus-visible { outline: 3px solid var(--qsw-charcoal); outline-offset: 2px; }
+      .notice { max-width: 620px; margin: 0; color: var(--qsw-mid-grey); font-size: .8rem; line-height: 1.5; }
+    </style>
+  </head>
+  <body>
+    <header id="qsw-header">
+      <a class="brand" href="https://github.com/telmomm/qucs-s-web" title="Qucs-S Web on GitHub">
+        <img class="brand-logo" src="qucs-s-web-horizontal.svg" alt="Qucs-S Web">
+      </a>
+      <span class="descriptor">Circuit simulation in the browser</span>
+      <span class="badge">Experimental</span>
+    </header>
+
+    <div id="app">
+      <main id="splash" aria-live="polite">
+        <img class="logo" src="qucs-s-web-horizontal.svg" alt="">
+        <p class="tagline">Circuit simulation in the browser <span class="badge">Experimental</span></p>
+        <div class="progress" id="progress" role="progressbar" aria-label="Loading"><div></div></div>
+        <p id="status">Loading Qucs-S (about 7&nbsp;MB compressed)…</p>
+        <div id="error" role="alert">
+          <strong>Qucs-S Web stopped.</strong>
+          <code id="error-text"></code>
+          <button type="button" onclick="location.reload()">Reload</button>
+        </div>
+        <p class="notice">
+          Early development build of Qucs-S&nbsp;@QUCS_VERSION@ compiled to WebAssembly (Qucs-S&nbsp;Web&nbsp;@QUCS_WEB_VERSION@).
+          Everything runs locally in your browser. Simulation and saving to disk are not available yet.<br>
+          Independent project, not affiliated with or endorsed by the Qucs-S developers.
+        </p>
+        <noscript>JavaScript is disabled. Please enable JavaScript to use this application.</noscript>
+      </main>
+      <div id="screen"></div>
+    </div>
+
+    <footer id="qsw-footer">
+      <span class="left">
+        Qucs-S&nbsp;Web&nbsp;@QUCS_WEB_VERSION@<span class="sep">|</span>Developed by
+        <a href="https://github.com/telmomm">telmomm</a><span class="sep">|</span><a href="https://github.com/telmomm/qucs-s-web">Source code on GitHub</a>
+      </span>
+      <span class="right">
+        <a href="LICENSE.txt">GPL-3.0-or-later</a><span class="sep">|</span><a href="THIRD_PARTY_NOTICES.md">Third-party notices</a><span class="sep">|</span>Based on
+        <a href="https://github.com/ra3xdh/qucs_s">Qucs-S&nbsp;@QUCS_VERSION@</a> (not affiliated)
+      </span>
+    </footer>
+
+    <script>
+      (function () {
+        const splash = document.getElementById('splash');
+        const screen = document.getElementById('screen');
+        const status = document.getElementById('status');
+        const progress = document.getElementById('progress');
+
+        function showError(text) {
+          screen.style.display = 'none';
+          splash.style.display = 'flex';
+          progress.style.display = 'none';
+          status.style.display = 'none';
+          document.getElementById('error-text').textContent = text;
+          document.getElementById('error').style.display = 'block';
+        }
+
+        if (typeof WebAssembly !== 'object') {
+          showError('This browser does not support WebAssembly. Use a current Chromium-based browser or Firefox.');
+          return;
+        }
+
+        window.addEventListener('load', async () => {
+          try {
+            await qtLoad({
+              qt: {
+                onLoaded: () => { splash.style.display = 'none'; screen.style.display = 'block'; },
+                onExit: (exitData) => {
+                  let text = 'Application exit';
+                  if (exitData.code !== undefined) text += ` with code ${exitData.code}`;
+                  if (exitData.text !== undefined) text += `\n${exitData.text}`;
+                  showError(text + '\n\nIf this persists after a hard reload (Ctrl/Cmd+Shift+R), please report it.');
+                },
+                entryFunction: window.@APPEXPORTNAME@,
+                containerElements: [screen],
+                @PRELOAD@
+              }
+            });
+          } catch (e) {
+            console.error(e);
+            showError(String(e && e.message ? e.message : e));
+          }
+        });
+      })();
+    </script>
+    <script src="@APPNAME@.js"></script>
+    <script src="qtloader.js"></script>
+  </body>
+</html>

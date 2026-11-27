@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+<rect width="1280" height="640" fill="#F7F4EF"/>
+<path d="M0 0H330L0 210Z M1280 640H950L1280 430Z" fill="#FF7900"/>
+<g opacity=".18" stroke="#252B31" stroke-width="7" fill="none" stroke-linecap="round">
+<path d="M820 90h120l45-45h150M900 155h85l40 40h175M850 520h110l55-55h190"/>
+<circle cx="820" cy="90" r="10" fill="#F7F4EF"/><circle cx="1135" cy="45" r="10" fill="#F7F4EF"/>
+<circle cx="900" cy="155" r="10" fill="#F7F4EF"/><circle cx="1200" cy="195" r="10" fill="#F7F4EF"/>
+</g>
+<rect x="105" y="175" width="190" height="190" rx="36" fill="#FF7900"/>
+<g transform="translate(135 205) scale(1.28)"><g stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+  <path d="M25 42 V29 Q25 18 37 18 H83 Q95 18 95 30 V43"/>
+  <path d="M25 43 H95"/>
+  <circle cx="76" cy="30" r="2.7" fill="#FFFFFF" stroke="none"/>
+  <circle cx="85" cy="30" r="2.7" fill="#FFFFFF" stroke="none"/>
+  <circle cx="94" cy="30" r="2.7" fill="#FFFFFF" stroke="none"/>
+  <path d="M12 61 H27 L33 52 L40 70 L47 52 L54 70 L61 52 L67 61 H75"/>
+  <path d="M75 48 L96 61 L75 74 Z"/>
+  <path d="M75 61 H67 M96 61 H104"/>
+  <circle cx="12" cy="61" r="3" fill="#FFFFFF"/>
+  <circle cx="104" cy="61" r="3" fill="#FFFFFF"/>
+  <path d="M48 75 V88 M39 88 H57 M42 94 H54 M46 100 H50"/>
+</g></g>
+<text x="345" y="285" font-family="Montserrat,Arial,sans-serif" font-size="112" font-weight="750" fill="#252B31">Qucs-S</text>
+<text x="820" y="375" font-family="Montserrat,Arial,sans-serif" font-size="82" font-weight="750" font-style="italic" fill="#FF7900">Web</text>
+<text x="350" y="440" font-family="Montserrat,Arial,sans-serif" font-size="38" fill="#252B31">Circuit simulation in the browser</text>
+<text x="350" y="500" font-family="Montserrat,Arial,sans-serif" font-size="25" fill="#62686D">Open-source adaptation · In development</text>
+</svg>

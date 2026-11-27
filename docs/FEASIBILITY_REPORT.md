@@ -48,6 +48,7 @@ npx playwright test --project=msedge --project=firefox
 | E10 | Docker image | `emsdk install` inside a `RUN` stalled for >10 min while downloading `wasm-binaries-arm64.tar.xz` (286 MB). Docker Desktop then stopped responding. | Network stall inside the Docker Desktop VM during `RUN` (the same URL answered from the host) | Base the image on the official `emscripten/emsdk:4.0.7` image (`-arm64` tag on arm64), fetched with `docker pull`. aqt runs with explicit timeouts and retries. |
 | E11 | Docker compile | `moc: version GLIBC_2.38 not found` | Prebuilt Qt 6.10 Linux host tools need glibc ≥ 2.38, but `emscripten/emsdk` is Ubuntu 22.04 (2.35) | Final image is `ubuntu:24.04`, with `/emsdk` copied from the official image (`COPY --from`) |
 | E12 | Docker link | `wasm-opt: libatomic.so.1: cannot open shared object file` | binaryen needs `libatomic1`, which the emsdk image had and Ubuntu 24.04 does not install by default | Install `libatomic1`. An `ldd` check in the Dockerfile now fails the image build on any missing library |
+| E13 | Docker link (intermittent) | `wasm-opt … parse exception: Section extends beyond end of input` | `wasm-opt` read `qucs-s.wasm` while it was still being written through the macOS bind mount | Not reproducible on retry. `scripts/docker-build.sh` retries the build once |
 
 ## 4. Patches applied
 

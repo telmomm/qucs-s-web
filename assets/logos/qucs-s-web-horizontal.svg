@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="250" viewBox="0 0 1000 250" role="img" aria-labelledby="title desc">
+<title id="title">Qucs-S Web</title><desc id="desc">Qucs-S Web logo: orange browser and circuit icon with charcoal wordmark.</desc>
+<rect x="20" y="35" width="180" height="180" rx="34" fill="#FF7900"/>
+<g transform="translate(48 63) scale(1.15)"><g stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+  <path d="M25 42 V29 Q25 18 37 18 H83 Q95 18 95 30 V43"/>
+  <path d="M25 43 H95"/>
+  <circle cx="76" cy="30" r="2.7" fill="#FFFFFF" stroke="none"/>
+  <circle cx="85" cy="30" r="2.7" fill="#FFFFFF" stroke="none"/>
+  <circle cx="94" cy="30" r="2.7" fill="#FFFFFF" stroke="none"/>
+  <path d="M12 61 H27 L33 52 L40 70 L47 52 L54 70 L61 52 L67 61 H75"/>
+  <path d="M75 48 L96 61 L75 74 Z"/>
+  <path d="M75 61 H67 M96 61 H104"/>
+  <circle cx="12" cy="61" r="3" fill="#FFFFFF"/>
+  <circle cx="104" cy="61" r="3" fill="#FFFFFF"/>
+  <path d="M48 75 V88 M39 88 H57 M42 94 H54 M46 100 H50"/>
+</g></g>
+<text x="235" y="139" font-family="Montserrat, Arial, sans-serif" font-size="108" font-weight="750" letter-spacing="-5" fill="#252B31">Qucs-S</text>
+<path d="M245 165 Q350 225 465 157" fill="none" stroke="#FF7900" stroke-width="9" stroke-linecap="round"/>
+<text x="480" y="204" font-family="Montserrat, Arial, sans-serif" font-size="72" font-weight="750" font-style="italic" fill="#FF7900">Web</text>
+</svg>

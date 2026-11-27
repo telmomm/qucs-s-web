@@ -19,19 +19,21 @@ test('editor basic interaction', async ({ page }, testInfo) => {
     await action();
     await page.waitForTimeout(wait);
     await testInfo.attach(name, { body: await page.screenshot(), contentType: 'image/png' });
-    await expect(page.locator('#qtstatus')).not.toContainText('Application exit');
+    await expect(page.locator('#error')).toBeHidden();
   };
 
   // First run on a clean profile: three upstream dialogs before the main window.
-  await step('01-no-simulators-ok', () => page.mouse.click(829, 347));
-  await step('02-simulator-settings-apply', () => page.mouse.click(457, 585), 4_000);
-  await step('03-no-backend-ok', () => page.mouse.click(829, 440), 4_000);
+  // Coordinates include the shell's 40 px header and 26 px footer
+  // (web/shell/qucs-s.html.in). Recalibrate if those heights change.
+  await step('01-no-simulators-ok', () => page.mouse.click(829, 313));
+  await step('02-simulator-settings-apply', () => page.mouse.click(457, 621), 4_000);
+  await step('03-no-backend-ok', () => page.mouse.click(829, 406), 4_000);
   // Editor: pick "Resistor" in the components dock, place it, open properties.
-  await step('04-pick-resistor', () => page.mouse.click(95, 195), 800);
-  await step('05-place-resistor', () => page.mouse.click(600, 350), 800);
+  await step('04-pick-resistor', () => page.mouse.click(95, 235), 800);
+  await step('05-place-resistor', () => page.mouse.click(600, 390), 800);
   await step('06-escape', () => page.keyboard.press('Escape'), 800);
-  await step('07-properties-dialog', () => page.mouse.dblclick(600, 350), 2_500);
-  await step('08-properties-cancel', () => page.mouse.click(709, 458), 1_500);
+  await step('07-properties-dialog', () => page.mouse.dblclick(600, 390), 2_500);
+  await step('08-properties-cancel', () => page.mouse.click(709, 465), 1_500);
 
   expect(pageErrors).toEqual([]);
 });

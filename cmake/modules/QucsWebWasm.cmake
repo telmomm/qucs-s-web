@@ -18,9 +18,12 @@ function(qucs_web_configure_wasm_target target)
   endif()
 
   # Put the .html/.js/.wasm/.data/qtloader.js together in the build root.
+  # NO_WASM_DEFAULT_FILES: we ship our own branded HTML shell (below)
+  # instead of Qt's generic wasm_shell.html.
   set_target_properties(${target} PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
     QT_WASM_INITIAL_MEMORY "256MB"
+    NO_WASM_DEFAULT_FILES TRUE
   )
 
   # --- Equivalent of _qt_internal_finalize_wasm_app() ---
@@ -41,4 +44,28 @@ function(qucs_web_configure_wasm_target target)
   if(TARGET qucs_web_adapters)
     target_link_libraries(${target} qucs_web_adapters)  # plain signature: upstream uses it
   endif()
+
+  qucs_web_install_web_files(${target})
+endfunction()
+
+# Web page around the WASM module: branded shell, Qt's loader, brand assets and
+# the licence files the GPL requires next to the distributed binary.
+function(qucs_web_install_web_files target)
+  set(out "${CMAKE_BINARY_DIR}")
+  _qt_internal_wasm_export_name_for_target(APPEXPORTNAME ${target})
+  set(APPNAME ${target})
+  set(PRELOAD "")
+  set(QUCS_WEB_VERSION "${qucs-s-web_VERSION}")
+  configure_file("${CMAKE_SOURCE_DIR}/web/shell/qucs-s.html.in" "${out}/${target}.html" @ONLY)
+
+  set(qt_platforms "${QT6_INSTALL_PREFIX}/plugins/platforms")
+  configure_file("${qt_platforms}/qtloader.js" "${out}/qtloader.js" COPYONLY)
+
+  foreach(asset logos/favicon.svg logos/qucs-s-web-horizontal.svg logos/qucs-s-web-icon.svg)
+    get_filename_component(name "${asset}" NAME)
+    configure_file("${CMAKE_SOURCE_DIR}/assets/${asset}" "${out}/${name}" COPYONLY)
+  endforeach()
+
+  configure_file("${CMAKE_SOURCE_DIR}/LICENSE" "${out}/LICENSE.txt" COPYONLY)
+  configure_file("${CMAKE_SOURCE_DIR}/THIRD_PARTY_NOTICES.md" "${out}/THIRD_PARTY_NOTICES.md" COPYONLY)
 endfunction()

@@ -25,7 +25,7 @@ Last updated: 2026-11-27.
 | D13 | Does SpiceSharp/ngspice_wasm exist? | **No.** The repository returns "not found". Removed from the audit list. | `git ls-remote` on 2026-11-27 | none |
 | D15 | Public hosting (was Q10) | **https://github.com/telmomm/qucs-s-web** (personal account). Moving to an organisation later is possible: GitHub keeps redirects. | Owner decision, 2026-11-27 | none |
 | D16 | How does process-dependent upstream code compile on WASM? | **QProcess facade**, force-included, with a launcher extension point. 0 upstream patches for the 22 `QProcess` files. | First WASM build: all 15 failing TUs were QProcess-only | [0014](adr/0014-qprocess-facade.md) |
-| D17 | Docker image architecture | **Multi-arch** (native linux/arm64 on Apple Silicon, linux/amd64 in CI). No emulation. | Docker Desktop here: arm64, 4 GB RAM. aqt provides `linux_gcc_arm64` for 6.10.3. | [0012](adr/0012-docker-canonical-build.md) |
+| D17 | Docker image architecture | **Multi-arch** (native linux/arm64 on Apple Silicon, linux/amd64 in CI), no emulation. Ubuntu 24.04 base with `/emsdk` copied from the official image (E10–E12). | Docker Desktop here: arm64, 4 GB RAM. aqt provides `linux_gcc_arm64` for 6.10.3. Qt host tools need glibc ≥ 2.38. | [0012](adr/0012-docker-canonical-build.md) |
 | D14 | Status of wokwi/ngspice-wasm | Build scripts only (Docker + `minimal-ngspice` branch, `emsdk latest`, so not pinned). MIT licence. Last commit 2022-11-01. **Reference, not dependency.** | Repository inspection | none |
 
 ## Open questions (to close with evidence)

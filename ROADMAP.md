@@ -32,7 +32,7 @@ The goal is evidence, not features. The output is
 - [x] Record native build steps in `docs/BUILDING.md#native-reference` (needs the Xcode.app toolchain, see E1)
 
 ### 1.2 Toolchain
-- [~] Build `docker/Dockerfile` (emsdk 4.0.7 + Qt 6.10.3 wasm_singlethread + host Qt; multi-arch amd64/arm64)
+- [x] Build `docker/Dockerfile` (Ubuntu 24.04 + emsdk 4.0.7 from the official image + Qt 6.10.3; native amd64/arm64) and run `scripts/docker-build.sh`. Smoke tests pass on its output
 - [x] Verify Qt Xml, PrintSupport, Svg and SvgWidgets are present in the WASM kit (Q1–Q3)
 - [x] `scripts/verify-build.sh` checks versions against `toolchain.lock`
 - [x] Native development toolchain (emsdk + aqt) on macOS arm64
@@ -67,7 +67,6 @@ reasonable patches?**
 ## Phase 2: Editor & files (WP3) → **M2, M3**
 
 - [ ] Skip the desktop first-run dialogs on WASM (preconfigured settings; no "simulator not found" chain)
-- [ ] Investigate slow startup in Firefox (~17 s vs ~3 s in Edge)
 
 - [ ] Schematic editor smoke checklist: place, wire, edit properties, undo, zoom
 - [ ] Filesystem adapter: import a project (upload → MEMFS)

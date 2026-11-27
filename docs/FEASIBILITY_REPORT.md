@@ -9,7 +9,7 @@ Two upstream patches were needed, both small and upstreamable.
 
 | Item | Native dev build | Docker (canonical) |
 |------|------------------|--------------------|
-| Host | macOS 26.6.2, Apple Silicon (arm64), 8 cores | Docker 25.0.2, linux/arm64, 4 GB RAM |
+| Host | macOS 26.6.2, Apple Silicon (arm64), 8 cores | Docker 25.0.2, linux/arm64, 4 GB RAM, Ubuntu 24.04 + `/emsdk` from `emscripten/emsdk:4.0.7-arm64` |
 | Qucs-S | 26.1.1 `b88d6fe2` + `patches/series` | same |
 | Qt | 6.10.3 `wasm_singlethread` + host `macos` (aqtinstall 3.3.0) | 6.10.3 `wasm_singlethread` + host `linux_gcc_arm64` |
 | Emscripten | 4.0.7 (`~/emsdk`) | 4.0.7 (`/opt/emsdk`) |
@@ -21,10 +21,8 @@ Two upstream patches were needed, both small and upstreamable.
 git clone --recurse-submodules https://github.com/telmomm/qucs-s-web.git && cd qucs-s-web
 ./scripts/apply-patches.sh
 
-# Docker (canonical; native arch, no emulation)
-docker build -t qucs-s-web-build -f docker/Dockerfile .
-docker run --rm -v "$PWD":/src -w /src -e BUILD_DIR=/src/build/wasm-docker -e JOBS=3 \
-  qucs-s-web-build ./emscripten/build.sh
+# Docker (canonical; native arch, no emulation): image + toolchain check + build
+./scripts/docker-build.sh            # → build/wasm-docker/
 
 # Native (development)
 source emscripten/environment.sh && ./emscripten/build.sh
@@ -47,6 +45,9 @@ npx playwright test --project=msedge --project=firefox
 | E7 | link | `undefined symbol: _emval_run_destructors` (embind) | Upstream uses plain `add_executable`, so Qt's WASM finaliser never runs | Replicate `_qt_internal_finalize_wasm_app` in `cmake/modules/QucsWebWasm.cmake` (HTML shell, qtloader.js, MODULARIZE, exported methods, embind) |
 | E8 | runtime | `BindingError: emval::as has unknown type b` in `settingsManager::settingsManager()` during `__wasm_call_ctors` | Namespace-scope constants read `QSettings` during static initialisation, before embind registers its builtin types | **Patch 0001**: make them lazy |
 | E9 | runtime | `BindingError: emval::as has unknown type j` in `QRegularExpressionValidator` → `QLocale` → `navigatorLanguages()` | Global validator constructed during static initialisation | **Patch 0002**: make it lazy |
+| E10 | Docker image | `emsdk install` inside a `RUN` stalled for >10 min while downloading `wasm-binaries-arm64.tar.xz` (286 MB). Docker Desktop then stopped responding. | Network stall inside the Docker Desktop VM during `RUN` (the same URL answered from the host) | Base the image on the official `emscripten/emsdk:4.0.7` image (`-arm64` tag on arm64), fetched with `docker pull`. aqt runs with explicit timeouts and retries. |
+| E11 | Docker compile | `moc: version GLIBC_2.38 not found` | Prebuilt Qt 6.10 Linux host tools need glibc ≥ 2.38, but `emscripten/emsdk` is Ubuntu 22.04 (2.35) | Final image is `ubuntu:24.04`, with `/emsdk` copied from the official image (`COPY --from`) |
+| E12 | Docker link | `wasm-opt: libatomic.so.1: cannot open shared object file` | binaryen needs `libatomic1`, which the emsdk image had and Ubuntu 24.04 does not install by default | Install `libatomic1`. An `ldd` check in the Dockerfile now fails the image build on any missing library |
 
 ## 4. Patches applied
 
@@ -65,7 +66,8 @@ Additional non-patch adaptations: `adapters/process/` (QProcess facade) and
 | `qucs-s.wasm` Release: raw / gzip -9 / brotli -q9 | 30.4 MB / 9.1 MB / 7.1 MB (brotli -q11 of the profiling build: 6.3 MB) |
 | `qucs-s.data` (component library preload) | 3.8 MB |
 | `qucs-s.js` | 0.25 MB |
-| Time to Qt screen, localhost (warm cache): Edge / Firefox | 0.9–3.1 s / 16.9 s |
+| Time to Qt screen, localhost: Edge / Firefox | 0.9–3.1 s / 2.5–16.9 s (the 16.9 s was a first, uncached run; Docker build: 2.1 s / 2.5 s) |
+| Docker build (`scripts/docker-build.sh`, arm64, JOBS=3, 4 GB VM) | image ≈ 5 min (one-off, 4.3 GB). Compile ≈ 8 min. `qucs-s.wasm` 30.4 MB, same as native. Smoke tests pass in Edge and Firefox |
 | Full WASM build from scratch (8 cores) | ~3 min |
 | Native reference build (`qucs-s.app`, Xcode toolchain, 6 jobs) | ~6 min. Built with patches 0001/0002, which do not change behaviour |
 
@@ -85,8 +87,8 @@ Additional non-patch adaptations: `adapters/process/` (QProcess facade) and
 **UX issues to address in Phase 2:**
 - On first run, three desktop-specific dialogs appear (simulators not found,
   executable locations, no backend). These should be pre-configured on WASM.
-- Firefox loads noticeably slower (≈17 s vs ≈3 s). Investigate streaming
-  compilation and Asyncify cost (Q4).
+- One Firefox run took ≈17 s to start. Later runs took ≈2.5 s, so it was probably an
+  uncached first compile. Keep watching it in the smoke tests.
 
 ## 7. Answers to open questions
 - **Q1 PrintSupport:** links and starts. Runtime printing not yet tested.

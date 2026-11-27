@@ -22,10 +22,10 @@ QT_HOST_ARCH=linux_gcc_64
 EMSDK_VERSION=4.0.7
 
 # --- Host build tools --------------------------------------------------------
-CMAKE_VERSION=3.28   # ubuntu:24.04 apt package
-NINJA_VERSION=1.11   # ubuntu:24.04 apt package
+CMAKE_VERSION=3.28   # ubuntu:24.04 apt package (Docker image)
+NINJA_VERSION=1.11   # ubuntu:24.04 apt package (Docker image)
 AQTINSTALL_VERSION=3.3.0
-BUILD_IMAGE_BASE=ubuntu:24.04
+BUILD_IMAGE_BASE="ubuntu:24.04 + /emsdk from emscripten/emsdk:4.0.7[-arm64]"
 
 # --- ngspice (WP4 / WP6) -----------------------------------------------------
 # Not pinned yet: to be fixed during the ngspice-wasm audit (WP4.1).

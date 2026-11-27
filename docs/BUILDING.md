@@ -11,17 +11,21 @@ git submodule update --init --depth 1
 ```
 
 ## 2. Canonical build (Docker)
-The image is multi-arch. It runs natively on Apple Silicon (linux/arm64) and on
-x86_64 (linux/amd64), with no emulation.
+One command builds the image if needed, checks the toolchain inside it and
+compiles. It needs no emsdk or Qt on the host:
 ```bash
-docker build -t qucs-s-web-build -f docker/Dockerfile .
-docker run --rm -v "$PWD":/src -w /src \
-  -e BUILD_DIR=/src/build/wasm-docker -e JOBS=3 \
-  qucs-s-web-build ./emscripten/build.sh
+./scripts/docker-build.sh                 # Release → build/wasm-docker/
+JOBS=6 ./scripts/docker-build.sh          # more parallelism if the Docker VM has ≥ 8 GB
+REBUILD_IMAGE=1 ./scripts/docker-build.sh # force an image rebuild
+./scripts/serve.sh build/wasm-docker      # http://localhost:8000/qucs-s.html
 ```
-- `JOBS=3` keeps the peak memory within a 4 GB Docker Desktop VM. Raise it if the VM has more memory.
-- Use a separate `BUILD_DIR` from the native build: CMake caches absolute paths.
-- Output: `build/wasm-docker/` (`qucs-s.html`, `.js`, `.wasm`, `.data`, `qtloader.js`, `qtlogo.svg`).
+The image (`docker/Dockerfile`) is Ubuntu 24.04 plus `/emsdk` copied from
+the official `emscripten/emsdk:4.0.7` image (`-arm64` on Apple Silicon), plus
+Qt 6.10.3 (WASM kit and native host tools) via aqtinstall. It runs natively on
+amd64 and arm64.
+- `JOBS` defaults to 3, which keeps peak memory within a 4 GB Docker Desktop VM.
+- The build uses its own `build/wasm-docker/` directory, because CMake caches absolute paths.
+- Logs: `build/logs/docker-image.log`, `build/wasm-docker/logs/`.
 
 ## 3. Native development build (macOS / Linux)
 1. `brew install cmake ninja` (or the distro packages).

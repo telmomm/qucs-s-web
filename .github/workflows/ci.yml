@@ -33,16 +33,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { submodules: true, fetch-depth: 1 }
-      - run: ./scripts/apply-patches.sh
-      - run: docker build -t qucs-s-web-build -f docker/Dockerfile .
-      - run: docker run --rm -v "$PWD":/src -w /src qucs-s-web-build ./emscripten/build.sh
+      - name: Build image + WASM (patches applied by the script)
+        run: JOBS=4 ./scripts/docker-build.sh
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Smoke tests (Chromium)
+        working-directory: tests/smoke
+        env:
+          QUCS_WEB_BUILD_DIR: ${{ github.workspace }}/build/wasm-docker
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npx playwright test --project=chromium
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: qucs-s-web-wasm
           path: |
-            build/wasm/*.html
-            build/wasm/*.js
-            build/wasm/*.wasm
-            build/wasm/*.data
-            build/logs/
+            build/wasm-docker/*.html
+            build/wasm-docker/*.js
+            build/wasm-docker/*.wasm
+            build/wasm-docker/*.data
+            build/wasm-docker/logs/
+            build/smoke-results/

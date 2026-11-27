@@ -59,10 +59,8 @@ qucs-s-web/
 ```bash
 git clone --recurse-submodules https://github.com/telmomm/qucs-s-web.git qucs-s-web
 cd qucs-s-web
-./scripts/apply-patches.sh          # applies patches/series onto upstream/qucs_s
-docker build -t qucs-s-web-build -f docker/Dockerfile .
-docker run --rm -v "$PWD":/src qucs-s-web-build ./emscripten/build.sh
-./scripts/serve.sh                  # serves build/wasm on http://localhost:8000
+./scripts/docker-build.sh           # Docker image + patches + WASM build → build/wasm-docker
+./scripts/serve.sh build/wasm-docker # http://localhost:8000/qucs-s.html
 ```
 
 Full instructions: [docs/BUILDING.md](docs/BUILDING.md).

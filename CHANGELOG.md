@@ -7,7 +7,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: Se
 - QProcess facade for WASM (ADR-0014). WASM target finalisation for upstream's plain executable.
 - Patches 0001 and 0002: no QSettings/QLocale use during static initialisation.
 - Playwright smoke tests (`tests/smoke/`), feasibility report.
-- Multi-arch Docker build image (native arm64 on Apple Silicon).
+- Multi-arch Docker build image (native arm64 on Apple Silicon): Ubuntu 24.04 with `/emsdk` from the official image. `scripts/docker-build.sh` runs the whole build in one command.
 ### Changed
 - Build calls cmake with Qt's WASM toolchain file directly (the kit's `qt-cmake` is not usable on macOS/Linux).
 - `toolchain.lock`: no `qtsvg` module flag (part of the base install in Qt 6.10).

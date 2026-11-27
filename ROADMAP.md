@@ -90,6 +90,9 @@ file is byte-compatible with desktop Qucs-S.**
 
 ## Phase 4: Remote simulation MVP (WP5 second half + WP6 minimal) → **M5, M6**
 
+> **Out of scope (ADR-0015):** simulation is local-only. This phase is kept
+> for reference only. Its numerical-comparison work moves to Phase 5.
+
 - [ ] Pick the backend stack (Q9)
 - [ ] `simulation-backend`: API + single worker running pinned ngspice in a container
 - [ ] Isolation baseline: non-root user, CPU/memory/time limits, no network, tmp workdir
@@ -102,16 +105,22 @@ in the original Qucs-S diagrams.**
 
 ## Phase 5: ngspice-wasm (WP4): runs in parallel from Phase 2 → **M4**
 
-Optional for the product. Must never block Phases 2–4.
+**The only simulation path (ADR-0015).** It runs in parallel with Phase 2 and
+must not block the editor milestones.
 
 - [ ] Audit wokwi/ngspice-wasm and EEsim in depth (D14). Pin the ngspice version.
 - [ ] Reproducible build in `ngspice-wasm/` (pinned emsdk, Docker)
 - [ ] Structured JS API in a Web Worker (no raw command console)
 - [ ] DC, AC and transient examples, plus regression tests
 - [ ] `LocalWasmProvider` in Qucs-S Web
+- [ ] DC, AC and transient reference circuits shown in Qucs-S graphs
+- [ ] Numerical comparison against the desktop with stated tolerances (`tests/simulation/`)
+- [ ] Measure and document local limits (CPU time, WASM memory) in `docs/COMPATIBILITY.md`
 - [ ] Optional: qucsator_rf to WASM spike (Q8)
 
 ## Phase 6: Scalable backend (WP6) → **M7**
+
+> **Out of scope (ADR-0015):** there is no remote backend.
 
 - [ ] Queue + scheduler + N stateless workers
 - [ ] External storage for inputs and results; expiry and cleanup
@@ -129,6 +138,7 @@ Optional for the product. Must never block Phases 2–4.
 ## Phase 8: Release & maintenance (WP8) → **M8, M9**
 
 - [ ] Full CI: fetch → patch → build → test → publish artefacts + licence bundle
+- [ ] Deploy the build to GitHub Pages from GitHub Actions (ADR-0015)
 - [ ] Rehearse an upstream bump (26.1.1 → next) with `scripts/update-upstream.sh` (M8)
 - [ ] Complete the licence review in `THIRD_PARTY_NOTICES.md`
 - [ ] User docs, deployment guide, examples
@@ -145,8 +155,8 @@ Optional for the product. Must never block Phases 2–4.
 | M2 | Schematic editor operational | 2 | ☐ |
 | M3 | Project created, saved and reopened | 2 | ☐ |
 | M4 | ngspice-WASM runs reference cases | 5 | ☐ |
-| M5 | Qucs-S Web submits a remote simulation | 4 | ☐ |
-| M6 | Remote results shown in Qucs-S | 4 | ☐ |
-| M7 | Backend runs several isolated jobs | 6 | ☐ |
+| M5 | ~~Qucs-S Web submits a remote simulation~~ | 4 | dropped (ADR-0015) |
+| M6 | ~~Remote results shown in Qucs-S~~ | 4 | dropped (ADR-0015) |
+| M7 | ~~Backend runs several isolated jobs~~ | 6 | dropped (ADR-0015) |
 | M8 | Reproducible upstream update | 8 | ☐ |
 | M9 | First public documented release | 8 | ☐ |

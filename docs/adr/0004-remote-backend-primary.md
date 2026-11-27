@@ -1,6 +1,6 @@
 # ADR-0004: Remote backend as main scaling mode
 
-- **Status:** Proposed
+- **Status:** Superseded by [ADR-0015](0015-local-only-simulation-static-hosting.md)
 - **Date:** 2026-11-27
 
 ## Decision

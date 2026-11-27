@@ -8,3 +8,5 @@ Keep the ngspice WebAssembly adaptation as an independent, reusable component (`
 
 ## Consequences
 Qucs-S Web consumes it as a versioned artefact. It must never block milestones M1–M3, M5 and M6.
+
+**Update (ADR-0015):** simulation is local-only, so ngspice-WASM is now the critical path for simulation. It must still not block the editor milestones (M1–M3). M5 and M6 are out of scope.

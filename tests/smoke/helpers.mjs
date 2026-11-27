@@ -1,0 +1,64 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Shared helpers for the Qucs-S Web smoke tests.
+import { expect } from '@playwright/test';
+
+// Playwright's Firefox driver dispatches pointer events with pointerType ""
+// (a real Firefox sends "mouse"). Qt for WASM ignores pointers of unknown type,
+// so without this no input reaches Qt (FEASIBILITY_REPORT E14). Test-only.
+export const pointerTypeShim = () => {
+  const desc = Object.getOwnPropertyDescriptor(PointerEvent.prototype, 'pointerType');
+  Object.defineProperty(PointerEvent.prototype, 'pointerType', {
+    configurable: true,
+    get() { return desc.get.call(this) || 'mouse'; },
+  });
+};
+
+// Wait until the page stops changing: two consecutive identical screenshots.
+// Qt paints into a canvas, so "visible" is not "ready": under load the main
+// window may still be laying out when the shell shows it. The interval is one
+// full Qt text-cursor blink cycle (QApplication::cursorFlashTime, 1000 ms), so
+// a blinking caret in a focused line edit is caught in the same phase.
+export async function waitForQtIdle(page, { interval = 1_000, timeout = 30_000 } = {}) {
+  const deadline = Date.now() + timeout;
+  let previous = await page.screenshot();
+  while (Date.now() < deadline) {
+    await page.waitForTimeout(interval);
+    const current = await page.screenshot();
+    if (current.equals(previous)) return;
+    previous = current;
+  }
+  throw new Error(`Qt UI did not settle within ${timeout} ms`);
+}
+
+// Load the app and wait until Qt is running and settled.
+export async function openApp(page) {
+  await page.goto('/qucs-s.html');
+  await expect(page.locator('#screen')).toBeVisible({ timeout: 150_000 });
+  await waitForQtIdle(page);
+}
+
+// Perform an action, wait for the UI to settle, attach a screenshot.
+export function stepper(page, testInfo) {
+  return async (name, action) => {
+    await action();
+    await waitForQtIdle(page);
+    const file = testInfo.outputPath(`${name}.png`);
+    await page.screenshot({ path: file });
+    await testInfo.attach(name, { path: file, contentType: 'image/png' });
+    await expect(page.locator('#error')).toBeHidden();
+  };
+}
+
+// Click at (x, y) until the given screen region changes (e.g. a menu or a
+// dialog appears). Right after start-up or a reload, Qt may drop the first
+// click while it finishes activating its window. Throws if the region never
+// changes, so a missed interaction cannot pass silently.
+export async function clickUntilChanged(page, x, y, region, { attempts = 3, dbl = false } = {}) {
+  const before = await page.screenshot({ clip: region });
+  for (let i = 0; i < attempts; i++) {
+    if (dbl) await page.mouse.dblclick(x, y); else await page.mouse.click(x, y);
+    await waitForQtIdle(page);
+    if (!(await page.screenshot({ clip: region })).equals(before)) return;
+  }
+  throw new Error(`click at (${x}, ${y}) had no visible effect after ${attempts} attempts`);
+}

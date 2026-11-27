@@ -9,10 +9,10 @@ Status values: Pending · Works · Partial · Broken · Excluded. Each "Works" n
 | Add components | Yes | **Works** (Edge, Firefox) | `tests/smoke/editor.spec.mjs` | Resistor placement verified by a screen-region change |
 | Edit properties | Yes | Partial | `tests/smoke/editor.spec.mjs` | Modal dialog opens/cancels (Asyncify). Editing values not yet tested |
 | Connect components | Yes | Pending | | |
-| Save schematic | Yes | Pending | | |
-| Open schematic | Yes | Pending | | |
+| Save schematic | Yes | **Works** (Edge) | `tests/smoke/persistence.spec.mjs` | Qt's Save As dialog over the virtual FS. Firefox: E15 |
+| Open schematic | Yes | **Works** (Edge) | `tests/smoke/persistence.spec.mjs` | |
 | Import/export project | Yes | Pending | | M3 |
-| Persistence across reload | Yes | Pending | | Q5 |
+| Persistence across reload | Yes | **Works** (Edge) | `tests/smoke/persistence.spec.mjs` | IndexedDB (IDBFS, autoPersist), per browser profile |
 | Component library | Evaluate | Partial | | Palette renders. `library/` preloaded (3.8 MB) |
 | External models | Evaluate | Pending | | |
 | DC analysis | Yes, remote first | Pending | `tests/simulation/` | |

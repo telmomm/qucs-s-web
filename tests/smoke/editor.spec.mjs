@@ -9,6 +9,7 @@
 // by checking that the affected screen region changed. A modal dialog left
 // open would block the editor and make these checks fail.
 import { test, expect } from '@playwright/test';
+import { openApp, pointerTypeShim, stepper } from './helpers.mjs';
 
 test.use({ viewport: { width: 1280, height: 720 } });
 
@@ -20,46 +21,29 @@ test('editor basic interaction', async ({ page }, testInfo) => {
   const pageErrors = [];
   page.on('pageerror', (err) => pageErrors.push(err.message));
 
-  // Test-only shim: Playwright's Firefox driver dispatches pointer events with
-  // pointerType "" (a real Firefox sends "mouse"), and Qt for WASM ignores
-  // pointers of unknown type, so no input would reach Qt. Map "" to "mouse".
-  await page.addInitScript(() => {
-    const desc = Object.getOwnPropertyDescriptor(PointerEvent.prototype, 'pointerType');
-    Object.defineProperty(PointerEvent.prototype, 'pointerType', {
-      configurable: true,
-      get() { return desc.get.call(this) || 'mouse'; },
-    });
-  });
+  await page.addInitScript(pointerTypeShim);   // Playwright Firefox, see helpers.mjs
 
-  await page.goto('/qucs-s.html');
-  await expect(page.locator('#screen')).toBeVisible({ timeout: 150_000 });
-  await page.waitForTimeout(3_000);
-
+  await openApp(page);
   const shot = (clip) => page.screenshot({ clip });
-  const step = async (name, action, wait = 1_000) => {
-    await action();
-    await page.waitForTimeout(wait);
-    await testInfo.attach(name, { body: await page.screenshot(), contentType: 'image/png' });
-    await expect(page.locator('#error')).toBeHidden();
-  };
+  const step = stepper(page, testInfo);
 
   await testInfo.attach('00-start', { body: await page.screenshot(), contentType: 'image/png' });
   const emptySchematic = await shot(SCHEMATIC_AROUND_R1);
 
   // Pick "Resistor" in the components dock and place it on the schematic.
-  await step('01-pick-resistor', () => page.mouse.click(95, 235), 800);
-  await step('02-place-resistor', () => page.mouse.click(600, 390), 800);
-  await step('03-escape', () => page.keyboard.press('Escape'), 800);
+  await step('01-pick-resistor', () => page.mouse.click(95, 235));
+  await step('02-place-resistor', () => page.mouse.click(600, 390));
+  await step('03-escape', () => page.keyboard.press('Escape'));
   const withResistor = await shot(SCHEMATIC_AROUND_R1);
   expect(withResistor.equals(emptySchematic), 'resistor was placed (no modal dialog blocked the editor)').toBe(false);
 
   // Open the modal properties dialog, then cancel it.
   const beforeDialog = await shot(DIALOG_AREA);
-  await step('04-properties-dialog', () => page.mouse.dblclick(600, 390), 2_500);
+  await step('04-properties-dialog', () => page.mouse.dblclick(600, 390));
   const withDialog = await shot(DIALOG_AREA);
   expect(withDialog.equals(beforeDialog), 'properties dialog opened').toBe(false);
 
-  await step('05-properties-cancel', () => page.mouse.click(709, 465), 1_500);
+  await step('05-properties-cancel', () => page.mouse.click(709, 465));
   const afterDialog = await shot(DIALOG_AREA);
   expect(afterDialog.equals(withDialog), 'properties dialog closed').toBe(false);
 

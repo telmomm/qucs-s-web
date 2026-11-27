@@ -71,8 +71,9 @@ reasonable patches?**
 - [ ] Schematic editor smoke checklist: place, wire, edit properties, undo, zoom
 - [ ] Filesystem adapter: import a project (upload → MEMFS)
 - [ ] Export project / schematic (MEMFS → download, `.zip` for projects)
-- [ ] Route `QFileDialog::get*` through the adapter (patch `0003`)
-- [ ] Persistence: IDBFS vs OPFS spike; pick one (Q5); survives a reload
+- [x] ~~Route `QFileDialog::get*` through an adapter~~: not needed. Qt's own file dialogs browse the persistent virtual file system, and Save As and Open work unmodified
+- [ ] Check E15 (doubled keystrokes) in a real Firefox
+- [x] Persistence: IDBFS + autoPersist on the home directory (Q5). A schematic survives closing the tab (`persistence.spec.mjs`, Edge; Firefox blocked by E15)
 - [ ] Reference projects in `tests/projects/` (RC, RL, divider, diode, BJT, op-amp, subcircuit)
 - [ ] Round-trip test: create in Web → open in desktop Qucs-S, and the reverse
 - [ ] Fill in `docs/COMPATIBILITY.md` for the editor rows

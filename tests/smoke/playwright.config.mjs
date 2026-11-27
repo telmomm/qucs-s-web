@@ -11,6 +11,8 @@ export default defineConfig({
   testDir: '.',
   timeout: 180_000,
   retries: 0,
+  // One worker keeps timings predictable: each worker runs a 30 MB WASM app.
+  workers: 1,
   reporter: [['list']],
   outputDir: path.join(root, 'build/smoke-results'),
   use: {

@@ -5,8 +5,9 @@ reached from upstream through the smallest possible hook (a patch in `patches/`)
 
 | Folder | Purpose | Phase |
 |---|---|---|
-| `browser/` | JS glue, version info, page lifecycle (e.g. unsaved-changes guard) | 1–2 |
-| `filesystem/` | Upload/download, project zip, IDBFS/OPFS persistence | 2 |
-| `simulation/` | `SimulationProvider` interface: `UnsupportedProvider`, `RemoteApiProvider`, `LocalWasmProvider` | 3–5 |
+| `process/` | QProcess facade for WASM, force-included (ADR-0014) | 1 |
+| `browser/` | Start-up hook (`qucsweb_startup.cpp`: IDBFS persistence of the home directory), version info | 2 |
+| `filesystem/` | Upload from and download to the user's disk, project zip | 2 |
+| `simulation/` | ngspice placeholder (patch 0003). Later the ngspice-wasm launcher behind the QProcess facade (ADR-0014/0015) | 3 |
 
 All new files: `SPDX-License-Identifier: GPL-3.0-or-later`, namespace `qucsweb`.

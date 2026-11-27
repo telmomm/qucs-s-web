@@ -37,6 +37,8 @@ function(qucs_web_configure_wasm_target target)
     # Modal QDialog::exec() needs a re-entrant event loop (ADR-0013).
     "SHELL:-s ASYNCIFY"
     "SHELL:-Os"
+    # IndexedDB-backed persistence of the home directory (adapters/browser/qucsweb_startup.cpp).
+    "SHELL:-lidbfs.js"
     # Component library in the virtual FS (TECHNICAL_DESIGN.md §3).
     "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/upstream/qucs_s/library@/share/qucs-s/library"
     # Simulator path expected by patch 0003 (adapters/simulation/ngspice-placeholder).

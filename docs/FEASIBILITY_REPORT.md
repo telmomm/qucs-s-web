@@ -50,6 +50,8 @@ npx playwright test --project=msedge --project=firefox
 | E12 | Docker link | `wasm-opt: libatomic.so.1: cannot open shared object file` | binaryen needs `libatomic1`, which the emsdk image had and Ubuntu 24.04 does not install by default | Install `libatomic1`. An `ldd` check in the Dockerfile now fails the image build on any missing library |
 | E13 | Docker link (intermittent) | `wasm-opt … parse exception: Section extends beyond end of input` | `wasm-opt` read `qucs-s.wasm` while it was still being written through the macOS bind mount | Not reproducible on retry. `scripts/docker-build.sh` retries the build once |
 | E14 | Tests (Firefox) | Clicks and moves had no effect in Qt under Playwright Firefox, and the old editor test passed without verifying anything | Playwright's Firefox driver sends `pointerType: ""`, and Qt for WASM ignores unknown pointer types. A real Firefox sends `"mouse"` | Test-only init script maps `""` to `"mouse"`. The editor test now asserts that screen regions change after each action |
+| E15 | Tests (Firefox) | Under Playwright Firefox every typed character reaches a Qt line edit twice ("rc" becomes "rrcc") | Qt handles both `keydown` and the `input` event of its hidden text input. Not yet known whether a real Firefox does the same | **Open.** Firefox save/open test marked `fixme`. Needs a manual check in a real Firefox, then an upstream Qt report if it reproduces |
+| E16 | Tests | After `page.reload()`, Qt sometimes ignored clicks on the menu bar (1 run in 2 or 3) | Not determined. Never reproduced when the tab is closed and the app opened in a new tab | The persistence test closes the tab and opens a new one, which is the user scenario of M3. Clicks are verified with `clickUntilChanged()` |
 
 ## 4. Patches applied
 

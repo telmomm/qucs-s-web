@@ -37,7 +37,7 @@ Last updated: 2026-11-27.
 | Q2 | ~~Is Qt Xml in the WASM kit?~~ **Closed: yes** (`lib/cmake/Qt6Xml` present in 6.10.3 wasm_singlethread) | | |
 | Q3 | Does `QSvgWidget` work? | WP2 | **Partly answered:** `Qt6SvgWidgets` is shipped. Rendering still to be checked in the smoke test. |
 | Q4 | Asyncify vs JSPI: size and performance cost. **Partly answered:** Asyncify works for every modal dialog tested so far. | WP2 (end) | Measure against a non-Asyncify build. Firefox startup is ~17 s. |
-| Q5 | How to persist projects: IDBFS or OPFS (Origin Private File System)? | WP3 | Data survives a reload in Chromium and Firefox |
+| Q5 | ~~How to persist projects?~~ **Closed: IDBFS with `autoPersist`** on the home directory (`/home/web_user`, which contains `QucsWorkspace`), mounted from a `Q_COREAPP_STARTUP_FUNCTION` before upstream reads anything. OPFS would need WasmFS plus threads or JSPI, which is incompatible with the single-threaded, header-less GitHub Pages target (ADR-0015). | | `tests/smoke/persistence.spec.mjs` |
 | Q6 | ~~Results format~~ **Closed:** the native ngspice output files plus the log, with their original names. The client converts them with upstream `convertToQucsData`. | | [TECHNICAL_DESIGN §4](TECHNICAL_DESIGN.md) |
 | Q7 | Where to intercept simulation? **Answered:** only the `a_simProcess->start()` step in `Ngspice::slotSimulate` (ngspice.cpp:496-502) and the finished/output plumbing. Exact patch shape still open: provider pointer in the kernel vs. a `QProcess`-like facade. | WP5 | [TECHNICAL_DESIGN §4](TECHNICAL_DESIGN.md) |
 | Q8 | Can `qucsator_rf` (C++, no Qt) be compiled to WASM as a second local engine? | WP4 (optional) | Build attempt. This could be a cheaper first local engine than ngspice. |

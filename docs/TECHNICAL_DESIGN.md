@@ -12,18 +12,28 @@ CMakeLists.txt (superbuild, qt-cmake / emcmake)
 Upstream companion tools are not built (D11).
 
 ## 2. Adapters
-| Adapter | Responsibility | Integration point (to confirm in WP1) |
+| Adapter | Responsibility | Integration point |
 |---|---|---|
-| `adapters/filesystem` | upload/download, IDBFS/OPFS persistence, project zip | `QFileDialog::get*` call sites; `QucsSettings` paths |
-| `adapters/simulation` | `SimulationProvider` + Remote/LocalWasm/Unsupported | `extsimkernels/AbstractSpiceKernel`, `ExternSimDialog` |
-| `adapters/browser` | JS glue (Emscripten `EM_JS`/`val`), URL params, beforeunload guard | `main.cpp` hook |
+| `adapters/process` | QProcess facade with a launcher hook (ADR-0014) | Force-included into every TU. No upstream change |
+| `adapters/browser` | Start-up hook: IDBFS persistence of the home directory | `Q_COREAPP_STARTUP_FUNCTION`. No upstream change |
+| `adapters/filesystem` | Upload from and download to the user's disk, project zip | To do (Phase 2) |
+| `adapters/simulation` | ngspice placeholder now. ngspice-wasm launcher later (ADR-0015) | Launcher behind the QProcess facade. No kernel patch |
 
-## 3. Runtime layout (MEMFS)
+## 3. Runtime layout (virtual file system)
 ```text
-/home/web_user/.qucs/          user projects (persisted)
-/share/qucs-s/library/         read-only component library
-/tmp/qucs-sim/                 netlists and results per run
+/home/web_user/                IDBFS (IndexedDB, autoPersist): survives reloads
+  QucsWorkspace/               upstream workspace (projects)
+/share/qucs-s/library/         read-only component library (preloaded, 3.8 MB)
+/usr/local/bin/ngspice         placeholder so upstream enables simulation (patch 0003)
 ```
+
+### Start-up hook
+`adapters/browser/qucsweb_startup.cpp` registers a `Q_COREAPP_STARTUP_FUNCTION`.
+It runs inside the `QApplication` constructor: after static initialisation,
+so embind is ready, and before upstream `loadSettings()` and `QucsApp`. It
+mounts IDBFS on the home directory and blocks (Asyncify) until the stored
+files are loaded. The adapters are an OBJECT library, so this otherwise
+unreferenced registration is always linked in.
 
 ## 4. Simulation flow (upstream 26.1.1, traced 2026-11-27)
 

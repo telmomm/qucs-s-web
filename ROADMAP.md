@@ -76,7 +76,7 @@ reasonable patches?**
 - [x] ~~Route `QFileDialog::get*` through an adapter~~: not needed. Qt's own file dialogs browse the persistent virtual file system, and Save As and Open work unmodified
 - [ ] Check E15 (doubled keystrokes) in a real Firefox
 - [x] Persistence: IDBFS + autoPersist on the home directory (Q5). A schematic survives closing the tab (`persistence.spec.mjs`, Edge; Firefox blocked by E15)
-- [~] Reference projects in `tests/projects/`: one upstream example so far. Still to add: RC, RL, divider, diode, BJT, op-amp, subcircuit
+- [x] Reference projects in `tests/projects/`: 10 upstream examples (RC, RLC, diodes, BJT, op-amp, subcircuit, library part). All give identical desktop netlists after a web save (`compat-desktop.spec.mjs`)
 - [x] Round trip with desktop Qucs-S 26.1.1 (`compat-desktop.spec.mjs`, needs `QUCS_S_DESKTOP`). Desktop → web → desktop gives an identical ngspice netlist; a schematic drawn in the web netlists on the desktop. Byte differences are only the version header, view geometry, marker format and one label offset (Q14)
 - [x] Fill in `docs/COMPATIBILITY.md` for the editor rows
 

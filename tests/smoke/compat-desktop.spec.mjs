@@ -1,19 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Gate G2 compatibility check against desktop Qucs-S (same upstream version).
 //
-//   A. desktop -> web -> desktop: a real upstream example is uploaded, opened
-//      and saved again by Qucs-S Web, then downloaded. Desktop Qucs-S must turn
-//      both the original and the web-saved file into the SAME ngspice netlist.
-//   B. web -> desktop: a schematic drawn and saved in the browser is
-//      downloaded, and desktop Qucs-S must netlist it (R1 present).
+// For every reference project (tests/projects/upstream-examples, real upstream
+// examples saved by desktop Qucs-S):
+//   desktop -> web -> desktop: upload, open and save again in the browser,
+//   download, then desktop Qucs-S must turn the original and the web-saved
+//   file into the SAME ngspice netlist.
+// Plus web -> desktop: a schematic drawn and saved in the browser must be
+// netlisted by desktop Qucs-S.
 //
-// Needs the native reference build (docs/BUILDING.md §5). Set
+// Needs the native reference build (docs/BUILDING.md §5, including the library
+// link). Set
 //   QUCS_S_DESKTOP=build/native/qucs/qucs-s.app/Contents/MacOS/qucs-s   (macOS)
-// Without it the test is skipped (e.g. in CI). Chromium only: typing file
+// Without it the tests are skipped (e.g. in CI). Chromium only: typing file
 // names is unreliable under Playwright Firefox (FEASIBILITY_REPORT E15).
 import { test, expect } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,7 +27,21 @@ test.use({ viewport: { width: 1280, height: 720 } });
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../..');
 const DESKTOP = process.env.QUCS_S_DESKTOP ? path.resolve(root, process.env.QUCS_S_DESKTOP) : '';
-const FIXTURE = path.join(here, '../projects/upstream-examples/AC_Passive_analysis.sch');
+const PROJECTS = path.join(here, '../projects/upstream-examples');
+const WS = '/home/web_user/QucsWorkspace';
+
+// [schematic, what it covers, files it needs next to it]
+const CASES = [
+  ['AC_Passive_analysis.sch', 'R, L, C; AC analysis'],
+  ['RC_filter_FFT.sch', 'RC; transient + FFT'],
+  ['par_sweep_test.sch', 'RLC; parameter sweep'],
+  ['diode.sch', 'diode with a SPICE model card'],
+  ['VoltageDoubler.sch', 'Qucs diode; detector'],
+  ['BJT_dc.sch', 'BJT; DC sweep'],
+  ['active_bp.sch', 'op-amp; active filter'],
+  ['example_sub_subcircuit.sch', 'subcircuit instances', ['example_subcircuit.sch']],
+  ['555timer_osc.sch', 'library component (555_timer.lib)'],
+];
 
 const BROWSER_MENU = { x: 565, y: 51 };
 const MENU_REGION = { x: 540, y: 60, width: 340, height: 140 };
@@ -33,24 +50,22 @@ const DIALOG = { x: 300, y: 90, width: 660, height: 450 };
 const FILE_NAME_FIELD = { x: 640, y: 480 };
 
 // Desktop Qucs-S: schematic -> ngspice netlist, minus the first line (a
-// comment holding the absolute input path).
+// comment holding the absolute input path). Run in the file's directory so
+// subcircuit files next to it are found.
 function desktopNetlist(sch) {
   const out = sch.replace(/\.sch$/, '.cir');
   execFileSync(DESKTOP, ['-n', '-i', sch, '-o', out, '--ngspice'], {
+    cwd: path.dirname(sch),
     env: { ...process.env, QT_QPA_PLATFORM: 'offscreen' },
     timeout: 60_000,
   });
-  return readFileSync(out, 'utf8').split('\n').slice(1).join('\n');
+  const text = readFileSync(out, 'utf8');
+  expect(text.split('\n').length, `desktop produced a netlist for ${path.basename(sch)}`).toBeGreaterThan(3);
+  return text.split('\n').slice(1).join('\n');
 }
 
-test('saved files are interchangeable with desktop Qucs-S', async ({ page, browserName }, testInfo) => {
-  test.skip(!DESKTOP || !existsSync(DESKTOP), 'set QUCS_S_DESKTOP to the native qucs-s binary');
-  test.skip(browserName !== 'chromium', 'typing file names needs Chromium (E15)');
-
-  await page.addInitScript(pointerTypeShim);
-  await page.addInitScript(() => { delete window.showOpenFilePicker; });   // see files.spec.mjs
+function ui(page, testInfo) {
   const step = stepper(page, testInfo);
-  const tmp = mkdtempSync(path.join(tmpdir(), 'qucs-s-web-compat-'));
   const fileMenu = () => clickUntilChanged(page, 23, 51, FILE_MENU_REGION);
   const browserMenu = () => clickUntilChanged(page, BROWSER_MENU.x, BROWSER_MENU.y, MENU_REGION);
   // Replace the whole field: upstream pre-fills it (e.g. with the last opened
@@ -62,56 +77,80 @@ test('saved files are interchangeable with desktop Qucs-S', async ({ page, brows
     await page.keyboard.type(name);
     await page.keyboard.press('Enter');
   };
+  const upload = async (file, label) => {
+    await step(`${label}-browser-menu`, browserMenu);
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.mouse.click(600, 77)]);
+    await chooser.setFiles(file);
+    await step(`${label}-uploaded`, async () => {});
+  };
   // Browser > Download file: the dialog opens in QucsWorkspace; pick by name.
-  const download = async (name, label) => {
+  const download = async (name, dir, label) => {
     await step(`${label}-browser-menu`, browserMenu);
     await step(`${label}-download-dialog`, () => clickUntilChanged(page, 600, 104, DIALOG));
     const [dl] = await Promise.all([page.waitForEvent('download'), typeFileName(name)]);
-    const file = path.join(tmp, `${label}-${dl.suggestedFilename()}`);
+    const file = path.join(dir, dl.suggestedFilename());
     await dl.saveAs(file);
     return file;
   };
+  return { step, fileMenu, typeFileName, upload, download };
+}
 
-  await openApp(page);
+test.describe('interchange with desktop Qucs-S', () => {
+  test.beforeEach(async ({ page, browserName }) => {
+    test.skip(!DESKTOP || !existsSync(DESKTOP), 'set QUCS_S_DESKTOP to the native qucs-s binary');
+    test.skip(browserName !== 'chromium', 'typing file names needs Chromium (E15)');
+    await page.addInitScript(pointerTypeShim);
+    await page.addInitScript(() => { delete window.showOpenFilePicker; });   // see files.spec.mjs
+  });
 
-  // ---- A. desktop -> web -> desktop -------------------------------------
-  await step('a1-browser-menu', browserMenu);
-  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.mouse.click(600, 77)]);
-  await chooser.setFiles(FIXTURE);
-  await step('a2-uploaded', async () => {});
-  await step('a3-file-menu', fileMenu);
-  await step('a4-open-dialog', () => clickUntilChanged(page, 62, 158, DIALOG));
-  await step('a5-opened', () => typeFileName('/home/web_user/QucsWorkspace/AC_Passive_analysis.sch'));
-  await step('a6-file-menu', fileMenu);
-  await step('a7-saved', () => page.mouse.click(53, 241));          // File > Save
-  const webSaved = await download('AC_Passive_analysis.sch', 'a8');
+  for (const [name, covers, deps = []] of CASES) {
+    test(`desktop -> web -> desktop: ${name} (${covers})`, async ({ page }, testInfo) => {
+      const { step, fileMenu, typeFileName, upload, download } = ui(page, testInfo);
+      const tmp = mkdtempSync(path.join(tmpdir(), 'qucs-s-web-compat-'));
+      const origDir = path.join(tmp, 'original');
+      const webDir = path.join(tmp, 'web');
+      mkdirSync(origDir);
+      mkdirSync(webDir);
 
-  const original = readFileSync(FIXTURE, 'utf8');
-  const resaved = readFileSync(webSaved, 'utf8');
-  await testInfo.attach('a-web-resaved.sch', { body: resaved, contentType: 'text/plain' });
-  const originalPath = path.join(tmp, 'original.sch');
-  writeFileSync(originalPath, original);
-  const netOriginal = desktopNetlist(originalPath);
-  const netWeb = desktopNetlist(webSaved);
-  await testInfo.attach('a-netlist-desktop.cir', { body: netOriginal, contentType: 'text/plain' });
-  expect(netWeb, 'desktop netlist of the web-saved file equals that of the original').toBe(netOriginal);
-  expect(netWeb).toMatch(/^R1 in _net0 /m);
+      await openApp(page);
+      for (const dep of deps) {
+        await upload(path.join(PROJECTS, dep), `dep-${dep}`);
+        writeFileSync(path.join(origDir, dep), readFileSync(path.join(PROJECTS, dep)));
+        writeFileSync(path.join(webDir, dep), readFileSync(path.join(PROJECTS, dep)));
+      }
+      await upload(path.join(PROJECTS, name), '01');
+      await step('02-file-menu', fileMenu);
+      await step('03-open-dialog', () => clickUntilChanged(page, 62, 158, DIALOG));
+      await step('04-opened', () => typeFileName(`${WS}/${name}`));
+      await step('05-file-menu', fileMenu);
+      await step('06-saved', () => page.mouse.click(53, 241));          // File > Save
+      const webSaved = await download(name, webDir, '07');
 
-  // ---- B. web -> desktop ------------------------------------------------
-  await step('b1-new', async () => { await fileMenu(); await page.mouse.click(51, 77); });   // File > New
-  await step('b2-pick-resistor', () => page.mouse.click(95, 235));
-  await step('b3-place', () => page.mouse.click(600, 390));
-  await step('b4-escape', () => page.keyboard.press('Escape'));
-  await step('b5-file-menu', fileMenu);
-  await step('b6-save-as-dialog', () => clickUntilChanged(page, 72, 295, DIALOG));
-  // Plain name: for a new document upstream opens the dialog in the last
-  // open/save directory (QucsWorkspace, from step a5). Typing a path starting
-  // with '/' fights Qt's file-name completer.
-  await step('b7-saved', () => typeFileName('rc_web'));
-  const webDrawn = await download('rc_web.sch', 'b8');
-  const netDrawn = desktopNetlist(webDrawn);
-  await testInfo.attach('b-netlist-desktop.cir', { body: netDrawn, contentType: 'text/plain' });
-  expect(netDrawn).toMatch(/^R1 /m);
+      const original = path.join(origDir, name);
+      writeFileSync(original, readFileSync(path.join(PROJECTS, name)));
+      const netOriginal = desktopNetlist(original);
+      const netWeb = desktopNetlist(webSaved);
+      await testInfo.attach('web-saved.sch', { path: webSaved, contentType: 'text/plain' });
+      await testInfo.attach('netlist.cir', { body: netOriginal, contentType: 'text/plain' });
+      expect(netWeb, 'desktop netlist of the web-saved file equals that of the original').toBe(netOriginal);
+      await expect(page.locator('#error')).toBeHidden();
+    });
+  }
 
-  await expect(page.locator('#error')).toBeHidden();
+  test('web -> desktop: a schematic drawn in the browser', async ({ page }, testInfo) => {
+    const { step, fileMenu, typeFileName, download } = ui(page, testInfo);
+    const tmp = mkdtempSync(path.join(tmpdir(), 'qucs-s-web-compat-'));
+    await openApp(page);
+    await step('01-pick-resistor', () => page.mouse.click(95, 235));
+    await step('02-place', () => page.mouse.click(600, 390));
+    await step('03-escape', () => page.keyboard.press('Escape'));
+    await step('04-file-menu', fileMenu);
+    await step('05-save-as-dialog', () => clickUntilChanged(page, 72, 295, DIALOG));
+    await step('06-saved', () => typeFileName(`${WS}/rc_web`));
+    const webDrawn = await download('rc_web.sch', tmp, '07');
+    const net = desktopNetlist(webDrawn);
+    await testInfo.attach('netlist.cir', { body: net, contentType: 'text/plain' });
+    expect(net).toMatch(/^R1 \S+ \S+ +1K /m);
+    await expect(page.locator('#error')).toBeHidden();
+  });
 });

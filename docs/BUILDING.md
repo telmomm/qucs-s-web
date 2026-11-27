@@ -66,6 +66,14 @@ cmake -S upstream/qucs_s -B build/native -G Ninja -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_PREFIX_PATH=~/Qt/6.10.3/macos
 cmake --build build/native --target qucs-s
 ```
+The uninstalled macOS bundle looks for the component library in
+`Contents/MacOS/share/qucs-s/library` (main.cpp: `QucsDir` = binary path cut at
+`/bin`). Link it once, or schematics that use library parts fail to netlist
+("Could not go throughAllComps"):
+```bash
+mkdir -p build/native/qucs/qucs-s.app/Contents/MacOS/share/qucs-s
+ln -sfn "$PWD/upstream/qucs_s/library" build/native/qucs/qucs-s.app/Contents/MacOS/share/qucs-s/library
+```
 
 ## 6. Verify
 ```bash

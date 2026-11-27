@@ -14,13 +14,13 @@ Status values: Pending · Works · Partial · Broken · Excluded. Each "Works" n
 | Interchange with desktop Qucs-S 26.1.1 | Yes | **Works** (Edge) | `tests/smoke/compat-desktop.spec.mjs` (needs `QUCS_S_DESKTOP`) | Same ngspice netlist both ways. Byte diffs: version header, `<View>`, marker format, one label offset (Q14) |
 | Import/export project | Yes | Partial (Edge, Firefox) | `tests/smoke/files.spec.mjs` | Browser menu: upload a file, download a file, download a folder as .zip (byte-identical round trip). Uploading a .zip extracts a project safely. Chromium's native picker is tested manually only |
 | Persistence across reload | Yes | **Works** (Edge) | `tests/smoke/persistence.spec.mjs` | IndexedDB (IDBFS, autoPersist), per browser profile |
-| Component library | Evaluate | Partial | | Palette renders. `library/` preloaded (3.8 MB) |
+| Component library | Evaluate | **Works** (open/save) | `compat-desktop.spec.mjs` | Palette renders. `library/` preloaded (3.8 MB). `555timer_osc.sch` round trip |
 | External models | Evaluate | Pending | | |
 | DC analysis | Yes, remote first | Pending | `tests/simulation/` | |
 | AC analysis | Yes, remote first | Pending | | |
 | Transient analysis | Yes, remote first | Pending | | |
 | Plots / diagrams | Yes | Pending | | |
-| Subcircuits | Evaluate | Pending | | |
+| Subcircuits | Evaluate | **Works** (open/save) | `compat-desktop.spec.mjs` | `example_sub_subcircuit.sch` |
 | Printing | No (Qt WASM limitation) | Excluded | | Replace with PDF/SVG download |
 | OSDI / Verilog-A models (`QLibrary`) | No | Excluded | | Q11 |
 | Octave integration | No | Excluded | | Q12 |

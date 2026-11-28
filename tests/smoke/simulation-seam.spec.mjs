@@ -71,3 +71,48 @@ test('Simulate hands the netlist to the in-browser engine', async ({ page, brows
   await step('08-after-run', async () => {});
   await expect(page.locator('#error')).toBeHidden();
 });
+
+// Failure recovery (Phase 7): a run that never finishes can be stopped from
+// the Qucs-S simulation dialog. "Stop" kills the QProcess; the facade calls the
+// launcher's cancel handler, which aborts the engine run.
+test('Stop in the simulation dialog cancels the engine run', async ({ page, browserName }, testInfo) => {
+  test.skip(browserName !== 'chromium', 'typing the file name needs Chromium (E15)');
+  await page.addInitScript(pointerTypeShim);
+  await page.addInitScript(() => { delete window.showOpenFilePicker; });
+  await page.addInitScript(() => {
+    globalThis.qucsWebSim = {
+      started: 0, cancelled: 0,
+      runBatch() {
+        globalThis.qucsWebSim.started++;
+        const never = new Promise(() => {});
+        never.abort = () => { globalThis.qucsWebSim.cancelled++; };
+        return never;
+      },
+      cancel(handle) { handle?.abort?.(); },
+    };
+  });
+  const step = stepper(page, testInfo);
+  await openApp(page);
+  await step('01-browser-menu', () => clickUntilChanged(page, 565, 51, { x: 540, y: 60, width: 340, height: 140 }));
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.mouse.click(600, 77)]);
+  await chooser.setFiles(PROJECT);
+  await step('02-uploaded', async () => {});
+  await step('03-file-menu', () => clickUntilChanged(page, 23, 51, FILE_MENU_REGION));
+  await step('04-open-dialog', () => clickUntilChanged(page, 62, 158, DIALOG));
+  await step('05-opened', async () => {
+    await page.mouse.click(640, 480);
+    await page.keyboard.press('End');
+    await page.keyboard.press('Shift+Home');
+    await page.keyboard.type(`${WS}/RC_filter_FFT.sch`);
+    await page.keyboard.press('Enter');
+  });
+  await step('06-sim-menu', () => clickUntilChanged(page, SIM_MENU.x, SIM_MENU.y, SIM_MENU_REGION));
+  await step('07-simulate', () => page.mouse.click(440, 77));
+  await expect.poll(() => page.evaluate(() => globalThis.qucsWebSim.started), { timeout: 20_000 }).toBe(1);
+
+  await step('08-stop', () => page.mouse.click(467, 520));        // "Stop" in the simulation dialog
+  await expect.poll(() => page.evaluate(() => globalThis.qucsWebSim.cancelled), { timeout: 10_000 }).toBe(1);
+  // The UI is still usable: the dialog can be closed.
+  await step('09-exit-dialog', () => page.mouse.click(790, 520)); // "Exit"
+  await expect(page.locator('#error')).toBeHidden();
+});

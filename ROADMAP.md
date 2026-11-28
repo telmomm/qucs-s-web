@@ -138,13 +138,13 @@ must not block the editor milestones.
 - [ ] Observability (job id, timings, resources; no secrets in logs)
 - [ ] Load and concurrency tests
 
-## Phase 7: Integration & security (WP7), local scope (ADR-0015)
+## Phase 7: Integration & security (WP7), local scope (ADR-0015): *done 2026-11-28*
 
 - [x] ~~AuthN/AuthZ~~ and ~~remote project storage~~: out of scope, no server (ADR-0015)
 - [x] Threat model for a static, in-browser app (`docs/SECURITY.md`)
 - [x] Hostile uploads: zip-slip and zip-bomb limits (`files.spec.mjs`)
-- [ ] Engine sandboxing: no shell commands in ngspice-wasm (Phase 5 tests)
-- [ ] Failure recovery: cancel a running simulation, engine crash, engine missing
+- [x] Engine sandboxing: `shell` patched out, `system()`/`popen()` replaced at link time, fresh instance per run (ngspice-wasm tests)
+- [x] Failure recovery: Stop in the Qucs-S dialog cancels the engine run (`simulation-seam.spec.mjs`). An engine crash maps to QProcess CrashExit. A missing engine gives a clear FailedToStart message
 
 ## Phase 8: Release & maintenance (WP8) → **M8, M9**
 

@@ -11,3 +11,6 @@ Develop `qucs-s-web`, `ngspice-wasm/` and `simulation-backend/` in one repositor
 
 ## Consequences
 Split with `git filter-repo --subdirectory-filter` at WP8 or when a sub-project gets external users.
+
+## Update 2026-11-28
+`simulation-backend/` was removed: there is no server component (ADR-0015). `ngspice-wasm/` stays here until it has users outside Qucs-S Web; it has no build coupling, its own lock, tests and docs, so it can be split with `git filter-repo --subdirectory-filter ngspice-wasm` at any time.

@@ -147,7 +147,7 @@ must not block the editor milestones.
 
 ## Phase 8: Release & maintenance (WP8) → **M8, M9**
 
-- [ ] Full CI: fetch → patch → build → test → publish artefacts + licence bundle
+- [x] Full CI: `pages.yml` runs fetch → patch → Docker build → Chromium smoke tests → publish with licence bundle and BUILD-INFO. `ci.yml` checks patches/shellcheck on every push
 - [~] Deploy the build to GitHub Pages from GitHub Actions (ADR-0015): `.github/workflows/pages.yml` written. Needs Settings > Pages > Source = GitHub Actions, then a first run
 - [ ] Rehearse an upstream bump (26.1.1 → next) with `scripts/update-upstream.sh` (M8)
 - [x] Licence review: `THIRD_PARTY_LICENSES.txt` is generated from Qt's SPDX SBOMs and `LICENSES/` (66 components, 28 licences). Binary is GPL-3.0 (Qt WASM plugin is GPL-3.0-only; FTL chosen for FreeType). ngspice is added in Phase 5

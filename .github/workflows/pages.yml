@@ -33,6 +33,23 @@ jobs:
       - name: Build image + WASM (Docker, see docs/BUILDING.md)
         run: JOBS=4 ./scripts/docker-build.sh Release
 
+      # Gate the deployment on the browser smoke tests (Chromium).
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Smoke tests (Chromium)
+        working-directory: tests/smoke
+        env:
+          QUCS_WEB_BUILD_DIR: ${{ github.workspace }}/build/wasm-docker
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npx playwright test --project=chromium
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: smoke-results
+          path: build/smoke-results/
+
       - name: Assemble static site
         run: |
           set -euo pipefail

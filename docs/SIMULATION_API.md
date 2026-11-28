@@ -1,34 +1,49 @@
-# Simulation API (draft v0)
+# Simulation engine contract (local, in-browser)
 
-**Status:** draft. Not frozen until Phase 3 ends. It will then become `simulation-backend/api/openapi.yaml`.
+**Status:** v1, implemented on the Qucs-S Web side (Phase 3). The remote HTTP
+API drafted earlier is obsolete: simulation runs only in the browser
+(ADR-0015).
 
-## Endpoints
-| Method | Path | Purpose |
-|---|---|---|
-| POST | `/api/v1/simulations` | Submit a job (multipart: `netlist`, `files[]`, `config` JSON) |
-| GET | `/api/v1/simulations/{job_id}` | Job status |
-| GET | `/api/v1/simulations/{job_id}/results` | Download results |
-| DELETE | `/api/v1/simulations/{job_id}` | Cancel |
-| GET | `/api/v1/engines` | Available engines and versions |
-
-## Submit
-`config` example:
-```json
-{ "engine": "ngspice", "engine_version": "any", "project_id": "opaque", "correlation_id": "uuid", "timeout_s": 60 }
+## Call path
+```text
+Qucs-S (upstream, unchanged)            Qucs-S Web                         Engine
+Ngspice::slotSimulate
+  writes <cwd>/spice4qucs.cir (+ .spiceinit)
+  QProcess::start("/usr/local/bin/ngspice", ["spice4qucs.cir"])
+        └─▶ QProcess facade (ADR-0014) ─▶ simulation launcher
+                                          (adapters/simulation/qucsweb_sim_launcher.cpp)
+                                          reads <cwd> files from the virtual FS
+                                          globalThis.qucsWebSim.runBatch(req) ─▶ ngspice-wasm
+                                                                                (Web Worker)
+                                          writes result.files into <cwd>
+                                          stdout/stderr ─▶ QProcess output
+                                          exitCode      ─▶ QProcess::finished
+  AbstractSpiceKernel::slotFinished → convertToQucsData (parses the output files)
 ```
-Response `202`: `{"job_id": "opaque-job-id", "status": "queued"}`
 
-## Status
-`{"job_id": "...", "status": "running", "progress": null, "created_at": "...", "error": null}`
+## `globalThis.qucsWebSim` (provided by `web/runtime/qucs-web-sim.js`)
 
-States: `queued` → `running` → `succeeded` | `failed` | `cancelled` | `expired`.
-`progress` stays `null` unless the engine reports it reliably.
+```ts
+runBatch(req: {
+  args: string[];                        // upstream command-line arguments, e.g. ["spice4qucs.cir"]
+  cwd: string;                           // work directory, e.g. "/home/web_user/.cache/this.program/qucs-s"
+  files: { [name: string]: Uint8Array }; // every regular file in cwd (top level)
+}): Promise<{
+  exitCode: number;                      // < 0 is reported as a crash
+  stdout: string;
+  stderr: string;
+  files: { [relativePath: string]: Uint8Array };   // created or modified files, written back into cwd
+}>
+cancel?(handle): void                    // handle = the value returned by runBatch
+```
 
-## Results (open: Q6)
-Candidate: a zip containing the engine's raw output, `log.txt` and `meta.json` (names, units, vectors, engine version). Choose between conversion to a Qucs dataset on the client or on the worker once the `AbstractSpiceKernel` call-graph is mapped.
+Rules:
+- Returned paths must be relative and stay inside `cwd` (`..` and absolute paths are ignored).
+- The page never blocks: Qt polls the job every 50 ms from its event loop.
+- No engine loaded means a clear FailedToStart message ("The in-browser simulation engine
+  (ngspice-wasm) is not loaded."), not a hang.
 
-## Errors
-RFC 9457 problem+json. Codes: `invalid_netlist`, `quota_exceeded`, `limit_exceeded`, `engine_error`, `timeout`, `not_found`.
-
-## Security
-Bearer token (pluggable issuer). Server-side validation of file names (no paths), types and sizes. No `.control`/`shell`/`system`-style directives are passed through without filtering.
+## Verified by
+- `tests/smoke/simulation-seam.spec.mjs`: Simulation > Simulate with a fake engine.
+  It receives `spice4qucs.cir` (R1, C1, `.control`) with `args = ["spice4qucs.cir"]`.
+- Engine side: `ngspice-wasm/docs/API.md` (Phase 5).

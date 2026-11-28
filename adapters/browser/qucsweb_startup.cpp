@@ -15,6 +15,7 @@
 // (docs/DECISIONS.md).
 #include "qucsweb_startup.h"
 #include "filesystem/qucsweb_filesmenu.h"
+#include "simulation/qucsweb_sim_launcher.h"
 
 #ifdef __EMSCRIPTEN__
 
@@ -61,6 +62,9 @@ void startup()
 
     // "Browser" menu: upload/download between the virtual FS and the computer.
     installBrowserFilesMenuWhenReady();
+
+    // ngspice runs in the browser (ngspice-wasm) through the QProcess facade.
+    installSimulationLauncher();
 }
 } // namespace
 

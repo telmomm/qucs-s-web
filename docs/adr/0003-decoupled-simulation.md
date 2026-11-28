@@ -1,6 +1,6 @@
 # ADR-0003: Decoupled simulation
 
-- **Status:** Proposed
+- **Status:** Accepted. Implemented as the QProcess facade plus a simulation launcher (ADR-0014, docs/SIMULATION_API.md); the provider is the local ngspice-wasm engine (ADR-0015)
 - **Date:** 2026-11-27
 
 ## Context

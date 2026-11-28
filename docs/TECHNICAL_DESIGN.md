@@ -17,7 +17,7 @@ Upstream companion tools are not built (D11).
 | `adapters/process` | QProcess facade with a launcher hook (ADR-0014) | Force-included into every TU. No upstream change |
 | `adapters/browser` | Start-up hook: IDBFS persistence of the home directory | `Q_COREAPP_STARTUP_FUNCTION`. No upstream change |
 | `adapters/filesystem` | "Browser" menu: upload from and download to the user's disk, folder as .zip (`qucsweb_zip.cpp`, stored entries + CRC-32) | Menu inserted into QucsApp's menu bar at run time. No upstream change |
-| `adapters/simulation` | ngspice placeholder now. ngspice-wasm launcher later (ADR-0015) | Launcher behind the QProcess facade. No kernel patch |
+| `adapters/simulation` | Simulation launcher: "ngspice" → `globalThis.qucsWebSim.runBatch` (docs/SIMULATION_API.md) | QProcess facade launcher. No kernel patch |
 
 ## 3. Runtime layout (virtual file system)
 ```text

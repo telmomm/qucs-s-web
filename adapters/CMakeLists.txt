@@ -15,6 +15,8 @@ if(EMSCRIPTEN)
     browser/qucsweb_startup.cpp
     filesystem/qucsweb_filesmenu.h
     filesystem/qucsweb_filesmenu.cpp
+    simulation/qucsweb_sim_launcher.h
+    simulation/qucsweb_sim_launcher.cpp
   )
 endif()
 

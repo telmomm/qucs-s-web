@@ -88,13 +88,14 @@ file is byte-compatible with desktop Qucs-S.**
 check is netlist equivalence, not byte identity. Firefox is pending E15
 (doubled keystrokes; manual check).
 
-## Phase 3: Simulation seam (WP5, first half)
+## Phase 3: Local simulation seam (WP5, reshaped by ADR-0015): *done 2026-11-28*
 
-- [ ] Map the simulation call-graph in `extsimkernels/` (Q7)
-- [ ] Design `SimulationProvider` against the real code (`docs/TECHNICAL_DESIGN.md`)
-- [ ] `UnsupportedProvider`: a clear "simulation not available" message instead of a hang
-- [ ] Decide the results format (Q6)
-- [ ] Freeze v1 of [SIMULATION_API.md](docs/SIMULATION_API.md) as an OpenAPI spec
+- [x] Map the simulation call-graph in `extsimkernels/` (Q7, TECHNICAL_DESIGN §4)
+- [x] Seam without patching the kernels: QProcess facade + simulation launcher (ADR-0014)
+- [x] Clear "engine not loaded" FailedToStart message instead of a hang
+- [x] Results format (Q6): the native ngspice output files, written back into the work directory
+- [x] Contract v1 in [SIMULATION_API.md](docs/SIMULATION_API.md) (local engine; replaces the remote OpenAPI plan)
+- [x] `simulation-seam.spec.mjs`: Simulate sends `spice4qucs.cir` to the engine (fake engine)
 
 ## Phase 4: Remote simulation MVP (WP5 second half + WP6 minimal) → **M5, M6**
 

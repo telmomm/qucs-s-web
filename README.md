@@ -92,6 +92,8 @@ Full instructions: [docs/BUILDING.md](docs/BUILDING.md).
 - [docs/UPSTREAM_AUDIT.md](docs/UPSTREAM_AUDIT.md): what in Qucs-S needs adapting
 - [docs/adr/](docs/adr/): architecture decision records
 - [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md): feature matrix
+- [docs/USER_GUIDE.md](docs/USER_GUIDE.md): using the app (files, Browser menu, limits)
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): GitHub Pages and other static hosts
 
 ## Licence
 

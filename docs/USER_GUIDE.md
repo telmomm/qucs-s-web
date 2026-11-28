@@ -37,6 +37,18 @@ your computer's CPU. Long runs can be stopped from the simulation window.
 See [COMPATIBILITY.md](COMPATIBILITY.md) for the analyses and components
 verified so far.
 
+## Examples
+**File > Examples** opens about a hundred ready-to-simulate schematics from
+Qucs-S. Some are basic, like diodes, BJTs, filters and op-amps. Others show
+oscillators, mixers, power supplies or ngspice features. To try one, open it
+and choose *Simulation > Simulate*.
+- The examples are copied into `QucsWorkspace/examples` in your browser
+  storage. Your edits and simulation results are kept there.
+- To get an original example back, delete the file and reload the page.
+- Examples that need parts not yet available in the browser (digital logic
+  and other XSPICE models, Verilog-A) are not included. See
+  [EXAMPLES.md](EXAMPLES.md).
+
 ## Not available in the browser
 - Printing (use *File > Export as image* and print the file).
 - External programs: Octave, Xyce, SpiceOpus, Qucsator-RF, and the companion

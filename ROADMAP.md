@@ -153,6 +153,7 @@ must not block the editor milestones.
 - [x] Rehearse an upstream bump with `scripts/update-upstream.sh` (M8): 26.1.1 → `current` (+251 commits). Patches apply, build OK, the tests caught a toolbar change (docs/UPSTREAM_SYNC.md)
 - [x] Licence review: `THIRD_PARTY_LICENSES.txt` is generated from Qt's SPDX SBOMs and `LICENSES/` (66 components, 28 licences). Binary is GPL-3.0 (Qt WASM plugin is GPL-3.0-only; FTL chosen for FreeType). ngspice is added in Phase 5
 - [x] User docs (`docs/USER_GUIDE.md`), deployment guide (`docs/DEPLOYMENT.md`); examples are the reference projects in `tests/projects/`
+- [x] Demo examples: File > Examples shows 106 upstream ngspice examples screened against ngspice-wasm (`docs/EXAMPLES.md`)
 - [x] Release `v0.1.0` tagged (2026-11-28). Full suite on the Docker artefacts: 27 passed, 15 skipped. **M9 completes once it is pushed and the Pages deployment is live**
 - [ ] Split `ngspice-wasm/` into its own repository (ADR-0008): deferred until it has users outside Qucs-S Web. It already has no build coupling, its own lock, tests and docs. `simulation-backend/` is dropped (ADR-0015)
 

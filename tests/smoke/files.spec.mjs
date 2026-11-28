@@ -82,7 +82,7 @@ test('upload, download and zip round trip through the Browser menu', async ({ pa
   await step('04-download-dialog', () => clickUntilChanged(page, 600, ITEM.downloadFile, DIALOG));
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    page.mouse.dblclick(520, 195),   // first (only) entry in the file list
+    page.mouse.dblclick(520, 216),   // second row: the seeded "examples" folder is listed first
   ]);
   expect(download.suggestedFilename()).toBe(FIXTURE_NAME);
   const downloaded = readFileSync(await download.path());

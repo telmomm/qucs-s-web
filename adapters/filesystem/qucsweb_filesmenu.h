@@ -3,8 +3,11 @@
 
 #include <QtCore/qglobal.h>
 
+#include <QtCore/QStringList>
+
 QT_BEGIN_NAMESPACE
 class QMainWindow;
+class QWidget;
 QT_END_NAMESPACE
 
 namespace qucsweb {
@@ -17,8 +20,21 @@ namespace qucsweb {
 // Uses Qt's browser-native QFileDialog::getOpenFileContent/saveFileContent.
 void installBrowserFilesMenu(QMainWindow *window);
 
+// ~/QucsWorkspace (created if needed): where uploads and opened files go.
+QString workspaceDir();
+
+// File name part of a browser-reported name; empty if unusable.
+QString safeFileName(const QString &reported);
+
+// Extracts an uploaded .zip into QucsWorkspace, keeping its folders (asks
+// before replacing files). Returns the files written; *ok is false on error
+// or when the user declined.
+QStringList extractZipIntoWorkspace(QWidget *parent, const QString &name, const QByteArray &content,
+                                    bool *ok = nullptr);
+
 // Finds Qucs-S's main window once it exists and installs the menu. Safe to
-// call from the start-up hook, before QucsApp is created.
+// call from the start-up hook, before QucsApp is created. Also installs the
+// local-file File > Open/Save integration (qucsweb_localfiles.h).
 void installBrowserFilesMenuWhenReady();
 
 } // namespace qucsweb

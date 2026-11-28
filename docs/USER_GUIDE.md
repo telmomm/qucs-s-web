@@ -19,7 +19,23 @@ and the simulations all stay in your browser on your computer.
   survives closing the tab or restarting the browser.
 - It belongs to **this browser on this computer and this site address**. A
   private window, another browser, or clearing site data starts empty.
-- Use **File > Open / Save / Save as** as usual. The dialogs show the virtual folder.
+
+## Open and save your own files: the *File* menu
+Qucs-S and the simulator work on the copy in browser storage (`QucsWorkspace`).
+The *File* menu connects that copy with the files on your computer:
+
+| Action | What it does |
+|---|---|
+| **Open...** (Ctrl+O) | Opens files from your computer. They are copied into `QucsWorkspace` and opened. You can pick several files at once (a schematic with its subcircuits, symbols or `.lib` files), or a project `.zip`, which is unpacked |
+| **Open from browser storage...** | The usual Qucs-S Open dialog, on the virtual folder |
+| **Save** (Ctrl+S) / **Save All** | Saves into browser storage. In Chrome and Edge, a file opened from your computer is **also written back to that file** (the browser asks for permission the first time) |
+| **Save as...** | Saves under a new name in browser storage |
+| **Save to computer...** | Saves the current document and puts a copy on your computer: a save dialog in Chrome and Edge (that file is then kept up to date by Save), a download in Firefox and Safari |
+
+Firefox and Safari cannot write to files on your computer: there, **Save**
+only updates browser storage, so use **Save to computer...** to take your work
+out of the tool. If browser storage already holds a different version of a
+file you open, Qucs-S Web asks whether to replace it.
 
 ## Back up and move your work: the *Browser* menu
 | Action | What it does |
@@ -39,7 +55,7 @@ verified so far.
 
 ## Not available in the browser
 - Printing (use *File > Export as image* and print the file).
-- External programs: Octave, Xyce, SpiceOpus, Qucsator-RF, and the companion
+- External programs: Octave (*View > Octave Window* is disabled), Xyce, SpiceOpus, Qucsator-RF, and the companion
   tools (filter synthesis, transmission-line calculator, attenuator…).
 - OSDI / Verilog-A compiled models.
 

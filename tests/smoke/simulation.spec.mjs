@@ -81,7 +81,7 @@ for (const [name, vars, tol] of CASES) {
     await chooser.setFiles(path.join(PROJECTS, name));
     await step('02-uploaded', async () => {});
     await step('03-file-menu', () => clickUntilChanged(page, UI.menu.file, 51, FILE_MENU_REGION));
-    await step('04-open-dialog', () => clickUntilChanged(page, 62, 158, DIALOG));
+    await step('04-open-dialog', () => clickUntilChanged(page, 62, UI.fileItem.openStored, DIALOG));
     await step('05-opened', async () => {
       await page.mouse.click(640, 480);
       await page.keyboard.press('End');

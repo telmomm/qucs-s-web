@@ -193,11 +193,13 @@ sh "$HERE/stage-js.sh" "$DIST_DIR"
 WASM_SHA="$(sha256 "$DIST_DIR/ngspice.wasm")"
 WASM_SIZE="$(wc -c < "$DIST_DIR/ngspice.wasm" | tr -d ' ')"
 WASM_GZ="$(gzip -9 -c "$DIST_DIR/ngspice.wasm" | wc -c | tr -d ' ')"
+PATCHES_SHA="$(cat "$ROOT"/patches/*.patch | { sha256sum 2>/dev/null || shasum -a 256; } | cut -d' ' -f1)"
 cat > "$DIST_DIR/BUILDINFO.json" <<EOF
 {
   "ngspice": "$NGSPICE_VERSION",
   "ngspiceCommit": "$NGSPICE_GIT_COMMIT",
   "tarballSha256": "$NGSPICE_TARBALL_SHA256",
+  "patchesSha256": "$PATCHES_SHA",
   "emscripten": "$EMCC_VERSION",
   "optimisation": "$NGW_OPT",
   "features": { "xspice": false, "osdi": false, "klu": true, "threads": false },

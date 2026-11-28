@@ -108,3 +108,27 @@ test('Batch flag -b gives the same results as the Qucs-S default command line', 
   assert.equal(b.exitCode, 0, b.output);
   assert.deepEqual(b.files, a.files);
 });
+
+// patches/0003: a model card with a parameter the model does not know (common
+// in vendor PSPICE models) is a warning, as in native ngspice, not a fatal
+// "strtod: Invalid argument" (musl sets errno when strtod converts nothing).
+test('unknown model parameter is ignored with a warning, not fatal', async () => {
+  const r = await ngspice.runBatch({
+    args: ['-b', 'unknown-param.cir'],
+    files: {
+      'unknown-param.cir': [
+        'unknown model parameter',
+        'V1 in 0 1',
+        'R1 in d 1k',
+        'D1 d 0 dmod',
+        '.model dmod d is=1e-14 lambda=0.01',
+        '.op',
+        '.print dc v(d)',
+        '.end',
+      ].join('\n'),
+    },
+  });
+  assert.equal(r.exitCode, 0, r.output);
+  assert.match(r.output, /unrecognized parameter \(lambda\) - ignored/);
+  assert.doesNotMatch(r.output, /strtod/);
+});

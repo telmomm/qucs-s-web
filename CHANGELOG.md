@@ -3,6 +3,24 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: Se
 
 ## [Unreleased]
 
+### Added
+- **File > Open** opens files from your computer (several at once, or a
+  project `.zip`), copying them into browser storage where Qucs-S and the
+  simulator work. The previous dialog is **File > Open from browser storage**.
+- **File > Save to computer...** puts a copy of the current document on your
+  computer (save dialog in Chromium browsers, download elsewhere).
+- In Chromium browsers, **Save** and **Save All** also write back to the file
+  on your computer that a document was opened from (File System Access API).
+
+### Fixed
+- Simulation did not send files pulled in with `.include` / `.lib` to the
+  engine: EM_JS had mangled the include pattern (`\s` became `s`).
+- ngspice-wasm: a model card with a parameter the model does not know (common
+  in vendor PSPICE models) ended the run with "strtod: Invalid argument"
+  instead of a warning (musl `errno`; `ngspice-wasm/patches/0003`).
+- *View > Octave Window* is disabled with an explanation instead of failing
+  with `ERROR: Failed to execute "octave"`.
+
 ## [0.1.0] - 2026-11-28 (experimental)
 First public development release. Qucs-S 26.1.1 (`b88d6fe`) + 2 patches,
 Qt 6.10.3 (WebAssembly, single-threaded), Emscripten 4.0.7, ngspice 47.

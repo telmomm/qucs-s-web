@@ -6,7 +6,7 @@
 //
 // Coordinates: 1280x720 viewport, shell header 40 px, footer 26 px.
 import { test, expect } from '@playwright/test';
-import { clickUntilChanged, openApp, pointerTypeShim, stepper } from './helpers.mjs';
+import { UI, clickUntilChanged, openApp, pointerTypeShim, stepper } from './helpers.mjs';
 
 test.use({ viewport: { width: 1280, height: 720 } });
 
@@ -48,7 +48,7 @@ test('schematic saved in the browser survives closing the tab and reopens', asyn
     await page.keyboard.press('Escape');
   });
   await act('02-file-menu', () => clickUntilChanged(page, 23, 51, { x: 0, y: 60, width: 450, height: 120 }));
-  await act('03-save-as-dialog', () => clickUntilChanged(page, 72, 295, { x: 300, y: 90, width: 660, height: 450 }));
+  await act('03-save-as-dialog', () => clickUntilChanged(page, 72, UI.fileItem.saveAs, { x: 300, y: 90, width: 660, height: 450 }));
   await act('04-save', async () => {
     await page.mouse.click(640, 480);            // "File name" field
     await page.keyboard.type('rc_test');
@@ -73,7 +73,7 @@ test('schematic saved in the browser survives closing the tab and reopens', asyn
   const DIALOG = { x: 300, y: 90, width: 660, height: 450 };
   const TAB_BAR = { x: 330, y: 100, width: 300, height: 30 };
   await act('05-file-menu', () => clickUntilChanged(page, 23, 51, FILE_MENU));
-  await act('06-open-dialog', () => clickUntilChanged(page, 62, 158, DIALOG));
+  await act('06-open-dialog', () => clickUntilChanged(page, 62, UI.fileItem.openStored, DIALOG));
   const beforeOpen = await page.screenshot({ clip: TAB_BAR });
   await act('07-reopened', () => clickUntilChanged(page, 505, 216, DIALOG, { dbl: true }));
   const tabArea = await page.screenshot({ clip: TAB_BAR });

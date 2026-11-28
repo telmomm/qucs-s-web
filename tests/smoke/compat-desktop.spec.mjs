@@ -20,7 +20,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { clickUntilChanged, openApp, pointerTypeShim, stepper } from './helpers.mjs';
+import { UI, clickUntilChanged, openApp, pointerTypeShim, stepper } from './helpers.mjs';
 
 test.use({ viewport: { width: 1280, height: 720 } });
 
@@ -120,10 +120,10 @@ test.describe('interchange with desktop Qucs-S', () => {
       }
       await upload(path.join(PROJECTS, name), '01');
       await step('02-file-menu', fileMenu);
-      await step('03-open-dialog', () => clickUntilChanged(page, 62, 158, DIALOG));
+      await step('03-open-dialog', () => clickUntilChanged(page, 62, UI.fileItem.openStored, DIALOG));
       await step('04-opened', () => typeFileName(`${WS}/${name}`));
       await step('05-file-menu', fileMenu);
-      await step('06-saved', () => page.mouse.click(53, 241));          // File > Save
+      await step('06-saved', () => page.mouse.click(53, UI.fileItem.save));          // File > Save
       const webSaved = await download(name, webDir, '07');
 
       const original = path.join(origDir, name);
@@ -145,7 +145,7 @@ test.describe('interchange with desktop Qucs-S', () => {
     await step('02-place', () => page.mouse.click(600, 390));
     await step('03-escape', () => page.keyboard.press('Escape'));
     await step('04-file-menu', fileMenu);
-    await step('05-save-as-dialog', () => clickUntilChanged(page, 72, 295, DIALOG));
+    await step('05-save-as-dialog', () => clickUntilChanged(page, 72, UI.fileItem.saveAs, DIALOG));
     await step('06-saved', () => typeFileName(`${WS}/rc_web`));
     const webDrawn = await download('rc_web.sch', tmp, '07');
     const net = desktopNetlist(webDrawn);

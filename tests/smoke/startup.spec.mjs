@@ -2,6 +2,7 @@
 // Milestone M1 smoke test: the original Qucs-S GUI starts in the browser.
 import { test, expect } from '@playwright/test';
 import path from 'node:path';
+import { UI, clickUntilChanged, openApp, pointerTypeShim, stepper } from './helpers.mjs';
 
 test('Qucs-S GUI starts', async ({ page }, testInfo) => {
   const consoleErrors = [];
@@ -39,4 +40,13 @@ test('Qucs-S GUI starts', async ({ page }, testInfo) => {
   console.log(`console errors (${consoleErrors.length}):\n${consoleErrors.slice(0, 20).join('\n')}`);
 
   await expect(page.locator('#error')).toBeHidden();
+});
+
+// Features that need a desktop program are switched off, not left to fail
+// (adapters/browser/qucsweb_unavailable.cpp): View > Octave Window.
+test('Octave window is disabled in the browser', async ({ page }, testInfo) => {
+  await page.addInitScript(pointerTypeShim);
+  const step = stepper(page, testInfo);
+  await openApp(page);
+  await step('01-view-menu', () => clickUntilChanged(page, UI.menu.view, 51, { x: 400, y: 60, width: 500, height: 400 }));
 });

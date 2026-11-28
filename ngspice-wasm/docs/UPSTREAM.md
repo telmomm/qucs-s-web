@@ -40,6 +40,7 @@
 |-------|-----|--------------|
 | `0001-disable-shell-command.patch` | `shell` prints a clear error instead of trying to run `/bin/sh` (guarded by `NGSPICE_WASM_SANDBOX`) | No (port-specific) |
 | `0002-fix-build-without-xspice.patch` | ngspice-47 does not compile with `--disable-xspice`: `cktsopt.c` uses `OPT_ENH_RSHUNT` in its non-XSPICE branch, but the enum is declared only under `#ifdef XSPICE`. The branch is unreachable, so it is removed. | Yes |
+| `0003-strtod-errno-musl.patch` | `INPgetMod()` treats any `errno` after `strtod()` as fatal. When nothing is converted (an unknown parameter name such as `lambda`), musl sets `EINVAL` while glibc and macOS do not, so the WASM build aborted with "strtod: Invalid argument" where native ngspice only warns. errno is now checked only when something was converted. | Yes |
 
 Plus one non-patch source, `src/bindings/sandbox.c`, which replaces
 `system()`/`popen()` at link time (see [API.md](API.md#security)).

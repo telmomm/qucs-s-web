@@ -27,7 +27,7 @@
 EM_JS(int, qucsweb_sim_start, (const char *requestJson), {
     const req = JSON.parse(UTF8ToString(requestJson));
     const sim = globalThis.qucsWebSim;
-    if (!sim || typeof sim.runBatch !== 'function') return 0;
+    if (!sim || typeof sim.runBatch !== "function") return 0;
     const jobs = (globalThis.__qucsWebSimJobs = globalThis.__qucsWebSimJobs || new Map());
     const id = (globalThis.__qucsWebSimNextId = (globalThis.__qucsWebSimNextId || 0) + 1);
     const job = { done: false, result: null };
@@ -35,12 +35,17 @@ EM_JS(int, qucsweb_sim_start, (const char *requestJson), {
     const files = {};
     try {
         for (const name of FS.readdir(req.cwd)) {
-            if (name === '.' || name === '..') continue;
-            const path = req.cwd + '/' + name;
+            if (name === "." || name === "..") continue;
+            const path = req.cwd + "/" + name;
             if (FS.isFile(FS.stat(path).mode)) files[name] = FS.readFile(path);
         }
         // Follow includes (bounded): absolute paths are sent as absolute keys.
-        const INCLUDE = /^\s*\.(?:include|inc|lib)\s+(?:"([^"]+)"|'([^']+)'|(\S+))/gim;
+        // Built without backslashes: EM_JS code goes through several rounds of
+        // string unescaping, which would turn a regex "\\s" into "s".
+        const BS = String.fromCharCode(92), Q = String.fromCharCode(34), A = String.fromCharCode(39);
+        const INCLUDE = new RegExp(
+            "^" + BS + "s*" + BS + ".(?:include|inc|lib)" + BS + "s+(?:" + Q + "([^" + Q + "]+)" + Q +
+            "|" + A + "([^" + A + "]+)" + A + "|(" + BS + "S+))", "gim");
         const queue = Object.keys(files).map((n) => ({ key: n, data: files[n] }));
         let count = 0, bytes = 0;
         while (queue.length && count < 500 && bytes < 64 * 1024 * 1024) {
@@ -48,7 +53,7 @@ EM_JS(int, qucsweb_sim_start, (const char *requestJson), {
             const text = new TextDecoder().decode(data);
             for (const m of text.matchAll(INCLUDE)) {
                 const ref = m[1] || m[2] || m[3];
-                const abs = ref.startsWith('/') ? ref : req.cwd + '/' + ref;
+                const abs = ref.startsWith("/") ? ref : req.cwd + "/" + ref;
                 const key = ref;   // absolute stays absolute; relative is cwd-relative
                 if (files[key] !== undefined) continue;
                 try {
@@ -62,26 +67,26 @@ EM_JS(int, qucsweb_sim_start, (const char *requestJson), {
         }
     } catch (e) {
         job.done = true;
-        job.result = { exitCode: -1, stdout: '', stderr: 'Cannot read simulation files: ' + e, files: {} };
+        job.result = { exitCode: -1, stdout: "", stderr: "Cannot read simulation files: " + e, files: {} };
         return id;
     }
     const finish = (result) => {
         try {
             for (const [name, data] of Object.entries(result.files || {})) {
-                if (name.includes('..') || name.startsWith('/')) continue;   // stay inside cwd
-                const path = req.cwd + '/' + name;
-                const dir = path.substring(0, path.lastIndexOf('/'));
+                if (name.includes("..") || name.startsWith("/")) continue;   // stay inside cwd
+                const path = req.cwd + "/" + name;
+                const dir = path.substring(0, path.lastIndexOf("/"));
                 try { FS.mkdirTree(dir); } catch (e) {}
                 FS.writeFile(path, data);
             }
         } catch (e) {
-            result = { ...result, exitCode: result.exitCode || -1, stderr: (result.stderr || '') + '\nCannot write simulation results: ' + e };
+            result = { ...result, exitCode: result.exitCode || -1, stderr: (result.stderr || "") + "\nCannot write simulation results: " + e };
         }
         job.result = result;
         job.done = true;
     };
     job.handle = sim.runBatch({ args: req.args, cwd: req.cwd, files });
-    Promise.resolve(job.handle).then(finish, (err) => finish({ exitCode: -1, stdout: '', stderr: String(err && err.message || err), files: {} }));
+    Promise.resolve(job.handle).then(finish, (err) => finish({ exitCode: -1, stdout: "", stderr: String(err && err.message || err), files: {} }));
     return id;
 });
 
@@ -92,7 +97,7 @@ EM_JS(char *, qucsweb_sim_poll, (int id), {
     if (!job || !job.done) return 0;
     jobs.delete(id);
     const r = job.result || {};
-    return stringToNewUTF8(JSON.stringify({ exitCode: r.exitCode | 0, crashed: !!r.crashed, stdout: r.stdout || '', stderr: r.stderr || '' }));
+    return stringToNewUTF8(JSON.stringify({ exitCode: r.exitCode | 0, crashed: !!r.crashed, stdout: r.stdout || "", stderr: r.stderr || "" }));
 });
 
 EM_JS(void, qucsweb_sim_cancel, (int id), {

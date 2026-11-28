@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "qucsweb_filesmenu.h"
+#include "qucsweb_localfiles.h"
+#include "browser/qucsweb_unavailable.h"
 #include "qucsweb_zip.h"
 
 #include <QtCore/QDir>
@@ -22,18 +24,20 @@ namespace {
 
 const char *kMenuObjectName = "qucsweb_browser_menu";
 
+void showStatus(QMainWindow *w, const QString &text)
+{
+    if (w && w->statusBar())
+        w->statusBar()->showMessage(text, 8000);
+}
+
+} // namespace
+
 QString workspaceDir()
 {
     // Upstream default (settings.cpp: QucsHomeDir = home + "/QucsWorkspace").
     const QString ws = QDir::homePath() + QStringLiteral("/QucsWorkspace");
     QDir().mkpath(ws);
     return ws;
-}
-
-void showStatus(QMainWindow *w, const QString &text)
-{
-    if (w && w->statusBar())
-        w->statusBar()->showMessage(text, 8000);
 }
 
 // Strip any directory part a browser might report and refuse odd names, so an
@@ -46,17 +50,17 @@ QString safeFileName(const QString &reported)
     return name;
 }
 
-// Extracts an uploaded .zip (e.g. a project folder "name_prj/...") into
-// QucsWorkspace, keeping its folder structure.
-void extractZipUpload(QMainWindow *win, const QString &name, const QByteArray &content)
+QStringList extractZipIntoWorkspace(QWidget *win, const QString &name, const QByteArray &content, bool *ok)
 {
+    if (ok)
+        *ok = false;
     QList<ZipEntry> entries;
     QString error;
     int skipped = 0;
     if (!readZip(content, &entries, &error, &skipped)) {
         QMessageBox::warning(win, QObject::tr("Upload"),
                              QObject::tr("Could not extract %1:\n%2").arg(name, error));
-        return;
+        return {};
     }
     const QDir ws(workspaceDir());
     QStringList existing;
@@ -70,9 +74,9 @@ void extractZipUpload(QMainWindow *win, const QString &name, const QByteArray &c
                                   QObject::tr("%n file(s) already exist in QucsWorkspace:\n%1\n\nReplace them?",
                                               nullptr, int(existing.size())).arg(list))
             != QMessageBox::Yes)
-            return;
+            return {};
     }
-    int written = 0;
+    QStringList written;
     QStringList topLevel;
     for (const ZipEntry &e : std::as_const(entries)) {
         const QString target = ws.filePath(e.path);
@@ -88,17 +92,22 @@ void extractZipUpload(QMainWindow *win, const QString &name, const QByteArray &c
         if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate) || f.write(e.data) != e.data.size()) {
             QMessageBox::warning(win, QObject::tr("Upload"),
                                  QObject::tr("Could not write %1: %2").arg(target, f.errorString()));
-            return;
+            return written;
         }
         f.close();   // triggers the IndexedDB persist
-        ++written;
+        written << target;
     }
     QString msg = QObject::tr("Extracted %1 file(s) from %2 into QucsWorkspace (%3).")
-                      .arg(written).arg(name, topLevel.join(QStringLiteral(", ")));
+                      .arg(written.size()).arg(name, topLevel.join(QStringLiteral(", ")));
     if (skipped)
         msg += QObject::tr(" Skipped %1 unsafe or system entries.").arg(skipped);
-    showStatus(win, msg);
+    showStatus(qobject_cast<QMainWindow *>(win), msg);
+    if (ok)
+        *ok = true;
+    return written;
 }
+
+namespace {
 
 void uploadFromComputer(QMainWindow *w)
 {
@@ -114,7 +123,7 @@ void uploadFromComputer(QMainWindow *w)
                 return;
             }
             if (name.endsWith(QLatin1String(".zip"), Qt::CaseInsensitive)) {
-                extractZipUpload(win, name, content);
+                extractZipIntoWorkspace(win, name, content);
                 return;
             }
             const QString target = QDir(workspaceDir()).filePath(name);
@@ -186,7 +195,7 @@ void installBrowserFilesMenu(QMainWindow *w)
     QAction *zip = menu->addAction(QObject::tr("Download folder as .&zip..."), w, [w] { downloadFolderZip(w); });
     zip->setToolTip(QObject::tr("Save a whole folder (e.g. a project) to your computer"));
     menu->addSeparator();
-    QAction *note = menu->addAction(QObject::tr("Files are stored in this browser only"));
+    QAction *note = menu->addAction(QObject::tr("File > Open/Save to computer also reach your files"));
     note->setEnabled(false);
 
     // Insert before "Help" (the last menu), or append if it is not found.
@@ -216,6 +225,8 @@ void installBrowserFilesMenuWhenReady()
         for (QWidget *wgt : widgets) {
             if (auto *mw = qobject_cast<QMainWindow *>(wgt); mw && mw->menuBar() && !mw->menuBar()->actions().isEmpty()) {
                 installBrowserFilesMenu(mw);
+                installLocalFiles(mw);
+                disableUnavailableFeatures(mw);
                 timer->deleteLater();
                 return;
             }

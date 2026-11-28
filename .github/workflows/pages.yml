@@ -41,7 +41,7 @@ jobs:
           b=build/wasm-docker
           cp "$b"/qucs-s.html "$out"/index.html
           cp "$b"/qucs-s.html "$b"/qucs-s.js "$b"/qucs-s.wasm "$b"/qucs-s.data "$b"/qtloader.js "$out"/
-          cp "$b"/*.svg "$b"/LICENSE.txt "$b"/THIRD_PARTY_NOTICES.md "$out"/
+          cp "$b"/*.svg "$b"/LICENSE.txt "$b"/THIRD_PARTY_NOTICES.md "$b"/THIRD_PARTY_LICENSES.txt "$out"/
           # In-browser simulation engine and its bridge, when built (Phase 5).
           if [ -d "$b"/ngspice-wasm ]; then cp -R "$b"/ngspice-wasm "$out"/; fi
           if [ -f "$b"/qucs-web-sim.js ]; then cp "$b"/qucs-web-sim.js "$out"/; fi

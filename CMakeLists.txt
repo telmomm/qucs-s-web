@@ -8,7 +8,7 @@
 #   qt-cmake -S . -B build/wasm -G Ninja -DCMAKE_BUILD_TYPE=Release
 #
 cmake_minimum_required(VERSION 3.21)
-project(qucs-s-web VERSION 0.1.0 LANGUAGES CXX)
+project(qucs-s-web VERSION 0.2.0 LANGUAGES CXX)
 
 set(UPSTREAM_DIR "${CMAKE_SOURCE_DIR}/upstream/qucs_s")
 if(NOT EXISTS "${UPSTREAM_DIR}/qucs/CMakeLists.txt")

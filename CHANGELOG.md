@@ -3,6 +3,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: Se
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-28 (experimental)
+Qucs-S 26.1.1 (`b88d6fe`) + 2 patches, Qt 6.10.3, Emscripten 4.0.7,
+ngspice 47 (+3 patches), Qucsator-RF 1.0.7 (+2 patches).
+
 ### Added
 - **File > Open** opens files from your computer (several at once, or a
   project `.zip`), copying them into browser storage where Qucs-S and the

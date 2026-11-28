@@ -42,12 +42,18 @@ test('closing with unsaved changes asks for confirmation', async ({ page }, test
   await expect(page.locator('#screen')).toBeVisible();
 });
 
-test('persistent storage is requested and shown in the Browser menu', async ({ page }, testInfo) => {
+test('persistent storage is requested and shown in the Browser menu', async ({ page, browserName }, testInfo) => {
   await page.addInitScript(pointerTypeShim);
   const step = stepper(page, testInfo);
-  await openApp(page);
-  await expect.poll(() => page.evaluate(() => typeof globalThis.qucsWebSession?.persisted), { timeout: 10_000 })
-    .toBe('boolean');
+  await openApp(page);   // its activation click triggers the request
+  await expect.poll(() => page.evaluate(() => globalThis.qucsWebSession?.persistSupported), { timeout: 10_000 })
+    .toBe(true);
+  // Firefox answers with a permission prompt that nobody accepts here, so the
+  // result stays pending (null); Chromium decides on its own.
+  if (browserName !== 'firefox') {
+    await expect.poll(() => page.evaluate(() => typeof globalThis.qucsWebSession?.persisted), { timeout: 10_000 })
+      .toBe('boolean');
+  }
   await page.waitForTimeout(1_500);   // the menu note follows within a second
   await step('01-browser-menu', () => clickUntilChanged(page, UI.menu.browser, 51, BROWSER_MENU_REGION));
 });

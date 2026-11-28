@@ -30,7 +30,7 @@ The project only adds the layers the browser needs:
 
 ## Status
 
-**Version 0.1.0 released; milestones M1–M4 and M8 reached.** The original
+**Version 0.2.0 released; milestones M1–M4 and M8 reached.** The original
 Qucs-S 26.1.1 GUI compiles to WebAssembly and runs in Chromium-based browsers
 and Firefox. What works today:
 
@@ -43,10 +43,16 @@ and Firefox. What works today:
   browser does not evict your projects.
 - **Simulate with ngspice running in the browser** (DC, AC, transient;
   results in Qucs-S diagrams, checked against desktop Qucs-S).
+- **Simulate with Qucsator-RF in the browser** (S-parameters, AC, DC,
+  transient, harmonic balance, noise): choose *Qucsator* in the toolbar.
 - **File > Examples:** about 100 upstream Qucs-S examples ready to open and
   simulate.
+- **Tools menu:** filter and active filter synthesis, line calculation,
+  attenuator and power combiner synthesis, S-parameter viewer, RxCalc,
+  matching circuit and text editor run inside the page.
 - Not available: features that need desktop programs, such as the Octave
-  window (disabled) and XSPICE digital/code models (not built yet). See
+  window, RF Layout and the data files converter (disabled), and XSPICE
+  digital/code models (not built yet). See
   [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) and [ROADMAP.md](ROADMAP.md).
 
 <p align="center">

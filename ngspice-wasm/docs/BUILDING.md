@@ -47,8 +47,9 @@ the calling user at the end.
 4. `emconfigure configure --host=wasm32-unknown-emscripten --prefix=/ngspice
    --disable-xspice --disable-osdi --disable-openmp --without-x
    --with-readline=no --with-editline=no --with-fftw3=no --disable-shared`
-   with `CFLAGS=-O2 -DNGSPICE_WASM_SANDBOX -ffile-prefix-map=...`
-   (explicit cross-compilation, so configure behaves the same on every host).
+   with `CFLAGS=-O2 -DNGSPICE_WASM_SANDBOX -fno-builtin-log10 -ffile-prefix-map=...`
+   (explicit cross-compilation, so configure behaves the same on every host),
+   then fixes the host-dependent values in `config.h` (see Reproducibility).
 5. `emmake make -j$JOBS`.
 6. Relinks `src/ngspice` with `src/bindings/sandbox.c` and the module flags:
    `-sMODULARIZE -sEXPORT_ES6 -sEXPORT_NAME=createNgspiceModule
@@ -80,22 +81,35 @@ Reference figures (Apple M-series, macOS, Emscripten 4.0.7, `-O2`):
 |-------|------|
 | Local, clean, `JOBS=8` | about 4 min 20 s |
 | Local, relink only (`NGW_CLEAN=0`, nothing changed) | about 12 s |
-| Docker arm64, clean, `JOBS=2` | see the root report / CHANGELOG |
+| Docker arm64 (`emscripten/emsdk:4.0.7-arm64`, 4 GB VM), clean, `JOBS=2` | about 5 min 30 s |
 
 | Artefact | Size |
 |----------|------|
-| `ngspice.wasm` | 4 917 706 bytes (4.7 MiB); 1 641 495 bytes with `gzip -9` |
+| `ngspice.wasm` | 4 917 412 bytes (4.7 MiB); about 1.64 MB with `gzip -9` (1 641 427 macOS gzip, 1 634 298 GNU gzip) |
 | `ngspice.mjs` | about 77 KB |
 
 Every file is far below the GitHub Pages limit of 100 MB.
 
 ## Reproducibility
 
-`-ffile-prefix-map` removes the build paths from the binary. The Docker build
-and a local build with the same Emscripten produce the same `ngspice.wasm`
-when the host is the same architecture; compare `wasmSha256` in
-`BUILDINFO.json`. See the note at the end of this file for the last
-verified comparison.
+The goal is a bit-identical `ngspice.wasm` from any host. Compare
+`wasmSha256` in `BUILDINFO.json`. What the build does for it:
+
+- `-ffile-prefix-map` removes the build paths from the binary;
+- configure is an explicit cross-compilation, so it never runs test programs;
+- three configure results that depend on the build machine are fixed:
+  `/proc/meminfo` (probed on the build host; the wasm has none), the
+  build date (`NGSPICEBUILDDATE`, set to empty), and `YYTEXT_POINTER`
+  (depends on the host's flex; the tarball's scanners use `char *yytext`);
+- `-fno-builtin-log10`: clang folds `log10(constant)` with the build host's
+  libm, and macOS and glibc differ by 1 ulp for `log10(4/3)`.
+
+**Verified 2026-11-28:** a clean macOS build (arm64, emsdk 4.0.7) and a clean
+Docker build (`emscripten/emsdk:4.0.7-arm64`, Ubuntu 22.04) produce the same
+`ngspice.wasm` and `ngspice.mjs`:
+`ngspice.wasm` sha256 `613e6bf1b88646d1b8240db7623eba048d458bfbaa693b91a203859d9539a58e`.
+(`wasmGzipBytes` in `BUILDINFO.json` differs between hosts because the
+gzip programs differ; it is informational only.)
 
 ## Tests
 

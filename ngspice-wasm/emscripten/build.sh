@@ -99,7 +99,14 @@ fi
 #   (docs/LIMITATIONS.md).
 # --prefix=/ngspice fixes the compiled-in path of spinit, which is embedded
 # into the module at /ngspice/share/ngspice/scripts/spinit.
-COMMON_CFLAGS="$NGW_OPT -DNGSPICE_WASM_SANDBOX -ffile-prefix-map=$SRC_DIR=/ngspice-src -ffile-prefix-map=$OBJ_DIR=/ngspice-obj"
+# Reproducibility across build hosts (docs/BUILDING.md):
+#  - -ffile-prefix-map strips the build and emsdk paths;
+#  - -fno-builtin-log10: clang constant-folds log10() of constants with the
+#    *build host's* libm, and macOS and glibc differ by 1 ulp for
+#    log10(4/3) (src/frontend/plotting/grid.c). The wasm calls libm at run
+#    time anyway, so this costs nothing.
+EMSDK_ROOT="$(cd "$(dirname "$(command -v emcc)")/../.." && pwd)"
+COMMON_CFLAGS="$NGW_OPT -DNGSPICE_WASM_SANDBOX -fno-builtin-log10 -ffile-prefix-map=$SRC_DIR=/ngspice-src -ffile-prefix-map=$OBJ_DIR=/ngspice-obj -ffile-prefix-map=$EMSDK_ROOT=/emsdk"
 mkdir -p "$OBJ_DIR"
 if [ ! -f "$OBJ_DIR/config.status" ]; then
   log "Configuring"
@@ -121,8 +128,22 @@ if [ ! -f "$OBJ_DIR/config.status" ]; then
       --with-fftw3=no \
       CFLAGS="$COMMON_CFLAGS" \
       CXXFLAGS="$COMMON_CFLAGS" \
+      ac_cv_header__proc_meminfo=no \
+      ac_cv_prog_lex_yytext_pointer=yes \
       > "$BUILD_DIR/configure.log" 2>&1) \
     || { tail -40 "$BUILD_DIR/configure.log"; die "configure failed (see $BUILD_DIR/configure.log)"; }
+  # Host-independent results (see docs/BUILDING.md, "Reproducibility"):
+  #  - /proc/meminfo is probed on the *build* machine; the wasm has none.
+  #  - YYTEXT_POINTER depends on the host flex; the tarball's pre-generated
+  #    scanners use `char *yytext`.
+  #  - the build date would differ between hosts (and GNU vs BSD date).
+  # (configure ignores the yytext cache variable when no lex is installed,
+  # so both values are also fixed in config.h.)
+  sed -i.bak \
+    -e 's/^#define NGSPICEBUILDDATE .*/#define NGSPICEBUILDDATE ""/' \
+    -e 's|^/\* #undef YYTEXT_POINTER \*/|#define YYTEXT_POINTER 1|' \
+    "$OBJ_DIR/src/include/ngspice/config.h"
+  rm -f "$OBJ_DIR/src/include/ngspice/config.h.bak"
 fi
 
 # --- 5. Compile -------------------------------------------------------------------

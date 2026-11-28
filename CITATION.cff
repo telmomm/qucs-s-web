@@ -3,8 +3,8 @@ message: "If you use Qucs-S Web, please cite it as below, and also cite Qucs-S."
 title: "Qucs-S Web"
 type: software
 license: GPL-3.0-or-later
-version: 0.0.0
-date-released: 2026-11-27
+version: 0.1.0
+date-released: 2026-11-28
 authors:
   - name: "Qucs-S Web contributors"
 references:

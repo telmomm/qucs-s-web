@@ -2,6 +2,25 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (PROJECT.md §15.2).
 
 ## [Unreleased]
+
+## [0.1.0] - 2026-11-28 (experimental)
+First public development release. Qucs-S 26.1.1 (`b88d6fe`) + 2 patches,
+Qt 6.10.3 (WebAssembly, single-threaded), Emscripten 4.0.7, ngspice 47.
+
+Highlights:
+- The original Qucs-S GUI runs in Chromium-based browsers and Firefox, with no installation.
+- Projects persist in the browser (IndexedDB). Upload and download files, and folders as .zip.
+- Simulation runs in the browser with ngspice compiled to WebAssembly. DC/AC
+  results match desktop Qucs-S + native ngspice within the stated tolerances.
+- Files are interchangeable with desktop Qucs-S (10 reference projects give
+  identical netlists).
+- Static hosting (GitHub Pages workflow), a reproducible Docker build and a
+  generated licence bundle.
+
+Known limitations: XSPICE code models (digital parts, file sources, magnetic
+cores), printing, OSDI/Verilog-A, external tools, Safari not validated, and
+doubled keystrokes seen under automated Firefox (E15). See docs/COMPATIBILITY.md.
+
 ### Added
 - Phase 5: ngspice-47 compiled to WebAssembly (`ngspice-wasm/`, Web Worker `runBatch` API, bit-identical reproducible builds) and wired into Qucs-S Web. Simulation > Simulate works in the browser; results match desktop Qucs-S + native ngspice.
 - Phase 3: local simulation seam (QProcess facade launcher, `docs/SIMULATION_API.md`).

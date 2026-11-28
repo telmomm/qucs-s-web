@@ -72,4 +72,16 @@ function(qucs_web_install_web_files target)
 
   configure_file("${CMAKE_SOURCE_DIR}/LICENSE" "${out}/LICENSE.txt" COPYONLY)
   configure_file("${CMAKE_SOURCE_DIR}/THIRD_PARTY_NOTICES.md" "${out}/THIRD_PARTY_NOTICES.md" COPYONLY)
+
+  # Full component list with copyrights and licence texts, generated from the
+  # Qt kit's SPDX SBOMs plus LICENSES/ (scripts/gen-third-party-licenses.py).
+  find_package(Python3 REQUIRED COMPONENTS Interpreter)
+  execute_process(
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/scripts/gen-third-party-licenses.py"
+            --qt-sbom-dir "${QT6_INSTALL_PREFIX}/sbom" --licenses "${CMAKE_SOURCE_DIR}/LICENSES"
+            --out "${out}/THIRD_PARTY_LICENSES.txt" --check
+    RESULT_VARIABLE _qucs_web_lic_rc)
+  if(NOT _qucs_web_lic_rc EQUAL 0)
+    message(FATAL_ERROR "THIRD_PARTY_LICENSES.txt: missing licence texts (see LICENSES/)")
+  endif()
 endfunction()

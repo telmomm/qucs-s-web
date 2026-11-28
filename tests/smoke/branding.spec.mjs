@@ -18,7 +18,7 @@ test('branded shell: header, footer, notices and linked files', async ({ page, r
 
   await expect(page.locator('.notice')).toContainText('not affiliated with or endorsed by the Qucs-S developers');
 
-  for (const file of ['favicon.svg', 'qucs-s-web-horizontal.svg', 'LICENSE.txt', 'THIRD_PARTY_NOTICES.md', 'qtloader.js']) {
+  for (const file of ['favicon.svg', 'qucs-s-web-horizontal.svg', 'LICENSE.txt', 'THIRD_PARTY_NOTICES.md', 'THIRD_PARTY_LICENSES.txt', 'qtloader.js']) {
     const res = await request.get(`/${file}`);
     expect(res.status(), file).toBe(200);
   }

@@ -22,5 +22,8 @@ Compatibility of the other components with GPLv3:
 - `ngspice-wasm/` and `simulation-backend/` also default to GPL-3.0-or-later while they are in the monorepo. When split out, a more permissive licence (e.g. MIT/BSD for ngspice-wasm, to match ngspice) **may** be chosen, because they contain no Qucs-S code. That is decided at split time.
 - SPDX headers: `SPDX-License-Identifier: GPL-3.0-or-later` in every new source file.
 
+## Update 2026-11-28 (licence review)
+The Qt for WebAssembly platform plugin is GPL-3.0-only (or commercial), and FreeType is FTL OR GPL-2.0-only. The distributed binary is therefore GPL-3.0, using GPL-3.0-only for Qt and FTL for FreeType. The repository's own code stays GPL-3.0-or-later. The full notice is generated at build time from Qt's SBOMs (THIRD_PARTY_NOTICES.md).
+
 ## Consequences
 Releases ship all licence texts and the corresponding source (THIRD_PARTY_NOTICES.md). This is not legal advice; a formal review is still required before the first binary release (WP8).

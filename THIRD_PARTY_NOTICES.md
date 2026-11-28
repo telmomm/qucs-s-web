@@ -1,28 +1,38 @@
 # Third-party notices
 
-Qucs-S Web combines several independently licensed components. The licence
-of this repository (GPL-3.0-or-later) does **not** automatically apply to
-them. This file is a working inventory and is **not** a legal review
-(see [docs/PROJECT.md §17](docs/PROJECT.md)). It must be completed before the
-first binary release (WP8).
+Qucs-S Web combines several independently licensed components. The licence of
+this repository (GPL-3.0-or-later) does **not** automatically apply to them.
 
-| Component | Version | Licence (as found) | How it is used | Status |
-|-----------|---------|--------------------|----------------|--------|
-| Qucs-S | 26.1.1 | GPL-2.0 (`COPYING`); in `qucs/`, 323 of 340 `.cpp` files carry an "or any later version" header, 4 files (`qucsshortcutmanager.*`, `qucsshortcutdialog.*`) are GPL-3.0-or-later, and 17 `.cpp` files have no such header (they fall under `COPYING`) | Compiled into the WASM binary (submodule) | Verified on 2026-11-27 |
-| qucsator_rf (Qucs-S submodule) | as pinned by Qucs-S | TBD | Not built in the first PoC | To review |
-| qucs-s-spar-viewer (Qucs-S submodule) | as pinned by Qucs-S | TBD | Not built in the first PoC | To review |
-| rxcalc (Qucs-S submodule) | as pinned by Qucs-S | TBD | Not built in the first PoC | To review |
-| Qt (Core, Gui, Widgets, Xml, PrintSupport, Svg, SvgWidgets) | 6.10.3 | LGPL-3.0 / GPL-2.0 / GPL-3.0 (open-source options) | Statically linked into the WASM binary | To review per module |
-| Emscripten runtime (musl, libc++, compiler-rt) | 4.0.7 | MIT / UIUC / Apache-2.0 WITH LLVM-exception | Linked into the WASM binary | To review |
-| ngspice | TBD | Modified BSD plus per-file exceptions | ngspice-wasm and backend workers | To review in WP4 |
-| wokwi/ngspice-wasm | `a0c3b1a` (2022-11-01) | MIT | Reference only (audit) | Not adopted |
-| Qucs-S component library and examples | 26.1.1 | Same as Qucs-S unless stated in the file | Shipped as data | To review per model file |
+**The complete list** (66 components, versions, copyright lines and all licence
+texts) is generated at build time from the Qt kit's SPDX SBOMs and
+[`LICENSES/`](LICENSES/) by
+[`scripts/gen-third-party-licenses.py`](scripts/gen-third-party-licenses.py),
+and published next to the binary as `THIRD_PARTY_LICENSES.txt` (linked in the
+app footer).
 
-## Obligations to satisfy for a binary release
+## Summary and licence choices (review of 2026-11-28)
 
-- Ship the licence texts of every component in the deployed site.
-- Publish the corresponding source: upstream commit, `patches/`, `toolchain.lock`
-  and build scripts, so anyone can rebuild the exact artefact.
-- Keep every upstream copyright notice intact.
-- Static linking of LGPL Qt is acceptable because the complete application
-  source is published under the GPL, which allows relinking.
+| Component | Version | Licence | How it is used / choice made |
+|---|---|---|---|
+| Qucs-S | 26.1.1 + `patches/` | GPL-2.0-or-later and GPL-3.0-or-later files (`COPYING` is GPL-2.0) | Compiled into the WASM binary. The combination is GPL-3.0 |
+| Qt Core, Gui, Widgets, Xml, PrintSupport, Svg, SvgWidgets, plugins | 6.10.3 | LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only (or commercial) | Statically linked. **GPL-3.0-only chosen** |
+| Qt for WebAssembly platform plugin (QWasmIntegrationPlugin) | 6.10.3 | GPL-3.0-only (or commercial) | **Only GPL-3.0 is available**, so the distributed binary is GPL-3.0 |
+| DejaVu fonts (in the WASM platform plugin) | 2.37 | Bitstream-Vera | Embedded |
+| zlib (Qt bundled) | 1.3.2 | Zlib | Linked (Qt, uploaded `.zip` inflation) |
+| FreeType (Qt bundled) | 2.14.3 | FTL OR GPL-2.0-only | **FTL chosen** (GPL-2.0-only is not GPLv3-compatible). Credit in THIRD_PARTY_LICENSES.txt |
+| HarfBuzz, libpng, libjpeg-turbo, PCRE2 (Qt bundled) | see generated file | MIT; Libpng/libpng-2.0; IJG + BSD-3-Clause; BSD-3-Clause with PCRE2 exception | Linked |
+| Qt Core/Gui third-party parts (double-conversion, tinycbor, md4c, Unicode data, ...) | see generated file | BSD/MIT/CC0/Unicode-3.0/Apache-2.0/... | Linked |
+| Emscripten runtime (musl, libc++, compiler-rt, JS support) | 4.0.7 | MIT; Apache-2.0 WITH LLVM-exception; MIT OR NCSA | Linked |
+| ngspice (ngspice-wasm) | see `ngspice-wasm/docs/UPSTREAM.md` | Modified BSD (+ per-file terms) | Separate WASM module in a Web Worker (Phase 5) |
+| Qucs-S component library and examples | 26.1.1 | Qucs-S (GPL) unless stated in the file | Shipped as data. `tests/projects` copies examples |
+| Qucs-S Web brand assets | — | Project assets (`assets/`) | Not affiliated with Qucs-S. See `assets/brand/brand-guide.md` |
+
+## Obligations met by every deployment
+- `LICENSE.txt` (GPL-3.0), `THIRD_PARTY_LICENSES.txt` and this file are served next to the binary.
+- Corresponding source: `BUILD-INFO.txt` names the exact Qucs-S Web and Qucs-S
+  commits and toolchain versions. Everything needed to rebuild is in this
+  repository (patches, `toolchain.lock`, Docker build).
+- Upstream copyright notices are kept intact.
+
+This is not legal advice. The trademark and name use of "Qucs-S" is covered in
+`assets/brand/brand-guide.md` §10.

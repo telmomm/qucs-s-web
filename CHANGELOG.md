@@ -11,6 +11,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: Se
   computer (save dialog in Chromium browsers, download elsewhere).
 - In Chromium browsers, **Save** and **Save All** also write back to the file
   on your computer that a document was opened from (File System Access API).
+- File > Examples shows 106 upstream Qucs-S ngspice examples that run in the
+  browser, copied into `QucsWorkspace/examples` so they can be edited and
+  simulated (`docs/EXAMPLES.md`, `scripts/screen-examples.mjs`).
 
 ### Fixed
 - Simulation did not send files pulled in with `.include` / `.lib` to the
@@ -20,6 +23,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: Se
   instead of a warning (musl `errno`; `ngspice-wasm/patches/0003`).
 - *View > Octave Window* is disabled with an explanation instead of failing
   with `ERROR: Failed to execute "octave"`.
+- SPICE components that use `share/qucs-s/spicelibrary` subcircuits (relay,
+  magnetic winding and core, transformer, coax) failed with "Could not find
+  include file": the folder is now part of the build.
 
 ## [0.1.0] - 2026-11-28 (experimental)
 First public development release. Qucs-S 26.1.1 (`b88d6fe`) + 2 patches,

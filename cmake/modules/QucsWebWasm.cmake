@@ -12,6 +12,8 @@
 # Qt6WasmMacros.cmake), linking embind with the plain signature.
 # Re-check this on every Qt bump.
 
+include(QucsWebExamples)   # sets QUCS_WEB_EXAMPLES_DIR
+
 function(qucs_web_configure_wasm_target target)
   if(NOT TARGET ${target})
     message(FATAL_ERROR "qucs_web_configure_wasm_target: target '${target}' not found")
@@ -45,7 +47,12 @@ function(qucs_web_configure_wasm_target target)
     "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/adapters/simulation/ngspice-placeholder@/usr/local/bin/ngspice"
     # Included by every ngspice netlist Qucs-S writes (Ngspice::findMathFuncInc).
     "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/upstream/qucs_s/qucs/extsimkernels/xspice/include/ngspice_mathfunc.inc@/share/qucs-s/xspice_cmlib/include/ngspice_mathfunc.inc"
+    # SPICE subcircuits of spicecomponents (relay, winding, core...): upstream's QucsSettings.SpiceLibDir.
+    "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/upstream/qucs_s/library/spicelibrary@/share/qucs-s/spicelibrary"
+    # Demo examples for File > Examples (QucsWebExamples.cmake, seeded into QucsWorkspace at start-up).
+    "SHELL:--preload-file ${QUCS_WEB_EXAMPLES_DIR}@/share/qucs-s/examples-dist"
   )
+  set_property(TARGET ${target} APPEND PROPERTY LINK_DEPENDS ${QUCS_WEB_EXAMPLES_FILES})
 
   if(TARGET qucs_web_adapters)
     target_link_libraries(${target} qucs_web_adapters)  # plain signature: upstream uses it

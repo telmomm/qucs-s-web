@@ -21,6 +21,9 @@
 
 #include <QtCore/QCoreApplication>
 #include <QtCore/QDir>
+#include <QtCore/QDirIterator>
+#include <QtCore/QFile>
+#include <QtCore/QFileInfo>
 #include <QtCore/QSettings>
 #include <QtCore/QStandardPaths>
 #include <emscripten.h>
@@ -73,6 +76,47 @@ void seedBrowserDefaults()
     s.sync();
 }
 
+// Demo examples for File > Examples. The build ships a curated copy of the
+// upstream examples (cmake/modules/QucsWebExamples.cmake) at kExamplesDist,
+// which is not persistent. Copy the files the user does not have yet into
+// QucsWorkspace/examples, so an example can be edited, simulated (results are
+// written next to the schematic) and kept across reloads, and point
+// upstream's ExamplesDir (<prefix>/share/qucs-s/examples, main.cpp) at that
+// copy with a symbolic link. Deleting a file there restores the original on
+// the next start.
+void installExamples()
+{
+    const QString dist = QStringLiteral("/share/qucs-s/examples-dist");
+    if (!QFileInfo(dist).isDir())
+        return;
+    const QString target = QDir::homePath() + QStringLiteral("/QucsWorkspace/examples");
+    const QDir distDir(dist);
+    int copied = 0;
+    QDirIterator it(dist, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        const QString src = it.next();
+        const QString dst = target + u'/' + distDir.relativeFilePath(src);
+        if (QFileInfo::exists(dst))
+            continue;
+        QFile in(src);
+        QDir().mkpath(QFileInfo(dst).absolutePath());
+        QFile out(dst);
+        if (!in.open(QIODevice::ReadOnly) || !out.open(QIODevice::WriteOnly)
+            || out.write(in.readAll()) < 0) {
+            qWarning("Qucs-S Web: cannot copy example %s", qPrintable(dst));
+            continue;
+        }
+        out.close();   // persisted to IndexedDB (IDBFS autoPersist)
+        ++copied;
+    }
+    if (copied)
+        qInfo("Qucs-S Web: %d example file(s) copied to %s", copied, qPrintable(target));
+
+    const QString link = QStringLiteral("/share/qucs-s/examples");
+    if (!QFileInfo(link).isSymLink() && !QFileInfo::exists(link) && !QFile::link(target, link))
+        qWarning("Qucs-S Web: cannot link %s to %s", qPrintable(link), qPrintable(target));
+}
+
 void startup()
 {
     seedBrowserDefaults();
@@ -83,6 +127,9 @@ void startup()
         qInfo("Qucs-S Web: %s is persistent (IndexedDB)", qPrintable(home));
     else
         qWarning("Qucs-S Web: %s is NOT persistent; files are lost on reload", qPrintable(home));
+
+    // After the mount, so the copy lands in (and is checked against) storage.
+    installExamples();
 
     // "Browser" menu: upload/download between the virtual FS and the computer.
     installBrowserFilesMenuWhenReady();

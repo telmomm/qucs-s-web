@@ -49,3 +49,38 @@ test('editor basic interaction', async ({ page }, testInfo) => {
 
   expect(pageErrors).toEqual([]);
 });
+
+// Milestone M2 checklist: place two components, wire them, undo, redo, zoom.
+// Toolbar (y = 84): undo 440, redo 474, zoom-in mode 621, wire 934.
+test('editor checklist: wire, undo, redo, zoom', async ({ page }, testInfo) => {
+  await page.addInitScript(pointerTypeShim);
+  await openApp(page);
+  const step = stepper(page, testInfo);
+  const BETWEEN = { x: 600, y: 372, width: 120, height: 28 };   // between the two resistors
+  const SCHEMATIC = { x: 340, y: 140, width: 900, height: 500 };
+  const shot = (clip) => page.screenshot({ clip });
+
+  await step('01-place-r1', async () => { await page.mouse.click(95, 235); await page.mouse.click(560, 390); });
+  await step('02-place-r2', async () => { await page.mouse.click(760, 390); await page.keyboard.press('Escape'); });
+  const beforeWire = await shot(BETWEEN);
+
+  await step('03-wire-tool', () => page.mouse.click(934, 84));
+  await step('04-wire', async () => {
+    await page.mouse.click(590, 386);     // R1 right pin
+    await page.mouse.click(730, 386);     // R2 left pin
+    await page.keyboard.press('Escape');
+  });
+  const wired = await shot(BETWEEN);
+  expect(wired.equals(beforeWire), 'a wire was drawn between R1 and R2').toBe(false);
+
+  await step('05-undo', () => page.mouse.click(440, 84));
+  expect((await shot(BETWEEN)).equals(beforeWire), 'undo removes the wire').toBe(true);
+  await step('06-redo', () => page.mouse.click(474, 84));
+  expect((await shot(BETWEEN)).equals(wired), 'redo restores the wire').toBe(true);
+
+  const beforeZoom = await shot(SCHEMATIC);
+  // "Zoom in" is a mode in Qucs-S (magnifier): select it, then click the schematic.
+  await step('07-zoom-in', async () => { await page.mouse.click(621, 84); await page.mouse.click(660, 390); });
+  expect((await shot(SCHEMATIC)).equals(beforeZoom), 'zoom changes the view').toBe(false);
+  await expect(page.locator('#error')).toBeHidden();
+});

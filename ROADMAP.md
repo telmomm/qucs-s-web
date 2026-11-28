@@ -22,7 +22,7 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done · **Gate** = go/no-go dec
 
 **Phase 0 complete (2026-11-27).**
 
-## Phase 1: Feasibility Sprint (WP1 + WP2) → **M1** — *current*
+## Phase 1: Feasibility Sprint (WP1 + WP2) → **M1**: *done*
 
 The goal is evidence, not features. The output is
 [FEASIBILITY_REPORT.md](docs/FEASIBILITY_REPORT.md).
@@ -64,11 +64,11 @@ reasonable patches?**
 - Partly → list the blockers and decide whether each one is in or out of scope.
 - No → stop and revise scope (PROJECT.md §20.1). Writing a custom editor is **not** a fallback.
 
-## Phase 2: Editor & files (WP3) → **M2, M3**
+## Phase 2: Editor & files (WP3) → **M2, M3**: *done 2026-11-28*
 
 - [x] Skip the desktop first-run dialogs on WASM: patch 0003 sets WASM defaults, and a placeholder ngspice path keeps the Simulation menu enabled
 
-- [ ] Schematic editor smoke checklist: place, wire, edit properties, undo, zoom
+- [x] Schematic editor smoke checklist: place, wire, edit properties, undo/redo, zoom (`editor.spec.mjs`, Edge + Firefox)
 - [x] Browser menu → Upload from computer: the file is copied into the persistent `QucsWorkspace` (`files.spec.mjs`, Edge + Firefox)
 - [x] Browser menu → Download file / Download folder as .zip. Our own stored-ZIP writer; the archive passes `unzip -t` and the round trip is byte-identical (`files.spec.mjs`)
 - [x] Upload a project .zip: extracted into the workspace with stored or deflate entries and CRC-32 checks. Path traversal, absolute paths and `__MACOSX` are rejected, with size and entry limits (`files.spec.mjs`, Edge + Firefox)
@@ -160,8 +160,8 @@ must not block the editor milestones.
 | Milestone | Result | Phase | Status |
 |-----------|--------|-------|--------|
 | M1 | Qucs-S starts in the browser via WASM | 1 | ☑ 2026-11-27 |
-| M2 | Schematic editor operational | 2 | ☐ |
-| M3 | Project created, saved and reopened | 2 | ☐ |
+| M2 | Schematic editor operational | 2 | ☑ 2026-11-28 |
+| M3 | Project created, saved and reopened | 2 | ☑ 2026-11-28 (Chromium; Firefox pending E15) |
 | M4 | ngspice-WASM runs reference cases | 5 | ☐ |
 | M5 | ~~Qucs-S Web submits a remote simulation~~ | 4 | dropped (ADR-0015) |
 | M6 | ~~Remote results shown in Qucs-S~~ | 4 | dropped (ADR-0015) |

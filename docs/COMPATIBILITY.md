@@ -5,10 +5,10 @@ Status values: Pending · Works · Partial · Broken · Excluded. Each "Works" n
 | Feature | Initial target | Status | Test | Notes |
 |---|---|---|---|---|
 | GUI start | Yes | **Works** (Edge, Firefox) | `tests/smoke/startup.spec.mjs` | M1. Opens straight into the main window (patch 0003) |
-| Schematic editor | Yes | Partial | `tests/smoke/editor.spec.mjs` | M2 |
+| Schematic editor | Yes | **Works** (Edge, Firefox) | `tests/smoke/editor.spec.mjs` | M2: place, wire, properties dialog, undo/redo, zoom |
 | Add components | Yes | **Works** (Edge, Firefox) | `tests/smoke/editor.spec.mjs` | Resistor placement verified by a screen-region change |
 | Edit properties | Yes | Partial | `tests/smoke/editor.spec.mjs` | Modal dialog opens/cancels (Asyncify). Editing values not yet tested |
-| Connect components | Yes | Pending | | |
+| Connect components | Yes | **Works** (Edge, Firefox) | `tests/smoke/editor.spec.mjs` | Wire tool between two resistors; undo/redo verified |
 | Save schematic | Yes | **Works** (Edge) | `tests/smoke/persistence.spec.mjs` | Qt's Save As dialog over the virtual FS. Firefox: E15 |
 | Open schematic | Yes | **Works** (Edge) | `tests/smoke/persistence.spec.mjs` | |
 | Interchange with desktop Qucs-S 26.1.1 | Yes | **Works** (Edge) | `tests/smoke/compat-desktop.spec.mjs` (needs `QUCS_S_DESKTOP`) | Same ngspice netlist both ways. Byte diffs: version header, `<View>`, marker format, one label offset (Q14) |

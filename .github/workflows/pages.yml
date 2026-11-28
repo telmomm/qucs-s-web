@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Build Qucs-S Web with the canonical Docker image and publish it to GitHub
+# Pages (ADR-0015: static hosting, single-threaded build, no COOP/COEP).
+# One-time repository setting: Settings > Pages > Source = "GitHub Actions".
+name: pages
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'assets/brand/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: { submodules: true, fetch-depth: 1 }
+
+      - name: Build image + WASM (Docker, see docs/BUILDING.md)
+        run: JOBS=4 ./scripts/docker-build.sh Release
+
+      - name: Assemble static site
+        run: |
+          set -euo pipefail
+          out=_site
+          mkdir -p "$out"
+          b=build/wasm-docker
+          cp "$b"/qucs-s.html "$out"/index.html
+          cp "$b"/qucs-s.html "$b"/qucs-s.js "$b"/qucs-s.wasm "$b"/qucs-s.data "$b"/qtloader.js "$out"/
+          cp "$b"/*.svg "$b"/LICENSE.txt "$b"/THIRD_PARTY_NOTICES.md "$out"/
+          # In-browser simulation engine and its bridge, when built (Phase 5).
+          if [ -d "$b"/ngspice-wasm ]; then cp -R "$b"/ngspice-wasm "$out"/; fi
+          if [ -f "$b"/qucs-web-sim.js ]; then cp "$b"/qucs-web-sim.js "$out"/; fi
+          # Record exactly what was built (GPL corresponding-source pointer).
+          {
+            echo "commit: $GITHUB_SHA"
+            echo "repository: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+            git -C upstream/qucs_s rev-parse HEAD | sed 's/^/qucs-s: /'
+            grep -E '^(QT_VERSION|EMSDK_VERSION|NGSPICE_VERSION)=' toolchain.lock
+          } > "$out"/BUILD-INFO.txt
+          touch "$out"/.nojekyll
+          ls -la "$out"
+          # GitHub Pages limit: 100 MB per file.
+          find "$out" -type f -size +95M -print -exec false {} +
+
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

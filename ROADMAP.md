@@ -147,7 +147,7 @@ must not block the editor milestones.
 ## Phase 8: Release & maintenance (WP8) → **M8, M9**
 
 - [ ] Full CI: fetch → patch → build → test → publish artefacts + licence bundle
-- [ ] Deploy the build to GitHub Pages from GitHub Actions (ADR-0015)
+- [~] Deploy the build to GitHub Pages from GitHub Actions (ADR-0015): `.github/workflows/pages.yml` written. Needs Settings > Pages > Source = GitHub Actions, then a first run
 - [ ] Rehearse an upstream bump (26.1.1 → next) with `scripts/update-upstream.sh` (M8)
 - [ ] Complete the licence review in `THIRD_PARTY_NOTICES.md`
 - [ ] User docs, deployment guide, examples

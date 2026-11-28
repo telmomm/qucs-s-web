@@ -1,0 +1,19 @@
+# ngspice.lock: pinned inputs of the ngspice-wasm build.
+# Shell-sourceable (KEY=VALUE). Read by emscripten/build.sh.
+# See docs/UPSTREAM.md for why these values were chosen.
+
+# --- ngspice -----------------------------------------------------------------
+NGSPICE_VERSION=47
+NGSPICE_GIT_REPO=https://git.code.sf.net/p/ngspice/ngspice
+NGSPICE_GIT_TAG=ngspice-47
+NGSPICE_GIT_COMMIT=a80f6e3e95d51534905b1f23410a951802666656
+# Official release tarball (contains the generated configure script and
+# parsers, so no autotools/bison/flex are needed on the build host).
+NGSPICE_TARBALL_URL=https://downloads.sourceforge.net/project/ngspice/ng-spice-rework/47/ngspice-47.tar.gz
+NGSPICE_TARBALL_SHA256=894e649651f1838a14095e5a5439e7d3aa63e87ede14d283173fda4fcdef675f
+
+# --- Toolchain -----------------------------------------------------------------
+# Same Emscripten as Qucs-S Web (Qt 6.10 requires 4.0.7).
+EMSDK_VERSION=4.0.7
+DOCKER_IMAGE_AMD64=emscripten/emsdk:4.0.7
+DOCKER_IMAGE_ARM64=emscripten/emsdk:4.0.7-arm64

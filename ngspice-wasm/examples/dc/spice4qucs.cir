@@ -1,0 +1,15 @@
+* Qucs 26.1.1  divider_dc.sch
+V1 in 0 DC 10
+R1 in out  1K tc1=0.0 tc2=0.0
+R2 0 out  3K tc1=0.0 tc2=0.0
+
+.control
+
+op
+print v(in) v(out)   > spice4qucs.dc1.ngspice.dc.print
+destroy all
+reset
+
+exit
+.endc
+.END

@@ -21,6 +21,9 @@ else
   label="$ref@$(git -C "$up" rev-parse --short HEAD)"
 fi
 commit="$(git -C "$up" rev-parse HEAD)"
+# Upstream's own submodules: rxcalc and qucs-s-spar-viewer are built into the
+# web binary (adapters/tools/), qucsator_rf is the RF engine.
+git -C "$up" submodule update --init --recursive --depth 1
 sed -i.bak -e "s/^QUCS_S_TAG=.*/QUCS_S_TAG=$label/" -e "s/^QUCS_S_COMMIT=.*/QUCS_S_COMMIT=$commit/" "$root/toolchain.lock"
 rm -f "$root/toolchain.lock.bak"
 echo "upstream -> $label ($commit). Next: scripts/apply-patches.sh, build, test (docs/UPSTREAM_SYNC.md)"

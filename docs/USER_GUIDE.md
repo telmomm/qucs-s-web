@@ -84,10 +84,22 @@ and choose *Simulation > Simulate*.
   and other XSPICE models, Verilog-A) are not included. See
   [EXAMPLES.md](EXAMPLES.md).
 
+## Tools menu
+The Qucs-S companion programs run inside the page, each in its own window:
+filter synthesis, active filter synthesis, line calculation, matching
+circuit, attenuator synthesis, power combining, the S-parameter viewer and
+RxCalc, plus the text editor and *Compact modelling > Build Verilog-A
+module*. Close a tool's window to end it. Results that a tool puts on the
+clipboard (for example a synthesized filter) paste into a schematic with
+*Edit > Paste* as on the desktop.
+
+*RF Layout* (a separate desktop program) and the *Data files converter*
+(part of Qucsator-RF) are shown disabled.
+
 ## Not available in the browser
 - Printing (use *File > Export as image* and print the file).
-- External programs: Octave (*View > Octave Window* is disabled), Xyce, SpiceOpus, and the companion
-  tools (filter synthesis, transmission-line calculator, attenuator…).
+- External programs: Octave (*View > Octave Window* is disabled), Xyce,
+  SpiceOpus, Qucs-RFLayout (*Tools > RF Layout*) and the data files converter.
 - OSDI / Verilog-A compiled models.
 
 ## Known issues

@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-        with: { submodules: true, fetch-depth: 1 }
+        with: { submodules: recursive, fetch-depth: 1 }
       - name: Submodule matches toolchain.lock
         run: |
           source toolchain.lock
@@ -32,7 +32,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-        with: { submodules: true, fetch-depth: 1 }
+        with: { submodules: recursive, fetch-depth: 1 }
       - name: Build image + WASM (patches applied by the script)
         run: JOBS=4 ./scripts/docker-build.sh
       - uses: actions/setup-node@v4

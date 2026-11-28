@@ -28,7 +28,7 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-        with: { submodules: true, fetch-depth: 1 }
+        with: { submodules: recursive, fetch-depth: 1 }
 
       - name: Build image + WASM (Docker, see docs/BUILDING.md)
         run: JOBS=4 ./scripts/docker-build.sh Release

@@ -75,8 +75,13 @@ export async function clickUntilChanged(page, x, y, region, { attempts = 3, dbl 
 export const UI = {
   toolbarY: 84,
   undo: 440, redo: 474, zoomIn: 621, wire: 934,          // toolbar x, Qucs-S 26.1.1
-  menu: { file: 23, simulation: 422, view: 498, browser: 565 },   // menu bar x (y = 51)
+  menu: { file: 23, tools: 346, simulation: 422, view: 498, browser: 565 },   // menu bar x (y = 51)
   // File menu items (y; any x inside the menu, e.g. 60). Qucs-S Web inserts
   // "Open from browser storage..." and "Save to computer..." (localfiles).
+  // Tools menu items (y; x inside the menu, e.g. 400).
+  toolsItem: {
+    textEditor: 77, filterSynthesis: 104, activeFilter: 131, lineCalculation: 158, matching: 185,
+    attenuator: 212, powerCombining: 239, converter: 266, rfLayout: 293, sparViewer: 320, rxcalc: 347,
+  },
   fileItem: { open: 158, openStored: 185, save: 268, saveAll: 295, saveAs: 322, saveToComputer: 349 },
 };

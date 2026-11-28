@@ -16,6 +16,7 @@
 #include "qucsweb_startup.h"
 #include "filesystem/qucsweb_filesmenu.h"
 #include "simulation/qucsweb_sim_launcher.h"
+#include "tools/qucsweb_tools_launcher.h"
 
 #ifdef __EMSCRIPTEN__
 
@@ -139,6 +140,7 @@ void startup()
 
     // ngspice runs in the browser (ngspice-wasm) through the QProcess facade.
     installSimulationLauncher();
+    tools::installToolsLauncher();
 }
 } // namespace
 

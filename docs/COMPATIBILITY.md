@@ -26,7 +26,9 @@ Status values: Pending · Works · Partial · Broken · Excluded. Each "Works" n
 | Printing | No (Qt WASM limitation) | Excluded | | Replace with PDF/SVG download |
 | OSDI / Verilog-A models (`QLibrary`) | No | Excluded | | Q11 |
 | Octave integration | No | Excluded | `startup.spec.mjs` | Q12. *View > Octave Window* is disabled with an explanation |
-| Companion tools (filter, transcalc, attenuator…) | Later | Not started | | Separate binaries |
+| Companion tools (Tools menu) | Yes | **Works** (Chromium) | `tests/smoke/tools.spec.mjs` | Filter, active filter, line calculation, attenuator, power combining, S-parameter viewer and RxCalc are built into the binary and open in-process (`adapters/tools/`). Matching circuit, text editor and Verilog-A module export are upstream in-process features. Filter synthesis → clipboard → paste verified |
+| Tools > RF Layout | No | Excluded | `tests/smoke/tools.spec.mjs` | Separate desktop program (Qucs-RFLayout): menu entry disabled with an explanation |
+| Tools > Data files converter | With Qucsator-RF | Excluded | `tests/smoke/tools.spec.mjs` | Runs `qucsconv_rf` (Qucsator-RF): disabled; the Qucsator-RF WebAssembly build does not ship the converter yet |
 | Qucsator-RF engine (S-parameters, AC, DC, transient, harmonic balance, noise) | Yes (in browser) | **Works** | `qucsator-wasm/tests`, `tests/smoke/qucsator.spec.mjs` | Matches native Qucsator-RF (rtol 1e-9 linear, 1e-6 transient/HB). No run-time Verilog-A modules, digital simulation or ASCO |
 | XSPICE code models (digital, file sources, magnetic cores) | Later | Not started | | No `dlopen`/`cmpp` in WASM yet (`ngspice-wasm/docs/LIMITATIONS.md`) |
 | Xyce | Future | Not started | | |

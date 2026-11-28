@@ -20,6 +20,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: Se
 - Closing or reloading the tab with unsaved changes asks for confirmation.
 - Persistent storage is requested at start-up; the Browser menu shows the result.
 - UI-level transient simulation test, compared with desktop Qucs-S.
+- **Tools menu**: filter synthesis, active filter synthesis, line
+  calculation, attenuator synthesis, power combining, the S-parameter viewer
+  and RxCalc run in the browser, in-process (`adapters/tools/`). RF Layout and
+  the data files converter are disabled with an explanation.
 
 ### Fixed
 - Simulation did not send files pulled in with `.include` / `.lib` to the

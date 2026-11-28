@@ -137,12 +137,13 @@ must not block the editor milestones.
 - [ ] Observability (job id, timings, resources; no secrets in logs)
 - [ ] Load and concurrency tests
 
-## Phase 7: Integration & security (WP7)
+## Phase 7: Integration & security (WP7), local scope (ADR-0015)
 
-- [ ] AuthN/AuthZ (pluggable, e.g. OIDC; never inside Qucs-S core)
-- [ ] Remote project storage mode (optional; the app must still work offline)
-- [ ] Threat model and isolation tests (`docs/SECURITY.md`)
-- [ ] Failure recovery: worker crash, timeout, cancel
+- [x] ~~AuthN/AuthZ~~ and ~~remote project storage~~: out of scope, no server (ADR-0015)
+- [x] Threat model for a static, in-browser app (`docs/SECURITY.md`)
+- [x] Hostile uploads: zip-slip and zip-bomb limits (`files.spec.mjs`)
+- [ ] Engine sandboxing: no shell commands in ngspice-wasm (Phase 5 tests)
+- [ ] Failure recovery: cancel a running simulation, engine crash, engine missing
 
 ## Phase 8: Release & maintenance (WP8) → **M8, M9**
 

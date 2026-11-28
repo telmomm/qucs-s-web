@@ -19,9 +19,11 @@
 // clang-format off
 
 // Starts a run. Reads the regular files of `cwd` (top level; netlist,
-// .spiceinit and auxiliary files) from the virtual FS, calls the engine and,
-// when it resolves, writes the returned files into `cwd`. Returns a job id
-// (> 0), or 0 when no engine is available.
+// .spiceinit and auxiliary files) from the virtual FS, plus every file they
+// pull in with .include/.inc/.lib (absolute or cwd-relative, recursively:
+// e.g. /share/qucs-s/xspice_cmlib/include/ngspice_mathfunc.inc or a library
+// .lib), calls the engine and, when it resolves, writes the returned files
+// into `cwd`. Returns a job id (> 0), or 0 when no engine is available.
 EM_JS(int, qucsweb_sim_start, (const char *requestJson), {
     const req = JSON.parse(UTF8ToString(requestJson));
     const sim = globalThis.qucsWebSim;
@@ -36,6 +38,27 @@ EM_JS(int, qucsweb_sim_start, (const char *requestJson), {
             if (name === '.' || name === '..') continue;
             const path = req.cwd + '/' + name;
             if (FS.isFile(FS.stat(path).mode)) files[name] = FS.readFile(path);
+        }
+        // Follow includes (bounded): absolute paths are sent as absolute keys.
+        const INCLUDE = /^\s*\.(?:include|inc|lib)\s+(?:"([^"]+)"|'([^']+)'|(\S+))/gim;
+        const queue = Object.keys(files).map((n) => ({ key: n, data: files[n] }));
+        let count = 0, bytes = 0;
+        while (queue.length && count < 500 && bytes < 64 * 1024 * 1024) {
+            const { data } = queue.shift();
+            const text = new TextDecoder().decode(data);
+            for (const m of text.matchAll(INCLUDE)) {
+                const ref = m[1] || m[2] || m[3];
+                const abs = ref.startsWith('/') ? ref : req.cwd + '/' + ref;
+                const key = ref;   // absolute stays absolute; relative is cwd-relative
+                if (files[key] !== undefined) continue;
+                try {
+                    if (!FS.isFile(FS.stat(abs).mode)) continue;
+                } catch (e) { continue; }   // missing: ngspice reports it
+                const content = FS.readFile(abs);
+                files[key] = content;
+                bytes += content.length; count++;
+                queue.push({ key, data: content });
+            }
         }
     } catch (e) {
         job.done = true;
@@ -69,7 +92,7 @@ EM_JS(char *, qucsweb_sim_poll, (int id), {
     if (!job || !job.done) return 0;
     jobs.delete(id);
     const r = job.result || {};
-    return stringToNewUTF8(JSON.stringify({ exitCode: r.exitCode | 0, stdout: r.stdout || '', stderr: r.stderr || '' }));
+    return stringToNewUTF8(JSON.stringify({ exitCode: r.exitCode | 0, crashed: !!r.crashed, stdout: r.stdout || '', stderr: r.stderr || '' }));
 });
 
 EM_JS(void, qucsweb_sim_cancel, (int id), {
@@ -129,7 +152,8 @@ bool launch(QProcess &process)
         proc->qucswebAppendOutput(r.value(QStringLiteral("stderr")).toString().toUtf8(),
                                   QProcess::StandardError);
         const int exitCode = r.value(QStringLiteral("exitCode")).toInt();
-        proc->qucswebFinish(exitCode, exitCode < 0 ? QProcess::CrashExit : QProcess::NormalExit);
+        const bool crashed = r.value(QStringLiteral("crashed")).toBool() || exitCode < 0;
+        proc->qucswebFinish(exitCode, crashed ? QProcess::CrashExit : QProcess::NormalExit);
     });
     timer->start();
     return true;

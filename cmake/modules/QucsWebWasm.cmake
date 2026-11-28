@@ -43,6 +43,8 @@ function(qucs_web_configure_wasm_target target)
     "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/upstream/qucs_s/library@/share/qucs-s/library"
     # Simulator path expected by the browser defaults seeded at start-up (adapters/simulation/ngspice-placeholder).
     "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/adapters/simulation/ngspice-placeholder@/usr/local/bin/ngspice"
+    # Included by every ngspice netlist Qucs-S writes (Ngspice::findMathFuncInc).
+    "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/upstream/qucs_s/qucs/extsimkernels/xspice/include/ngspice_mathfunc.inc@/share/qucs-s/xspice_cmlib/include/ngspice_mathfunc.inc"
   )
 
   if(TARGET qucs_web_adapters)
@@ -70,16 +72,29 @@ function(qucs_web_install_web_files target)
     configure_file("${CMAKE_SOURCE_DIR}/assets/${asset}" "${out}/${name}" COPYONLY)
   endforeach()
 
+  # Simulation engine bridge (docs/SIMULATION_API.md) and the engine itself
+  # (ngspice-wasm/dist, built by ngspice-wasm/emscripten/build.sh).
+  configure_file("${CMAKE_SOURCE_DIR}/web/runtime/qucs-web-sim.js" "${out}/qucs-web-sim.js" COPYONLY)
+  if(EXISTS "${CMAKE_SOURCE_DIR}/ngspice-wasm/dist/ngspice.wasm")
+    file(COPY "${CMAKE_SOURCE_DIR}/ngspice-wasm/dist/" DESTINATION "${out}/ngspice-wasm")
+  else()
+    message(WARNING "ngspice-wasm/dist not built: simulation will report that the engine is not loaded")
+  endif()
+
   configure_file("${CMAKE_SOURCE_DIR}/LICENSE" "${out}/LICENSE.txt" COPYONLY)
   configure_file("${CMAKE_SOURCE_DIR}/THIRD_PARTY_NOTICES.md" "${out}/THIRD_PARTY_NOTICES.md" COPYONLY)
 
   # Full component list with copyrights and licence texts, generated from the
   # Qt kit's SPDX SBOMs plus LICENSES/ (scripts/gen-third-party-licenses.py).
   find_package(Python3 REQUIRED COMPONENTS Interpreter)
+  set(_qucs_web_lic_extra "")
+  if(EXISTS "${CMAKE_SOURCE_DIR}/ngspice-wasm/dist/ngspice.wasm")
+    set(_qucs_web_lic_extra --extra-json "${CMAKE_SOURCE_DIR}/ngspice-wasm/third-party.json")
+  endif()
   execute_process(
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/scripts/gen-third-party-licenses.py"
             --qt-sbom-dir "${QT6_INSTALL_PREFIX}/sbom" --licenses "${CMAKE_SOURCE_DIR}/LICENSES"
-            --out "${out}/THIRD_PARTY_LICENSES.txt" --check
+            --out "${out}/THIRD_PARTY_LICENSES.txt" --check ${_qucs_web_lic_extra}
     RESULT_VARIABLE _qucs_web_lic_rc)
   if(NOT _qucs_web_lic_rc EQUAL 0)
     message(FATAL_ERROR "THIRD_PARTY_LICENSES.txt: missing licence texts (see LICENSES/)")

@@ -27,10 +27,12 @@ NINJA_VERSION=1.11   # ubuntu:24.04 apt package (Docker image)
 AQTINSTALL_VERSION=3.3.0
 BUILD_IMAGE_BASE="ubuntu:24.04 + /emsdk from emscripten/emsdk:4.0.7[-arm64]"
 
-# --- ngspice (WP4 / WP6) -----------------------------------------------------
-# Not pinned yet: to be fixed during the ngspice-wasm audit (WP4.1).
+# --- ngspice (in-browser engine, ngspice-wasm) ---------------------------------
+# Pinned by the ngspice-wasm audit (ngspice-wasm/docs/UPSTREAM.md); authoritative copy: ngspice-wasm/ngspice.lock
 NGSPICE_REPO=https://git.code.sf.net/p/ngspice/ngspice
-NGSPICE_VERSION=TBD
+NGSPICE_VERSION=47
+NGSPICE_COMMIT=a80f6e3e95d51534905b1f23410a951802666656
+NGSPICE_TARBALL_SHA256=894e649651f1838a14095e5a5439e7d3aa63e87ede14d283173fda4fcdef675f
 
 # --- Build options (initial PoC) ---------------------------------------------
 # ASYNCIFY is required because upstream uses modal QDialog::exec() widely (see docs/UPSTREAM_AUDIT.md).

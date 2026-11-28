@@ -106,22 +106,23 @@ check is netlist equivalence, not byte identity. Firefox is pending E15
 - [ ] `simulation-backend`: API + single worker running pinned ngspice in a container
 - [ ] Isolation baseline: non-root user, CPU/memory/time limits, no network, tmp workdir
 - [ ] `RemoteApiProvider` in `adapters/simulation/` (QNetworkAccessManager, async polling)
-- [ ] DC, AC and transient reference circuits shown in Qucs-S graphs
-- [ ] Numerical comparison against the desktop with stated tolerances (`tests/simulation/`)
+- [x] Reference circuits simulated from the Qucs-S UI: datasets written and diagrams updated (`simulation.spec.mjs`: AC filter, BJT DC)
+- [x] Numerical comparison against desktop Qucs-S + native ngspice 44.2: AC rtol 1e-6, BJT DC rtol 1e-4, all variables (`simulation.spec.mjs` with `QUCS_S_DESKTOP`)
+- [ ] XSPICE code models (static linking; Qucs-S digital/XSPICE components), see `ngspice-wasm/docs/LIMITATIONS.md`
 
 **Gate G3 (M6): a remote simulation started from Qucs-S Web shows its results
 in the original Qucs-S diagrams.**
 
-## Phase 5: ngspice-wasm (WP4): runs in parallel from Phase 2 → **M4**
+## Phase 5: ngspice-wasm (WP4) → **M4**: *done 2026-11-28*
 
 **The only simulation path (ADR-0015).** It runs in parallel with Phase 2 and
 must not block the editor milestones.
 
-- [ ] Audit wokwi/ngspice-wasm and EEsim in depth (D14). Pin the ngspice version.
-- [ ] Reproducible build in `ngspice-wasm/` (pinned emsdk, Docker)
-- [ ] Structured JS API in a Web Worker (no raw command console)
-- [ ] DC, AC and transient examples, plus regression tests
-- [ ] `LocalWasmProvider` in Qucs-S Web
+- [x] Audit wokwi/ngspice-wasm and EEsim in depth (D14). Pinned **ngspice-47** (tarball SHA-256)
+- [x] Reproducible build in `ngspice-wasm/` (pinned emsdk, Docker): bit-identical `ngspice.wasm` on macOS and in Docker. Integrated in `scripts/docker-build.sh`
+- [x] Structured JS API in a Web Worker (`runBatch`, no console, shell/system blocked)
+- [x] DC, AC and transient examples, plus regression tests (19 Node + 2 browser)
+- [x] Engine in Qucs-S Web: simulation launcher + `web/runtime/qucs-web-sim.js` bridge; follows `.include`/`.lib` files
 - [ ] DC, AC and transient reference circuits shown in Qucs-S graphs
 - [ ] Numerical comparison against the desktop with stated tolerances (`tests/simulation/`)
 - [ ] Measure and document local limits (CPU time, WASM memory) in `docs/COMPATIBILITY.md`
@@ -164,7 +165,7 @@ must not block the editor milestones.
 | M1 | Qucs-S starts in the browser via WASM | 1 | ☑ 2026-11-27 |
 | M2 | Schematic editor operational | 2 | ☑ 2026-11-28 |
 | M3 | Project created, saved and reopened | 2 | ☑ 2026-11-28 (Chromium; Firefox pending E15) |
-| M4 | ngspice-WASM runs reference cases | 5 | ☐ |
+| M4 | ngspice-WASM runs reference cases | 5 | ☑ 2026-11-28 (also from the Qucs-S UI) |
 | M5 | ~~Qucs-S Web submits a remote simulation~~ | 4 | dropped (ADR-0015) |
 | M6 | ~~Remote results shown in Qucs-S~~ | 4 | dropped (ADR-0015) |
 | M7 | ~~Backend runs several isolated jobs~~ | 6 | dropped (ADR-0015) |

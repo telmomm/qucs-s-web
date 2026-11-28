@@ -187,5 +187,7 @@
     </script>
     <script src="@APPNAME@.js"></script>
     <script src="qtloader.js"></script>
+    <!-- In-browser simulation engine bridge (docs/SIMULATION_API.md). -->
+    <script type="module" src="qucs-web-sim.js"></script>
   </body>
 </html>

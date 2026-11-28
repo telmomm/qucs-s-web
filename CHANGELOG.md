@@ -3,6 +3,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: Se
 
 ## [Unreleased]
 ### Added
+- Phase 5: ngspice-47 compiled to WebAssembly (`ngspice-wasm/`, Web Worker `runBatch` API, bit-identical reproducible builds) and wired into Qucs-S Web. Simulation > Simulate works in the browser; results match desktop Qucs-S + native ngspice.
+- Phase 3: local simulation seam (QProcess facade launcher, `docs/SIMULATION_API.md`).
+- Phase 8: GitHub Pages workflow, licence bundle generated from Qt SBOMs, user and deployment guides, upstream bump rehearsal (M8).
 - Phase 2: opens straight into the editor (browser defaults seeded at start-up). Projects persist in IndexedDB (IDBFS, start-up hook). New "Browser" menu to upload files, download files and download a folder as .zip. Smoke tests for persistence and file round trip. Project .zip upload with safe extraction. Interchange test with desktop Qucs-S (identical netlists).
 - First working WebAssembly build: the Qucs-S 26.1.1 GUI starts in MS Edge and Firefox (milestone M1).
 - QProcess facade for WASM (ADR-0014). WASM target finalisation for upstream's plain executable.

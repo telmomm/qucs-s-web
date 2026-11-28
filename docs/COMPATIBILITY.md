@@ -16,16 +16,17 @@ Status values: Pending · Works · Partial · Broken · Excluded. Each "Works" n
 | Persistence across reload | Yes | **Works** (Edge) | `tests/smoke/persistence.spec.mjs` | IndexedDB (IDBFS, autoPersist), per browser profile |
 | Component library | Evaluate | **Works** (open/save) | `compat-desktop.spec.mjs` | Palette renders. `library/` preloaded (3.8 MB). `555timer_osc.sch` round trip |
 | External models | Evaluate | Pending | | |
-| DC analysis | Yes, remote first | Pending | `tests/simulation/` | |
-| AC analysis | Yes, remote first | Pending | | |
-| Transient analysis | Yes, remote first | Pending | | |
-| Plots / diagrams | Yes | Pending | | |
+| DC analysis | Yes (in browser) | **Works** | `tests/smoke/simulation.spec.mjs`, `ngspice-wasm/tests` | BJT DC sweep matches desktop within rtol 1e-4 |
+| AC analysis | Yes (in browser) | **Works** | `tests/smoke/simulation.spec.mjs`, `ngspice-wasm/tests` | Passive filter matches desktop within rtol 1e-6 |
+| Transient analysis | Yes (in browser) | **Works** (engine) | `ngspice-wasm/tests` | RC step within 0.005. UI-level test pending |
+| Plots / diagrams | Yes | **Works** | `simulation.spec.mjs` screenshots | Diagrams on the schematic update after a run |
 | Subcircuits | Evaluate | **Works** (open/save) | `compat-desktop.spec.mjs` | `example_sub_subcircuit.sch` |
 | Printing | No (Qt WASM limitation) | Excluded | | Replace with PDF/SVG download |
 | OSDI / Verilog-A models (`QLibrary`) | No | Excluded | | Q11 |
 | Octave integration | No | Excluded | | Q12 |
 | Companion tools (filter, transcalc, attenuator…) | Later | Not started | | Separate binaries |
 | Qucsator-RF engine | Evaluate | Not started | | Q8 |
+| XSPICE code models (digital, file sources, magnetic cores) | Later | Not started | | No `dlopen`/`cmpp` in WASM yet (`ngspice-wasm/docs/LIMITATIONS.md`) |
 | Xyce | Future | Not started | | |
 | External scripts | Not by default | Excluded | | Security §12.3 |
 | Hardware integration | Future / REMELEC | Excluded from core | | |

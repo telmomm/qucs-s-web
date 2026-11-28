@@ -1,0 +1,8 @@
+[
+  {
+    "name": "ngspice (ngspice-wasm engine)",
+    "version": "47 (a80f6e3e95d51534905b1f23410a951802666656), patches in ngspice-wasm/patches/",
+    "license": "BSD-3-Clause AND LGPL-2.1-or-later AND LGPL-2.0-or-later",
+    "copyright": "Copyright (c) 1985-1993 The Regents of the University of California (Berkeley SPICE3).\nCopyright (c) the ngspice developers, https://ngspice.sourceforge.io.\nKLU (SuiteSparse): Copyright (c) Timothy A. Davis and Ekanathan Palamadai Natarajan, LGPL-2.1-or-later.\nnumparam: Copyright (c) Georg Post, LGPL-2.0-or-later.\nThe LGPL parts are statically linked; full source, patches and build scripts are published, so relinking is possible."
+  }
+]

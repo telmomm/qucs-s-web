@@ -23,7 +23,8 @@ app footer).
 | HarfBuzz, libpng, libjpeg-turbo, PCRE2 (Qt bundled) | see generated file | MIT; Libpng/libpng-2.0; IJG + BSD-3-Clause; BSD-3-Clause with PCRE2 exception | Linked |
 | Qt Core/Gui third-party parts (double-conversion, tinycbor, md4c, Unicode data, ...) | see generated file | BSD/MIT/CC0/Unicode-3.0/Apache-2.0/... | Linked |
 | Emscripten runtime (musl, libc++, compiler-rt, JS support) | 4.0.7 | MIT; Apache-2.0 WITH LLVM-exception; MIT OR NCSA | Linked |
-| ngspice (ngspice-wasm) | see `ngspice-wasm/docs/UPSTREAM.md` | Modified BSD (+ per-file terms) | Separate WASM module in a Web Worker (Phase 5) |
+| ngspice (ngspice-wasm) | 47, `a80f6e3e`, 2 patches (`ngspice-wasm/patches/`) | BSD-3-Clause; KLU LGPL-2.1-or-later; numparam LGPL-2.0-or-later | Separate `ngspice.wasm` loaded in a Web Worker. LGPL parts are statically linked; full source and build scripts are published, so relinking is possible |
+| Playwright (`@playwright/test` 1.57.0) | dev/test only | Apache-2.0 | Not distributed |
 | Qucs-S component library and examples | 26.1.1 | Qucs-S (GPL) unless stated in the file | Shipped as data. `tests/projects` copies examples |
 | Qucs-S Web brand assets | — | Project assets (`assets/`) | Not affiliated with Qucs-S. See `assets/brand/brand-guide.md` |
 

@@ -5,6 +5,7 @@
 #
 # Usage: scripts/docker-build.sh [Release|Debug]
 # Env:   JOBS (default 3, safe for a 4 GB Docker Desktop VM)
+#        REBUILD_NGSPICE=1 to force rebuilding ngspice-wasm
 #        IMAGE (default qucs-s-web-build)
 #        REBUILD_IMAGE=1 to force "docker build"
 set -euo pipefail
@@ -37,6 +38,28 @@ docker run --rm "$image" bash -c '
 
 echo "==> Applying patches"
 "$root/scripts/apply-patches.sh"
+
+# ngspice-wasm (in-browser simulation engine). The pinned tarball is fetched
+# on the host (network inside Docker Desktop builds proved unreliable, E10)
+# and verified against ngspice-wasm/ngspice.lock; then built in the image.
+ngw="$root/ngspice-wasm"
+# shellcheck source=../ngspice-wasm/ngspice.lock
+source "$ngw/ngspice.lock"
+tarball="$ngw/upstream/ngspice-$NGSPICE_VERSION.tar.gz"
+if [[ ! -f "$tarball" ]]; then
+  echo "==> Downloading ngspice-$NGSPICE_VERSION"
+  mkdir -p "$ngw/upstream"
+  curl -fL --retry 3 -o "$tarball.part" "$NGSPICE_TARBALL_URL" && mv "$tarball.part" "$tarball"
+fi
+got="$( (command -v sha256sum >/dev/null && sha256sum "$tarball" || shasum -a 256 "$tarball") | cut -d' ' -f1)"
+[[ "$got" == "$NGSPICE_TARBALL_SHA256" ]] || { echo "checksum mismatch for $tarball" >&2; exit 1; }
+if [[ "${REBUILD_NGSPICE:-0}" == 1 ]] || ! grep -q "\"ngspiceCommit\": \"$NGSPICE_GIT_COMMIT\"" "$ngw/dist/BUILDINFO.json" 2>/dev/null; then
+  echo "==> Building ngspice-wasm $NGSPICE_VERSION (JOBS=$jobs)"
+  docker run --rm -v "$root":/src -w /src --user "$(id -u):$(id -g)" -e JOBS="$jobs" \
+    "$image" bash -c 'source "$EMSDK/emsdk_env.sh" >/dev/null 2>&1 && ./ngspice-wasm/emscripten/build.sh'
+else
+  echo "==> ngspice-wasm $NGSPICE_VERSION already built (REBUILD_NGSPICE=1 to force)"
+fi
 
 echo "==> Building ($build_type, JOBS=$jobs) → build/wasm-docker"
 run_build() {

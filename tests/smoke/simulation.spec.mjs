@@ -1,0 +1,132 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// End-to-end simulation (Phase 5, milestone M4 in the app): upstream Qucs-S
+// netlists a reference project, ngspice-wasm runs it in a Web Worker, and
+// upstream converts ngspice's output into a Qucs dataset (.dat) next to the
+// schematic, exactly as on the desktop. Requires the engine in the build
+// (ngspice-wasm/dist -> <build>/ngspice-wasm); skipped otherwise.
+import { test, expect } from '@playwright/test';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { UI, clickUntilChanged, openApp, pointerTypeShim, stepper } from './helpers.mjs';
+import { compareDatasets, parseQucsDataset } from './qucs-dataset.mjs';
+
+test.use({ viewport: { width: 1280, height: 720 } });
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const PROJECTS = path.join(here, '../projects/upstream-examples');
+const root = path.resolve(here, '../..');
+// Optional desktop reference: Qucs-S native build + ngspice on PATH.
+const DESKTOP = process.env.QUCS_S_DESKTOP ? path.resolve(root, process.env.QUCS_S_DESKTOP) : '';
+
+// Desktop Qucs-S simulates the same schematic with native ngspice and writes
+// its dataset (qucs-s -n --ngspice --run).
+function desktopDataset(schPath) {
+  const dir = mkdtempSync(path.join(tmpdir(), 'qucs-s-web-desk-'));
+  const sch = path.join(dir, path.basename(schPath));
+  writeFileSync(sch, readFileSync(schPath));
+  const out = sch.replace(/\.sch$/, '.dat');
+  execFileSync(DESKTOP, ['-n', '-i', sch, '-o', out, '--ngspice', '--run'],
+    { cwd: dir, env: { ...process.env, QT_QPA_PLATFORM: 'offscreen' }, timeout: 120_000 });
+  return readFileSync(out, 'utf8');
+}
+const WS = '/home/web_user/QucsWorkspace';
+const DIALOG = { x: 300, y: 90, width: 660, height: 450 };
+const FILE_MENU_REGION = { x: 0, y: 60, width: 450, height: 120 };
+const SIM_MENU_REGION = { x: 370, y: 60, width: 340, height: 120 };
+
+const readStored = (page, key) => page.evaluate(([db, k]) => new Promise((resolve) => {
+  const req = indexedDB.open(db);
+  req.onupgradeneeded = () => req.transaction.abort();
+  req.onerror = () => resolve(null);
+  req.onsuccess = () => {
+    const d = req.result;
+    const done = (v) => { d.close(); resolve(v); };
+    if (!d.objectStoreNames.contains('FILE_DATA')) return done(null);
+    const get = d.transaction('FILE_DATA').objectStore('FILE_DATA').get(k);
+    get.onsuccess = () => {
+      const c = get.result?.contents;
+      done(c ? new TextDecoder().decode(new Uint8Array(c.buffer, c.byteOffset, c.byteLength)) : null);
+    };
+    get.onerror = () => done(null);
+  };
+}), ['/home/web_user', key]);
+
+// [schematic, expected dataset variables, tolerances vs desktop]. The desktop
+// reference runs ngspice 44.2 natively (Homebrew), the browser ngspice 47 in
+// WASM; tolerances cover the version difference.
+const CASES = [
+  ['AC_Passive_analysis.sch', ['ac.v(out)', 'frequency'], { rtol: 1e-6, atol: 1e-12 }],
+  ['BJT_dc.sch', [], { rtol: 1e-4, atol: 1e-9 }],
+];
+
+for (const [name, vars, tol] of CASES) {
+  test(`simulate ${name} with ngspice-wasm`, async ({ page, request, browserName }, testInfo) => {
+    test.skip(browserName !== 'chromium', 'typing the file name needs Chromium (E15)');
+    const engine = await request.get('/ngspice-wasm/ngspice.wasm');
+    test.skip(!engine.ok(), 'ngspice-wasm is not part of this build');
+    test.setTimeout(240_000);
+
+    await page.addInitScript(pointerTypeShim);
+    await page.addInitScript(() => { delete window.showOpenFilePicker; });
+    const logs = [];
+    page.on('console', (m) => logs.push(`[${m.type()}] ${m.text()}`));
+    const step = stepper(page, testInfo);
+    await openApp(page);
+
+    await step('01-browser-menu', () => clickUntilChanged(page, UI.menu.browser, 51, { x: 540, y: 60, width: 340, height: 140 }));
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.mouse.click(600, 77)]);
+    await chooser.setFiles(path.join(PROJECTS, name));
+    await step('02-uploaded', async () => {});
+    await step('03-file-menu', () => clickUntilChanged(page, UI.menu.file, 51, FILE_MENU_REGION));
+    await step('04-open-dialog', () => clickUntilChanged(page, 62, 158, DIALOG));
+    await step('05-opened', async () => {
+      await page.mouse.click(640, 480);
+      await page.keyboard.press('End');
+      await page.keyboard.press('Shift+Home');
+      await page.keyboard.type(`${WS}/${name}`);
+      await page.keyboard.press('Enter');
+    });
+    await step('06-sim-menu', () => clickUntilChanged(page, UI.menu.simulation, 51, SIM_MENU_REGION));
+    await step('07-simulate', () => page.mouse.click(440, 77));
+
+    // Qucs-S writes the dataset next to the schematic when the run succeeds,
+    // with the simulator as suffix (<name>.dat.ngspice).
+    const datKey = `${WS}/${name.replace(/\.sch$/, '.dat.ngspice')}`;
+    const keys = () => page.evaluate(() => new Promise((resolve) => {
+      const req = indexedDB.open('/home/web_user');
+      req.onsuccess = () => { const d = req.result; const k = d.transaction('FILE_DATA').objectStore('FILE_DATA').getAllKeys();
+        k.onsuccess = () => { d.close(); resolve(k.result); }; };
+      req.onerror = () => resolve([]);
+    }));
+    try {
+      await expect.poll(() => readStored(page, datKey), { timeout: 120_000, intervals: [2000] }).not.toBeNull();
+    } catch (e) {
+      console.log('stored keys:', JSON.stringify(await keys()));
+      throw e;
+    }
+    await step('08-simulated', async () => {});
+    const dat = await readStored(page, datKey);
+    await testInfo.attach('dataset.dat', { body: dat, contentType: 'text/plain' });
+    await testInfo.attach('console.log', { body: logs.join('\n'), contentType: 'text/plain' });
+    expect(dat).toContain('<Qucs Dataset');
+    expect(dat).toMatch(/<(indep|dep) /);
+    for (const v of vars) expect(dat).toContain(v);
+    // At least some numeric samples.
+    expect((dat.match(/^\s*[-+]?\d/mg) || []).length).toBeGreaterThan(10);
+
+    // Numerical comparison with desktop Qucs-S + native ngspice, when available.
+    if (DESKTOP && existsSync(DESKTOP)) {
+      const desk = desktopDataset(path.join(PROJECTS, name));
+      await testInfo.attach('desktop.dat', { body: desk, contentType: 'text/plain' });
+      const web = parseQucsDataset(dat);
+      const ref = parseQucsDataset(desk);
+      expect(Object.keys(ref.variables).length).toBeGreaterThan(1);
+      const problems = compareDatasets(web, ref, tol);
+      expect(problems, `web vs desktop (rtol ${tol.rtol}, atol ${tol.atol})`).toEqual([]);
+    }
+    await expect(page.locator('#error')).toBeHidden();
+  });
+}

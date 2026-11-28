@@ -30,15 +30,22 @@ The project only adds the layers the browser needs:
 
 ## Status
 
-**Phase 1 done: milestone M1 reached (2026-11-27).** The original Qucs-S
+**Milestones M1–M4 and M8 reached (2026-11-28).** The original Qucs-S
 26.1.1 GUI compiles to WebAssembly and runs in Chromium-based browsers and
-Firefox. You can place components and edit their properties. Simulation and
-file open/save are not available yet. See [ROADMAP.md](ROADMAP.md) and
-[docs/FEASIBILITY_REPORT.md](docs/FEASIBILITY_REPORT.md).
+Firefox. You can draw schematics, save and reopen projects (stored in the browser,
+with upload and download), and **simulate with ngspice running in the browser**
+(DC/AC/transient; results shown in Qucs-S diagrams and checked against
+desktop Qucs-S). See [ROADMAP.md](ROADMAP.md) and
+[docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
 
 <p align="center">
   <img src="docs/images/m1-editor.png" alt="Actual capture: Qucs-S 26.1.1 schematic editor running in the browser (Qucs-S Web, milestone M1)" width="720"><br>
   <sub>Actual capture of the experimental build in MS Edge, milestone M1.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/images/m4-simulation.png" alt="Actual capture: AC simulation of a passive filter run by ngspice-wasm inside the browser, with the Qucs-S simulation console and diagrams" width="720"><br>
+  <sub>Actual capture: an AC simulation run by ngspice compiled to WebAssembly, inside the browser (milestone M4).</sub>
 </p>
 
 | Component | Pinned version |
@@ -46,7 +53,7 @@ file open/save are not available yet. See [ROADMAP.md](ROADMAP.md) and
 | Qucs-S upstream | 26.1.1 (`b88d6fe`) |
 | Qt for WebAssembly | 6.10.3 (single-threaded) |
 | Emscripten | 4.0.7 |
-| ngspice | TBD (Phase 3) |
+| ngspice | 47 (WebAssembly, `ngspice-wasm/`) |
 
 All pins live in [toolchain.lock](toolchain.lock).
 

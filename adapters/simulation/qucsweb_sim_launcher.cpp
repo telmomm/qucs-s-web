@@ -18,12 +18,20 @@
 
 // clang-format off
 
-// Starts a run. Reads the regular files of `cwd` (top level; netlist,
-// .spiceinit and auxiliary files) from the virtual FS, plus every file they
-// pull in with .include/.inc/.lib (absolute or cwd-relative, recursively:
-// e.g. /share/qucs-s/xspice_cmlib/include/ngspice_mathfunc.inc or a library
-// .lib), calls the engine and, when it resolves, writes the returned files
-// into `cwd`. Returns a job id (> 0), or 0 when no engine is available.
+// Starts a run on the engine `req.engine` ("ngspice" or "qucsator", see
+// web/runtime/qucs-web-sim.js). Collects the input files from the virtual FS:
+//  - req.scanCwd: the regular files at the top level of `cwd` (ngspice: the
+//    netlist, .spiceinit and auxiliary files), keyed by name;
+//  - req.inputs: absolute paths (qucsator: the netlist), keyed by path;
+//  - followed references, bounded: req.follow == "spice" follows
+//    .include/.inc/.lib lines (absolute or cwd-relative, recursively: e.g.
+//    /share/qucs-s/xspice_cmlib/include/ngspice_mathfunc.inc or a .lib);
+//    req.follow == "quoted" sends every quoted absolute path that is a file
+//    (Qucsator netlists: File="/.../x.s2p" of SPfile, Vfile, Ifile...).
+// When the engine resolves, writes back the returned files: relative names
+// into `cwd`, absolute names only when listed in req.outputs (qucsator: the
+// dataset given with -o). Returns a job id (> 0), or 0 when no engine is
+// available.
 EM_JS(int, qucsweb_sim_start, (const char *requestJson), {
     const req = JSON.parse(UTF8ToString(requestJson));
     const sim = globalThis.qucsWebSim;
@@ -33,36 +41,43 @@ EM_JS(int, qucsweb_sim_start, (const char *requestJson), {
     const job = { done: false, result: null };
     jobs.set(id, job);
     const files = {};
+    const outputs = req.outputs || [];
     try {
-        for (const name of FS.readdir(req.cwd)) {
-            if (name === "." || name === "..") continue;
-            const path = req.cwd + "/" + name;
-            if (FS.isFile(FS.stat(path).mode)) files[name] = FS.readFile(path);
+        if (req.scanCwd) {
+            for (const name of FS.readdir(req.cwd)) {
+                if (name === "." || name === "..") continue;
+                const path = req.cwd + "/" + name;
+                if (FS.isFile(FS.stat(path).mode)) files[name] = FS.readFile(path);
+            }
         }
-        // Follow includes (bounded): absolute paths are sent as absolute keys.
+        for (const path of req.inputs || []) files[path] = FS.readFile(path);
         // Built without backslashes: EM_JS code goes through several rounds of
         // string unescaping, which would turn a regex "\\s" into "s".
         const BS = String.fromCharCode(92), Q = String.fromCharCode(34), A = String.fromCharCode(39);
-        const INCLUDE = new RegExp(
-            "^" + BS + "s*" + BS + ".(?:include|inc|lib)" + BS + "s+(?:" + Q + "([^" + Q + "]+)" + Q +
-            "|" + A + "([^" + A + "]+)" + A + "|(" + BS + "S+))", "gim");
-        const queue = Object.keys(files).map((n) => ({ key: n, data: files[n] }));
+        const PATTERN = req.follow === "spice"
+            ? new RegExp(
+                "^" + BS + "s*" + BS + ".(?:include|inc|lib)" + BS + "s+(?:" + Q + "([^" + Q + "]+)" + Q +
+                "|" + A + "([^" + A + "]+)" + A + "|(" + BS + "S+))", "gim")
+            : req.follow === "quoted"
+                ? new RegExp(Q + "(/[^" + Q + "]+)" + Q, "g")
+                : null;
+        const queue = PATTERN ? Object.keys(files).map((n) => ({ key: n, data: files[n] })) : [];
         let count = 0, bytes = 0;
         while (queue.length && count < 500 && bytes < 64 * 1024 * 1024) {
             const { data } = queue.shift();
             const text = new TextDecoder().decode(data);
-            for (const m of text.matchAll(INCLUDE)) {
+            for (const m of text.matchAll(PATTERN)) {
                 const ref = m[1] || m[2] || m[3];
                 const abs = ref.startsWith("/") ? ref : req.cwd + "/" + ref;
                 const key = ref;   // absolute stays absolute; relative is cwd-relative
                 if (files[key] !== undefined) continue;
                 try {
                     if (!FS.isFile(FS.stat(abs).mode)) continue;
-                } catch (e) { continue; }   // missing: ngspice reports it
+                } catch (e) { continue; }   // missing: the simulator reports it
                 const content = FS.readFile(abs);
                 files[key] = content;
                 bytes += content.length; count++;
-                queue.push({ key, data: content });
+                if (req.follow === "spice") queue.push({ key, data: content });
             }
         }
     } catch (e) {
@@ -73,19 +88,25 @@ EM_JS(int, qucsweb_sim_start, (const char *requestJson), {
     const finish = (result) => {
         try {
             for (const [name, data] of Object.entries(result.files || {})) {
-                if (name.includes("..") || name.startsWith("/")) continue;   // stay inside cwd
-                const path = req.cwd + "/" + name;
+                let path;
+                if (name.startsWith("/")) {
+                    if (!outputs.includes(name)) continue;   // only the declared outputs
+                    path = name;
+                } else {
+                    if (name.includes("..")) continue;   // stay inside cwd
+                    path = req.cwd + "/" + name;
+                }
                 const dir = path.substring(0, path.lastIndexOf("/"));
                 try { FS.mkdirTree(dir); } catch (e) {}
                 FS.writeFile(path, data);
             }
         } catch (e) {
-            result = { ...result, exitCode: result.exitCode || -1, stderr: (result.stderr || "") + "\nCannot write simulation results: " + e };
+            result = { ...result, exitCode: result.exitCode || -1, stderr: (result.stderr || "") + String.fromCharCode(10) + "Cannot write simulation results: " + e };
         }
         job.result = result;
         job.done = true;
     };
-    job.handle = sim.runBatch({ args: req.args, cwd: req.cwd, files });
+    job.handle = sim.runBatch({ engine: req.engine, args: req.args, cwd: req.cwd, files, outputs });
     Promise.resolve(job.handle).then(finish, (err) => finish({ exitCode: -1, stdout: "", stderr: String(err && err.message || err), files: {} }));
     return id;
 });
@@ -111,25 +132,64 @@ EM_JS(void, qucsweb_sim_cancel, (int id), {
 namespace qucsweb {
 namespace {
 
-bool isNgspice(const QString &program)
+enum class Engine { None, Ngspice, Qucsator };
+
+Engine engineFor(const QString &program)
 {
     const QString base = QFileInfo(program).fileName().toLower();
-    return base == QLatin1String("ngspice") || base == QLatin1String("ngspice_con.exe");
+    if (base == QLatin1String("ngspice") || base == QLatin1String("ngspice_con.exe"))
+        return Engine::Ngspice;
+    if (base == QLatin1String("qucsator_rf") || base == QLatin1String("qucsator_rf.exe"))
+        return Engine::Qucsator;
+    return Engine::None;
+}
+
+// Value of a "-x value" argument, or empty.
+QString argValue(const QStringList &args, const QString &flag)
+{
+    const int i = args.indexOf(flag);
+    return (i >= 0 && i + 1 < args.size()) ? args.at(i + 1) : QString();
 }
 
 bool launch(QProcess &process)
 {
-    if (!isNgspice(process.program()))
+    const Engine engine = engineFor(process.program());
+    if (engine == Engine::None)
         return false;   // other programs keep failing with FailedToStart
 
+    const QStringList args = process.arguments();
     QJsonObject req;
-    req[QStringLiteral("cwd")] = process.workingDirectory();
-    req[QStringLiteral("args")] = QJsonArray::fromStringList(process.arguments());
+    req[QStringLiteral("args")] = QJsonArray::fromStringList(args);
+    QString engineName;
+    if (engine == Engine::Ngspice) {
+        // Qucs-S runs ngspice in its work directory with a relative netlist.
+        engineName = QStringLiteral("ngspice-wasm");
+        req[QStringLiteral("engine")] = QStringLiteral("ngspice");
+        req[QStringLiteral("cwd")] = process.workingDirectory();
+        req[QStringLiteral("scanCwd")] = true;
+        req[QStringLiteral("follow")] = QStringLiteral("spice");
+    } else {
+        // Qucs-S runs "qucsator_rf -b -g -i <netlist> -o <dataset>" with
+        // absolute paths and no working directory (dialogs/simmessage.cpp).
+        engineName = QStringLiteral("qucsator-wasm");
+        const QString netlist = argValue(args, QStringLiteral("-i"));
+        const QString dataset = argValue(args, QStringLiteral("-o"));
+        if (netlist.isEmpty() || dataset.isEmpty() || !QFileInfo(netlist).isAbsolute()
+            || !QFileInfo(dataset).isAbsolute()) {
+            process.qucswebFailToStart(QStringLiteral("Qucsator: expected -i <netlist> -o <dataset> with absolute paths."));
+            return true;
+        }
+        req[QStringLiteral("engine")] = QStringLiteral("qucsator");
+        req[QStringLiteral("cwd")] = QFileInfo(netlist).absolutePath();
+        req[QStringLiteral("inputs")] = QJsonArray{netlist};
+        req[QStringLiteral("outputs")] = QJsonArray{dataset};
+        req[QStringLiteral("follow")] = QStringLiteral("quoted");
+    }
     const QByteArray json = QJsonDocument(req).toJson(QJsonDocument::Compact);
     const int id = qucsweb_sim_start(json.constData());
     if (id == 0) {
-        process.qucswebFailToStart(QStringLiteral(
-            "The in-browser simulation engine (ngspice-wasm) is not loaded."));
+        process.qucswebFailToStart(
+            QStringLiteral("The in-browser simulation engine (%1) is not loaded.").arg(engineName));
         return true;
     }
 

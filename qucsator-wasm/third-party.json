@@ -1,0 +1,8 @@
+[
+  {
+    "name": "Qucsator-RF (qucsator-wasm engine)",
+    "version": "1.0.7 (3971737dc6e446f8e3262d20e3087fa392299a7a), patches in qucsator-wasm/patches/",
+    "license": "GPL-2.0-or-later",
+    "copyright": "Copyright (C) Stefan Jahn and the other Qucs developers (see AUTHORS in the source).\nCopyright (C) the Qucs-S / Qucsator-RF developers, https://github.com/ra3xdh/qucsator_rf.\nDistributed in this build under GPL-3.0 (GPL-2.0-or-later allows it); full source, patches and build scripts are published."
+  }
+]

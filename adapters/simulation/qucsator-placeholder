@@ -1,0 +1,5 @@
+Qucs-S Web placeholder for /usr/local/bin/qucsator_rf in the WebAssembly
+virtual file system. Upstream Qucs-S only checks that the simulator path
+exists (misc::simulatorExists) to offer Qucsator in the simulator selector.
+Starting it goes through the QProcess facade (ADR-0014): the simulation
+launcher runs Qucsator-RF compiled to WebAssembly (qucsator-wasm/).

@@ -69,6 +69,28 @@ else
   echo "==> ngspice-wasm $NGSPICE_VERSION already built (REBUILD_NGSPICE=1 to force)"
 fi
 
+# qucsator-wasm (Qucsator-RF). Its source is a nested submodule of upstream
+# Qucs-S: fetch it on the host (the image has no git), then build in the image.
+qw="$root/qucsator-wasm"
+# shellcheck source=../qucsator-wasm/qucsator.lock
+source "$qw/qucsator.lock"
+if [[ ! -f "$root/upstream/qucs_s/qucsator_rf/src/CMakeLists.txt" ]]; then
+  echo "==> Fetching the qucsator_rf submodule"
+  git -C "$root/upstream/qucs_s" submodule update --init --depth 1 qucsator_rf
+fi
+qw_got="$(git -C "$root/upstream/qucs_s/qucsator_rf" rev-parse HEAD)"
+[[ "$qw_got" == "$QUCSATOR_COMMIT" ]] || { echo "qucsator_rf is at $qw_got, qucsator.lock pins $QUCSATOR_COMMIT" >&2; exit 1; }
+qw_patches_sha="$(cat "$qw"/patches/*.patch | { sha256sum 2>/dev/null || shasum -a 256; } | cut -d' ' -f1)"
+if [[ "${REBUILD_QUCSATOR:-0}" == 1 ]] \
+   || ! grep -q "\"qucsatorCommit\": \"$QUCSATOR_COMMIT\"" "$qw/dist/BUILDINFO.json" 2>/dev/null \
+   || ! grep -q "\"patchesSha256\": \"$qw_patches_sha\"" "$qw/dist/BUILDINFO.json" 2>/dev/null; then
+  echo "==> Building qucsator-wasm $QUCSATOR_VERSION (JOBS=$jobs)"
+  docker run --rm -v "$root":/src -w /src --user "$(id -u):$(id -g)" -e JOBS="$jobs" -e QW_SKIP_GIT_CHECK=1 \
+    "$image" bash -c 'source "$EMSDK/emsdk_env.sh" >/dev/null 2>&1 && ./qucsator-wasm/emscripten/build.sh'
+else
+  echo "==> qucsator-wasm $QUCSATOR_VERSION already built (REBUILD_QUCSATOR=1 to force)"
+fi
+
 echo "==> Building ($build_type, JOBS=$jobs) → build/wasm-docker"
 run_build() {
   docker run --rm -v "$root":/src -w /src --user "$(id -u):$(id -g)" \

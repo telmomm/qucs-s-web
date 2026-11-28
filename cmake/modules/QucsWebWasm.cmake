@@ -53,6 +53,12 @@ function(qucs_web_configure_wasm_target target)
     "SHELL:--preload-file ${QUCS_WEB_EXAMPLES_DIR}@/share/qucs-s/examples-dist"
   )
   set_property(TARGET ${target} APPEND PROPERTY LINK_DEPENDS ${QUCS_WEB_EXAMPLES_FILES})
+  # Qucsator-RF (qucsator-wasm/dist, built by qucsator-wasm/emscripten/build.sh):
+  # the simulator selector offers it only when its path exists.
+  if(EXISTS "${CMAKE_SOURCE_DIR}/qucsator-wasm/dist/qucsator.wasm")
+    target_link_options(${target} PRIVATE
+      "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/adapters/simulation/qucsator-placeholder@/usr/local/bin/qucsator_rf")
+  endif()
 
   if(TARGET qucs_web_adapters)
     target_link_libraries(${target} qucs_web_adapters)  # plain signature: upstream uses it
@@ -91,6 +97,11 @@ function(qucs_web_install_web_files target)
   else()
     message(WARNING "ngspice-wasm/dist not built: simulation will report that the engine is not loaded")
   endif()
+  if(EXISTS "${CMAKE_SOURCE_DIR}/qucsator-wasm/dist/qucsator.wasm")
+    file(COPY "${CMAKE_SOURCE_DIR}/qucsator-wasm/dist/" DESTINATION "${out}/qucsator-wasm")
+  else()
+    message(STATUS "qucsator-wasm/dist not built: Qucsator is not offered as a simulator")
+  endif()
 
   configure_file("${CMAKE_SOURCE_DIR}/LICENSE" "${out}/LICENSE.txt" COPYONLY)
   configure_file("${CMAKE_SOURCE_DIR}/THIRD_PARTY_NOTICES.md" "${out}/THIRD_PARTY_NOTICES.md" COPYONLY)
@@ -100,7 +111,10 @@ function(qucs_web_install_web_files target)
   find_package(Python3 REQUIRED COMPONENTS Interpreter)
   set(_qucs_web_lic_extra "")
   if(EXISTS "${CMAKE_SOURCE_DIR}/ngspice-wasm/dist/ngspice.wasm")
-    set(_qucs_web_lic_extra --extra-json "${CMAKE_SOURCE_DIR}/ngspice-wasm/third-party.json")
+    list(APPEND _qucs_web_lic_extra --extra-json "${CMAKE_SOURCE_DIR}/ngspice-wasm/third-party.json")
+  endif()
+  if(EXISTS "${CMAKE_SOURCE_DIR}/qucsator-wasm/dist/qucsator.wasm")
+    list(APPEND _qucs_web_lic_extra --extra-json "${CMAKE_SOURCE_DIR}/qucsator-wasm/third-party.json")
   endif()
   execute_process(
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/scripts/gen-third-party-licenses.py"

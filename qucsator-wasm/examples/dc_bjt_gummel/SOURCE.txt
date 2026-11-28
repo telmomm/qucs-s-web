@@ -1,0 +1,1 @@
+dc_bjt_gummel	Devices/fgummel.sch	DC sweep, BJT

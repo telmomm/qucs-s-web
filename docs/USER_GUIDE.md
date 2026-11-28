@@ -63,6 +63,15 @@ your computer's CPU. Long runs can be stopped from the simulation window.
 See [COMPATIBILITY.md](COMPATIBILITY.md) for the analyses and components
 verified so far.
 
+### Qucsator-RF
+Qucsator-RF, Qucs-S's RF and microwave simulator, also runs in the browser
+(compiled to WebAssembly, about 0.4 MB more to download on first use). Choose
+**Qucsator** in the simulator selector of the toolbar **before opening** a
+Qucsator schematic (as on the desktop, components that only Qucsator has,
+such as harmonic balance, are not loaded while Ngspice is selected): S-parameters, AC, DC, transient,
+harmonic balance and noise work as on the desktop. Verilog-A modules loaded at
+run time, digital simulation and ASCO optimisation are not available.
+
 ## Examples
 **File > Examples** opens about a hundred ready-to-simulate schematics from
 Qucs-S. Some are basic, like diodes, BJTs, filters and op-amps. Others show
@@ -77,7 +86,7 @@ and choose *Simulation > Simulate*.
 
 ## Not available in the browser
 - Printing (use *File > Export as image* and print the file).
-- External programs: Octave (*View > Octave Window* is disabled), Xyce, SpiceOpus, Qucsator-RF, and the companion
+- External programs: Octave (*View > Octave Window* is disabled), Xyce, SpiceOpus, and the companion
   tools (filter synthesis, transmission-line calculator, attenuator…).
 - OSDI / Verilog-A compiled models.
 

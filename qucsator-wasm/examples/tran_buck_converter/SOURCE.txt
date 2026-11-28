@@ -1,0 +1,1 @@
+tran_buck_converter	Power Electronics/buckconverter.sch	transient

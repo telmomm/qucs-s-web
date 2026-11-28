@@ -1,6 +1,8 @@
 # Build outputs (emscripten/build.sh)
 /build/
+/build-docker/
 /dist/
+/dist-*/
 # The pinned source tarball is downloaded and checksum-verified, not committed
 /upstream/*.tar.gz
 /upstream/*.part

@@ -1,0 +1,17 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ngspice-wasm browser test</title>
+</head>
+<body>
+  <p id="status">loading</p>
+  <script type="module">
+    import * as api from '../../dist/api/ngspice-wasm.mjs';
+    import * as raw from '../helpers/rawfile.mjs';
+    window.ngw = { api, raw };
+    document.getElementById('status').textContent = 'ready';
+  </script>
+</body>
+</html>

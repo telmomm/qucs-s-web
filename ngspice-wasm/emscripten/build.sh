@@ -13,6 +13,7 @@
 #   NGW_OPT=-O2       optimisation level for compile and link
 #   NGW_CLEAN=1       remove the build tree first (default 1)
 #   NGW_ALLOW_EMSDK_MISMATCH=1   build with another Emscripten version
+#   NGW_BUILD_DIR, NGW_DIST_DIR  override build/ and dist/
 #
 # Outputs (ngspice-wasm/dist/, gitignored):
 #   ngspice.mjs, ngspice.wasm     Emscripten module (factory createNgspiceModule)
@@ -31,10 +32,10 @@ NGW_OPT="${NGW_OPT:--O2}"
 NGW_CLEAN="${NGW_CLEAN:-1}"
 
 UPSTREAM_DIR="$ROOT/upstream"
-BUILD_DIR="$ROOT/build"
+BUILD_DIR="${NGW_BUILD_DIR:-$ROOT/build}"
 SRC_DIR="$BUILD_DIR/ngspice-$NGSPICE_VERSION"
 OBJ_DIR="$BUILD_DIR/obj"
-DIST_DIR="$ROOT/dist"
+DIST_DIR="${NGW_DIST_DIR:-$ROOT/dist}"
 TARBALL="$UPSTREAM_DIR/ngspice-$NGSPICE_VERSION.tar.gz"
 
 log() { printf '\n==> %s\n' "$*"; }
@@ -102,7 +103,12 @@ COMMON_CFLAGS="$NGW_OPT -DNGSPICE_WASM_SANDBOX -ffile-prefix-map=$SRC_DIR=/ngspi
 mkdir -p "$OBJ_DIR"
 if [ ! -f "$OBJ_DIR/config.status" ]; then
   log "Configuring"
+  # Explicit cross-compilation: configure must not try to run test
+  # programs (that works on some hosts and not in the Docker image, which
+  # would make the two builds configure differently).
   (cd "$OBJ_DIR" && emconfigure "$SRC_DIR/configure" \
+      --host=wasm32-unknown-emscripten \
+      --build="$("$SRC_DIR/config.guess")" \
       --prefix=/ngspice \
       --disable-debug \
       --disable-openmp \
@@ -161,7 +167,7 @@ rm -rf "$DIST_DIR"
 mkdir -p "$DIST_DIR"
 cp "$OBJ_DIR/src/ngspice" "$DIST_DIR/ngspice.mjs"
 cp "$OBJ_DIR/src/ngspice.wasm" "$DIST_DIR/ngspice.wasm"
-sh "$HERE/stage-js.sh"
+sh "$HERE/stage-js.sh" "$DIST_DIR"
 
 WASM_SHA="$(sha256 "$DIST_DIR/ngspice.wasm")"
 WASM_SIZE="$(wc -c < "$DIST_DIR/ngspice.wasm" | tr -d ' ')"

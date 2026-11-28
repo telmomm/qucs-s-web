@@ -1,0 +1,6 @@
+# Build outputs (emscripten/build.sh)
+/build/
+/dist/
+*.log
+# Test tooling
+/node_modules/

@@ -1,0 +1,20 @@
+{
+  "name": "qucsator-wasm",
+  "version": "0.1.0",
+  "description": "Qucsator-RF compiled to WebAssembly with a structured, asynchronous Web Worker API",
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./dist/api/qucsator-wasm.mjs",
+    "./engine": "./dist/runtime/engine.mjs"
+  },
+  "scripts": {
+    "build": "emscripten/build.sh",
+    "stage": "sh emscripten/stage-js.sh",
+    "test": "sh emscripten/stage-js.sh && node --test --test-concurrency=1 'tests/regression/*.test.mjs'"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

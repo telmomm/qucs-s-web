@@ -1,0 +1,52 @@
+qucsator-wasm: use host-built generator tools in a cross build.
+
+The build compiles two helper programs, repl_reg and gperfappgen, and runs
+them to generate gperfappgen.h and gperfapphash.cpp. In a cross build
+(WebAssembly) those helpers would be compiled for the target and cannot run
+on the build machine. With -DQUCSATOR_HOST_TOOLS=<dir>, the build uses the
+helpers from a native build of the same tree instead. Without it, nothing
+changes.
+
+This patch modifies a Qucsator-RF file and is offered under the same terms as
+that file (GPL-2.0-or-later, see COPYING).
+
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -212,12 +212,19 @@
+   ${qucs-core_BINARY_DIR}/src/components # generated verilog/[].core.h
+ )
+ 
++# Cross builds (e.g. WebAssembly) cannot run the generator tools they would
++# build: QUCSATOR_HOST_TOOLS names a directory with host-built repl_reg and
++# gperfappgen (from a native build of this tree).
++if(QUCSATOR_HOST_TOOLS)
++  set(repl_reg_exe ${QUCSATOR_HOST_TOOLS}/repl_reg)
++else()
+ add_executable(repl_reg repl_reg.cpp)
+ IF(WIN32)
+     SET(repl_reg_exe repl_reg.exe)
+ ELSE() # Unix
+     SET(repl_reg_exe repl_reg)
+ ENDIF()
++endif()
+ #
+ # Replace 'evaluate::[whatever]' by NULL
+ #
+@@ -234,6 +241,9 @@
+ #
+ set(gperf_SRC gperfappgen.cpp gperfappgen.h)
+ 
++if(QUCSATOR_HOST_TOOLS)
++  set(gperfappgen_exe ${QUCSATOR_HOST_TOOLS}/gperfappgen)
++else()
+ add_executable(gperfappgen ${gperf_SRC})
+ 
+ #
+@@ -244,6 +254,7 @@
+ ELSE() # Unix
+     SET(gperfappgen_exe gperfappgen)
+ ENDIF()
++endif()
+ 
+ add_custom_command(
+   OUTPUT gperfapphash.gph

@@ -1,0 +1,1 @@
+sparam_noise_fet	Devices/FET noise/fet_noise.sch	S-parameters with noise

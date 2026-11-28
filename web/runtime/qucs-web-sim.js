@@ -1,41 +1,74 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Bridge between Qucs-S Web's simulation launcher (C++,
-// adapters/simulation/qucsweb_sim_launcher.cpp) and the in-browser engine
-// ngspice-wasm (ngspice-wasm/docs/API.md). Contract: docs/SIMULATION_API.md.
+// adapters/simulation/qucsweb_sim_launcher.cpp) and the in-browser engines:
+// ngspice-wasm (ngspice-wasm/docs/API.md) and qucsator-wasm (Qucsator-RF,
+// same API). Contract: docs/SIMULATION_API.md.
 //
 // Loaded as an ES module by the HTML shell. It defines globalThis.qucsWebSim;
-// nothing is downloaded until the first simulation (or the idle warm-up below).
+// nothing is downloaded until the first simulation (or the idle warm-up of
+// ngspice below). qucsator-wasm is loaded on its first use only, and only if
+// the build ships it.
 import { NgspiceWasm } from './ngspice-wasm/api/ngspice-wasm.mjs';
 
-const engine = new NgspiceWasm();
+const ngspice = new NgspiceWasm();
+let qucsator = null;   // Promise<QucsatorWasm>
+
+function qucsatorEngine() {
+  qucsator ??= import('./qucsator-wasm/api/qucsator-wasm.mjs').then(
+    ({ QucsatorWasm }) => new QucsatorWasm(),
+    (err) => { qucsator = null; throw new Error(`Qucsator-RF is not part of this build (${err?.message ?? err})`); },
+  );
+  return qucsator;
+}
+
+const failure = (name, err) => ({
+  exitCode: -1,
+  crashed: true,
+  stdout: '',
+  stderr: `${name}: ${err?.name ?? 'Error'}: ${err?.message ?? err}\n`,
+  files: {},
+});
 
 // Keep an engine that is already defined (tests inject a fake one).
 globalThis.qucsWebSim ??= {
   engine: 'ngspice-wasm',
 
-  // req: { args, cwd, files } -> { exitCode, crashed, stdout, stderr, files }
+  // req: { engine?: 'ngspice' | 'qucsator', args, cwd, files, outputs? }
+  //   -> { exitCode, crashed, stdout, stderr, files }
   runBatch(req) {
     const abort = new AbortController();
-    const run = engine
-      .runBatch({ args: req.args, cwd: req.cwd, files: req.files }, { signal: abort.signal })
-      .then(
-        (r) => ({
-          exitCode: r.exitCode,
-          crashed: r.exitStatus === 'crash',
-          // Qucs-S reads ngspice with merged channels: keep the interleaved order.
-          stdout: r.output ?? (r.stdout + r.stderr),
-          stderr: r.error ? `${r.error}\n` : '',
-          files: r.files,
-        }),
-        (err) => ({
-          exitCode: -1,
-          crashed: true,
-          stdout: '',
-          stderr: `ngspice-wasm: ${err?.name ?? 'Error'}: ${err?.message ?? err}\n`,
-          files: {},
-        }),
-      );
+    const request = { args: req.args, cwd: req.cwd, files: req.files };
+    let run;
+    if (req.engine === 'qucsator') {
+      run = qucsatorEngine()
+        .then((engine) => engine.runBatch({ ...request, outputs: req.outputs ?? [] }, { signal: abort.signal }))
+        .then(
+          (r) => ({
+            exitCode: r.exitCode,
+            crashed: r.exitStatus === 'crash',
+            // Qucs-S reads Qucsator's progress on stdout and errors on stderr.
+            stdout: r.stdout,
+            stderr: r.stderr + (r.error ? `${r.error}\n` : ''),
+            files: r.files,
+          }),
+          (err) => failure('qucsator-wasm', err),
+        );
+    } else {
+      run = ngspice
+        .runBatch(request, { signal: abort.signal })
+        .then(
+          (r) => ({
+            exitCode: r.exitCode,
+            crashed: r.exitStatus === 'crash',
+            // Qucs-S reads ngspice with merged channels: keep the interleaved order.
+            stdout: r.output ?? (r.stdout + r.stderr),
+            stderr: r.error ? `${r.error}\n` : '',
+            files: r.files,
+          }),
+          (err) => failure('ngspice-wasm', err),
+        );
+    }
     run.abort = () => abort.abort();
     return run;
   },
@@ -45,8 +78,8 @@ globalThis.qucsWebSim ??= {
   },
 };
 
-// Compile the engine while the user is drawing, so the first simulation does
+// Compile ngspice while the user is drawing, so the first simulation does
 // not wait for it. Failures are reported on the first real run instead.
-const warmUp = () => engine.init().catch(() => {});
+const warmUp = () => ngspice.init().catch(() => {});
 if ('requestIdleCallback' in globalThis) requestIdleCallback(warmUp, { timeout: 15000 });
 else setTimeout(warmUp, 5000);

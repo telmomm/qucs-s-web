@@ -61,6 +61,7 @@ jobs:
           cp "$b"/*.svg "$b"/LICENSE.txt "$b"/THIRD_PARTY_NOTICES.md "$b"/THIRD_PARTY_LICENSES.txt "$out"/
           # In-browser simulation engine and its bridge, when built (Phase 5).
           if [ -d "$b"/ngspice-wasm ]; then cp -R "$b"/ngspice-wasm "$out"/; fi
+          if [ -d "$b"/qucsator-wasm ]; then cp -R "$b"/qucsator-wasm "$out"/; fi
           if [ -f "$b"/qucs-web-sim.js ]; then cp "$b"/qucs-web-sim.js "$out"/; fi
           cp "$b"/qucs-web-files.js "$out"/
           # Record exactly what was built (GPL corresponding-source pointer).
@@ -69,6 +70,7 @@ jobs:
             echo "repository: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
             git -C upstream/qucs_s rev-parse HEAD | sed 's/^/qucs-s: /'
             grep -E '^(QT_VERSION|EMSDK_VERSION|NGSPICE_VERSION)=' toolchain.lock
+            grep -E '^(QUCSATOR_VERSION|QUCSATOR_COMMIT)=' qucsator-wasm/qucsator.lock
           } > "$out"/BUILD-INFO.txt
           touch "$out"/.nojekyll
           ls -la "$out"

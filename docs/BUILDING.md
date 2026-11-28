@@ -26,6 +26,10 @@ amd64 and arm64.
 - `JOBS` defaults to 3, which keeps peak memory within a 4 GB Docker Desktop VM.
 - The build uses its own `build/wasm-docker/` directory, because CMake caches absolute paths.
 - Logs: `build/logs/docker-image.log`, `build/wasm-docker/logs/`.
+- It also builds the simulation engines when their pinned source or patches
+  changed: `ngspice-wasm/` and `qucsator-wasm/` (Qucsator-RF; its source is a
+  nested submodule of upstream Qucs-S, fetched on the host). Force with
+  `REBUILD_NGSPICE=1` / `REBUILD_QUCSATOR=1`.
 
 ## 3. Native development build (macOS / Linux)
 1. `brew install cmake ninja` (or the distro packages).
@@ -41,6 +45,10 @@ amd64 and arm64.
    aqt install-qt mac desktop 6.10.3 clang_64 -O ~/Qt      # host tools (moc, rcc, uic)
    ```
 4. `./emscripten/build.sh` (it sources `emscripten/environment.sh`).
+5. Optional engines, built into their `dist/` and picked up by step 4:
+   `./ngspice-wasm/emscripten/build.sh` and `./qucsator-wasm/emscripten/build.sh`
+   (with emsdk active). Qucsator-RF also needs `brew install bison dos2unix`
+   (flex, gperf and a C++ compiler come with Xcode); see `qucsator-wasm/README.md`.
 
 Notes:
 - Do not use `qt-cmake` from the WASM kit. It comes from a Windows-built

@@ -72,6 +72,9 @@ void seedBrowserDefaults()
     };
     seed("firstRun", false);
     seed("NgspiceExecutable", QStringLiteral("/usr/local/bin/ngspice"));
+    // Qucsator-RF (qucsator-wasm), offered in the simulator selector when the
+    // build ships it (the placeholder exists only then, QucsWebWasm.cmake).
+    seed("Qucsator", QStringLiteral("/usr/local/bin/qucsator_rf"));
     seed("DefaultSimulator", 1);   // spicecompat::simNgspice
     s.sync();
 }

@@ -11,6 +11,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: Se
   computer (save dialog in Chromium browsers, download elsewhere).
 - In Chromium browsers, **Save** and **Save All** also write back to the file
   on your computer that a document was opened from (File System Access API).
+- **Qucsator-RF runs in the browser** (`qucsator-wasm/`): choose Qucsator as
+  simulator for S-parameters, AC, DC, transient, harmonic balance and noise;
+  results match a native Qucsator-RF build.
 - File > Examples shows 106 upstream Qucs-S ngspice examples that run in the
   browser, copied into `QucsWorkspace/examples` so they can be edited and
   simulated (`docs/EXAMPLES.md`, `scripts/screen-examples.mjs`).

@@ -1,0 +1,1 @@
+sparam_microstrip_coupler	RF/Couplers/mscoupler.sch	S-parameters, microstrip

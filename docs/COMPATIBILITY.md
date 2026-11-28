@@ -25,7 +25,7 @@ Status values: Pending · Works · Partial · Broken · Excluded. Each "Works" n
 | OSDI / Verilog-A models (`QLibrary`) | No | Excluded | | Q11 |
 | Octave integration | No | Excluded | | Q12 |
 | Companion tools (filter, transcalc, attenuator…) | Later | Not started | | Separate binaries |
-| Qucsator-RF engine | Evaluate | Not started | | Q8 |
+| Qucsator-RF engine (S-parameters, AC, DC, transient, harmonic balance, noise) | Yes (in browser) | **Works** | `qucsator-wasm/tests`, `tests/smoke/qucsator.spec.mjs` | Matches native Qucsator-RF (rtol 1e-9 linear, 1e-6 transient/HB). No run-time Verilog-A modules, digital simulation or ASCO |
 | XSPICE code models (digital, file sources, magnetic cores) | Later | Not started | | No `dlopen`/`cmpp` in WASM yet (`ngspice-wasm/docs/LIMITATIONS.md`) |
 | Xyce | Future | Not started | | |
 | External scripts | Not by default | Excluded | | Security §12.3 |

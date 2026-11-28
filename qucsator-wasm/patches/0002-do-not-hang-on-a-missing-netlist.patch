@@ -1,0 +1,23 @@
+qucsator-wasm: do not hang when the input netlist cannot be opened.
+
+main() scans the netlist for "--path"/"--module" annotations with
+`while (!file.eof()) getline(...)`. When the file cannot be opened, the
+stream is in a failed state and never reaches end-of-file, so qucsator_rf
+loops forever instead of reporting the missing file (the input parser that
+runs next does report it). In a browser this keeps a Web Worker busy until
+it is terminated. Loop while the stream is good instead.
+
+Candidate for upstreaming. This patch modifies a Qucsator-RF file and is
+offered under the same terms as that file (GPL-2.0-or-later, see COPYING).
+
+--- a/src/ucs.cpp
++++ b/src/ucs.cpp
+@@ -171,7 +171,7 @@
+ 
+     file.open(infile);
+ 
+-    while (!file.eof()) {
++    while (file.good()) {
+         getline(file, sLine);
+ 
+         if (sLine.find("--path") != std::string::npos) {

@@ -26,7 +26,7 @@ ARG TARGETARCH
 
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      python3 python3-venv ca-certificates cmake ninja-build make patch gcc libc6-dev libatomic1 libgl1 libglib2.0-0 libfontconfig1 libxkbcommon0 \
+      python3 python3-venv ca-certificates cmake ninja-build make patch gcc g++ libc6-dev flex bison gperf dos2unix libatomic1 libgl1 libglib2.0-0 libfontconfig1 libxkbcommon0 \
     && rm -rf /var/lib/apt/lists/*
 
 # Qt: WASM kit + host kit (moc/rcc/uic) for this machine's architecture.

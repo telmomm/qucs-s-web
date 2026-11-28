@@ -15,6 +15,7 @@ app footer).
 | Component | Version | Licence | How it is used / choice made |
 |---|---|---|---|
 | Qucs-S | 26.1.1 + `patches/` | GPL-2.0-or-later and GPL-3.0-or-later files (`COPYING` is GPL-2.0) | Compiled into the WASM binary. The combination is GPL-3.0 |
+| Qucs-S Tools menu programs: RxCalc (`rxcalc` submodule, 0.7.0) and the S-parameter viewer (`qucs-s-spar-viewer` submodule, with QCustomPlot 2.1.1) | pinned by Qucs-S 26.1.1 | GPL-3.0-or-later | Compiled into the WASM binary (`adapters/tools/`). The filter, active filter, line calculator, attenuator and power combining tools are part of Qucs-S above |
 | Qt Core, Gui, Widgets, Xml, PrintSupport, Svg, SvgWidgets, plugins | 6.10.3 | LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only (or commercial) | Statically linked. **GPL-3.0-only chosen** |
 | Qt for WebAssembly platform plugin (QWasmIntegrationPlugin) | 6.10.3 | GPL-3.0-only (or commercial) | **Only GPL-3.0 is available**, so the distributed binary is GPL-3.0 |
 | DejaVu fonts (in the WASM platform plugin) | 2.37 | Bitstream-Vera | Embedded |

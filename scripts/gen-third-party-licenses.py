@@ -37,6 +37,19 @@ EXTRA = [
         'license': 'GPL-2.0-or-later AND GPL-3.0-or-later',
         'copyright': 'Copyright (C) the Qucs and Qucs-S developers, see AUTHORS in https://github.com/ra3xdh/qucs_s',
     },
+    # Tools menu programs built into the binary (adapters/tools/).
+    {
+        'name': 'RxCalc (Qucs-S submodule rxcalc)', 'version': '0.7.0',
+        'license': 'GPL-3.0-or-later', 'copyright': 'Copyright 2014, 2015 Verkhovin Vyacheslav',
+    },
+    {
+        'name': 'Qucs-S S-parameter viewer (Qucs-S submodule qucs-s-spar-viewer)', 'version': '(see BUILD-INFO.txt)',
+        'license': 'GPL-3.0-or-later', 'copyright': 'Copyright (C) Andres Martinez Mera',
+    },
+    {
+        'name': 'QCustomPlot (in the S-parameter viewer)', 'version': '2.1.1',
+        'license': 'GPL-3.0-or-later', 'copyright': 'Copyright (C) 2011-2022 Emanuel Eichhammer',
+    },
     {
         'name': 'Emscripten runtime: musl libc', 'version': 'emsdk 4.0.7',
         'license': 'MIT', 'copyright': 'Copyright (c) 2005-2020 Rich Felker, et al.',

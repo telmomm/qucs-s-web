@@ -5,8 +5,9 @@ All versions come from [`toolchain.lock`](../toolchain.lock). Do not install oth
 ## 1. Get the sources
 ```bash
 git clone --recurse-submodules https://github.com/telmomm/qucs-s-web.git qucs-s-web
-# or, in an existing clone:
-git submodule update --init --depth 1
+# or, in an existing clone (recursive: upstream's own submodules rxcalc and
+# qucs-s-spar-viewer are built in, see adapters/tools/):
+git submodule update --init --recursive --depth 1
 ./scripts/apply-patches.sh
 ```
 

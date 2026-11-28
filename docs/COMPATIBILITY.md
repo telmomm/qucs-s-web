@@ -24,7 +24,9 @@ Status values: Pending · Works · Partial · Broken · Excluded. Each "Works" n
 | Printing | No (Qt WASM limitation) | Excluded | | Replace with PDF/SVG download |
 | OSDI / Verilog-A models (`QLibrary`) | No | Excluded | | Q11 |
 | Octave integration | No | Excluded | | Q12 |
-| Companion tools (filter, transcalc, attenuator…) | Later | Not started | | Separate binaries |
+| Companion tools (Tools menu) | Later | **Works** (Chromium) | `tests/smoke/tools.spec.mjs` | Filter, active filter, line calculation, attenuator, power combining, S-parameter viewer and RxCalc are built into the binary and open in-process (`adapters/tools/`). Matching circuit, text editor and Verilog-A module export are upstream in-process features. Filter synthesis → clipboard → paste verified |
+| Tools > RF Layout | No | Excluded | `tests/smoke/tools.spec.mjs` | Separate desktop program (Qucs-RFLayout): menu entry disabled with an explanation |
+| Tools > Data files converter | With Qucsator-RF | Excluded | `tests/smoke/tools.spec.mjs` | Runs `qucsconv_rf` (Qucsator-RF): disabled until the Qucsator-RF WebAssembly build ships it |
 | Qucsator-RF engine | Evaluate | Not started | | Q8 |
 | XSPICE code models (digital, file sources, magnetic cores) | Later | Not started | | No `dlopen`/`cmpp` in WASM yet (`ngspice-wasm/docs/LIMITATIONS.md`) |
 | Xyce | Future | Not started | | |

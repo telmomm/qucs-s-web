@@ -11,7 +11,9 @@ namespace qucsweb {
 
 // Turns off upstream features that need a desktop program the browser build
 // cannot run, instead of letting them fail with "Failed to execute":
-//   - View > Octave Window (GNU Octave; docs/COMPATIBILITY.md).
+//   - View > Octave Window (GNU Octave; docs/COMPATIBILITY.md);
+//   - Tools > RF Layout (separate Qucs-RFLayout program);
+//   - Tools > Data files converter (qucsconv_rf, Qucsator-RF).
 void disableUnavailableFeatures(QMainWindow *window);
 
 } // namespace qucsweb

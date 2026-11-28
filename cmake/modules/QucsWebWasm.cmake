@@ -57,6 +57,11 @@ function(qucs_web_configure_wasm_target target)
   if(TARGET qucs_web_adapters)
     target_link_libraries(${target} qucs_web_adapters)  # plain signature: upstream uses it
   endif()
+  # Tools menu programs built in (adapters/tools/CMakeLists.txt).
+  get_property(_qucs_web_tools GLOBAL PROPERTY QUCS_WEB_TOOL_TARGETS)
+  foreach(_tool IN LISTS _qucs_web_tools)
+    target_link_libraries(${target} ${_tool})
+  endforeach()
 
   qucs_web_install_web_files(${target})
 endfunction()

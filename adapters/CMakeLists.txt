@@ -44,3 +44,8 @@ if(EMSCRIPTEN)
     INCLUDE_DIRECTORIES "${UPSTREAM_DIR}/qucs;${CMAKE_BINARY_DIR}/upstream-qucs")
   target_link_libraries(qucs_web_adapters PRIVATE Qt6::Svg Qt6::SvgWidgets Qt6::Xml Qt6::PrintSupport)
 endif()
+
+if(EMSCRIPTEN)
+  # Qucs-S's Tools menu programs, run in-process (tools/qucsweb_tools.h).
+  add_subdirectory(tools)
+endif()

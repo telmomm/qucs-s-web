@@ -168,7 +168,7 @@ bool launch(QProcess &process)
 
 void installSimulationLauncher()
 {
-    setProcessLauncher(&launch);
+    addProcessLauncher(&launch);
 }
 
 } // namespace qucsweb

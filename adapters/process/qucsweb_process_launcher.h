@@ -7,8 +7,9 @@
 // may install a cancel handler. If it returns false, start() fails with
 // FailedToStart.
 //
-// The planned launchers are in adapters/simulation/: RemoteApi and LocalWasm,
-// for program basenames such as "ngspice".
+// Several launchers can be registered (e.g. adapters/simulation/ for
+// "ngspice"); start() offers the process to each, in registration order,
+// until one takes it.
 #pragma once
 
 #include <QtCore/qglobal.h>
@@ -24,9 +25,10 @@ namespace qucsweb {
 
 using ProcessLauncher = std::function<bool(QProcess &process)>;
 
-// Install (or clear, with an empty function) the global launcher.
-void setProcessLauncher(ProcessLauncher launcher);
-const ProcessLauncher &processLauncher();
+// Adds a launcher. Each launcher must only take the programs it handles.
+void addProcessLauncher(ProcessLauncher launcher);
+// Offers the process to the registered launchers; true if one took it.
+bool launchProcess(QProcess &process);
 
 } // namespace qucsweb
 #endif

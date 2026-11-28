@@ -29,7 +29,7 @@ Provide a source-compatible `QProcess` for WASM in
 3. Default behaviour: `start()` fails asynchronously with `FailedToStart` and a
    clear message, as a desktop QProcess does for a missing executable.
    `execute()` returns -2 and `startDetached()` returns false.
-4. Extension point: `qucsweb::setProcessLauncher()`. A launcher can take over a
+4. Extension point: `qucsweb::addProcessLauncher()` (several launchers, tried in order). A launcher can take over a
    start request (e.g. program basename `ngspice`), read the program,
    arguments, working directory and environment, then report output and
    completion through `qucsweb*` methods. This is where the Remote API and

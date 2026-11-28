@@ -10,17 +10,30 @@
 #include <QtCore/QMetaObject>
 #include <QtCore/QStringList>
 
+#include <vector>
+
 namespace qucsweb {
 namespace {
-ProcessLauncher &launcherStorage()
+std::vector<ProcessLauncher> &launchers()
 {
-    static ProcessLauncher launcher;
-    return launcher;
+    static std::vector<ProcessLauncher> list;
+    return list;
 }
 } // namespace
 
-void setProcessLauncher(ProcessLauncher launcher) { launcherStorage() = std::move(launcher); }
-const ProcessLauncher &processLauncher() { return launcherStorage(); }
+void addProcessLauncher(ProcessLauncher launcher)
+{
+    if (launcher)
+        launchers().push_back(std::move(launcher));
+}
+
+bool launchProcess(QProcess &process)
+{
+    for (const ProcessLauncher &launcher : launchers())
+        if (launcher(process))
+            return true;
+    return false;
+}
 } // namespace qucsweb
 
 QT_BEGIN_NAMESPACE
@@ -65,9 +78,8 @@ void QProcess::start(OpenMode mode)
     QIODevice::open(mode | QIODevice::Unbuffered);
     setProcessState(Starting);
 
-    const auto &launcher = qucsweb::processLauncher();
-    if (launcher && launcher(*this))
-        return; // the launcher drives the rest of the lifecycle
+    if (qucsweb::launchProcess(*this))
+        return; // a launcher drives the rest of the lifecycle
 
     // Same observable behaviour as a missing executable on the desktop:
     // asynchronous FailedToStart, unless someone waits synchronously first.

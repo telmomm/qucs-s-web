@@ -51,7 +51,11 @@ if [[ ! -f "$tarball" ]]; then
   mkdir -p "$ngw/upstream"
   curl -fL --retry 3 -o "$tarball.part" "$NGSPICE_TARBALL_URL" && mv "$tarball.part" "$tarball"
 fi
-got="$( (command -v sha256sum >/dev/null && sha256sum "$tarball" || shasum -a 256 "$tarball") | cut -d' ' -f1)"
+if command -v sha256sum >/dev/null; then
+  got="$(sha256sum "$tarball" | cut -d' ' -f1)"
+else
+  got="$(shasum -a 256 "$tarball" | cut -d' ' -f1)"
+fi
 [[ "$got" == "$NGSPICE_TARBALL_SHA256" ]] || { echo "checksum mismatch for $tarball" >&2; exit 1; }
 if [[ "${REBUILD_NGSPICE:-0}" == 1 ]] || ! grep -q "\"ngspiceCommit\": \"$NGSPICE_GIT_COMMIT\"" "$ngw/dist/BUILDINFO.json" 2>/dev/null; then
   echo "==> Building ngspice-wasm $NGSPICE_VERSION (JOBS=$jobs)"

@@ -26,6 +26,6 @@ emcc --version | head -1 | grep -q "$EMSDK_VERSION" \
 cmake -S "$root" -B "$build_dir" -G Ninja \
   -DCMAKE_TOOLCHAIN_FILE="$QT_WASM_DIR/lib/cmake/Qt6/qt.toolchain.cmake" \
   -DCMAKE_BUILD_TYPE="$build_type" -DQT_HOST_PATH="$QT_HOST_PATH" 2>&1 | tee "$log_dir/configure.log"
-cmake --build "$build_dir" --parallel ${JOBS:-} 2>&1 | tee "$log_dir/build.log"
+cmake --build "$build_dir" --parallel ${JOBS:+"$JOBS"} 2>&1 | tee "$log_dir/build.log"
 
 echo "Artefacts in $build_dir. Serve with scripts/serve.sh"

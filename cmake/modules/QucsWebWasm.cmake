@@ -84,6 +84,8 @@ function(qucs_web_install_web_files target)
   configure_file("${CMAKE_SOURCE_DIR}/web/runtime/qucs-web-sim.js" "${out}/qucs-web-sim.js" COPYONLY)
   # Local files bridge (File > Open/Save to the computer).
   configure_file("${CMAKE_SOURCE_DIR}/web/runtime/qucs-web-files.js" "${out}/qucs-web-files.js" COPYONLY)
+  # Unsaved-changes warning and persistent storage request.
+  configure_file("${CMAKE_SOURCE_DIR}/web/runtime/qucs-web-session.js" "${out}/qucs-web-session.js" COPYONLY)
   if(EXISTS "${CMAKE_SOURCE_DIR}/ngspice-wasm/dist/ngspice.wasm")
     file(COPY "${CMAKE_SOURCE_DIR}/ngspice-wasm/dist/" DESTINATION "${out}/ngspice-wasm")
   else()

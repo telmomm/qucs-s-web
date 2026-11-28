@@ -30,22 +30,38 @@ The project only adds the layers the browser needs:
 
 ## Status
 
-**Milestones M1–M4 and M8 reached (2026-11-28).** The original Qucs-S
-26.1.1 GUI compiles to WebAssembly and runs in Chromium-based browsers and
-Firefox. You can draw schematics, save and reopen projects (stored in the browser,
-with upload and download), and **simulate with ngspice running in the browser**
-(DC/AC/transient; results shown in Qucs-S diagrams and checked against
-desktop Qucs-S). See [ROADMAP.md](ROADMAP.md) and
-[docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
+**Version 0.1.0 released; milestones M1–M4 and M8 reached.** The original
+Qucs-S 26.1.1 GUI compiles to WebAssembly and runs in Chromium-based browsers
+and Firefox. What works today:
+
+- **Draw and edit** schematics with the full Qucs-S editor.
+- **Open and save your own files:** *File > Open* reads files (or a project
+  `.zip`) from your computer; *File > Save to computer* puts a copy back. In
+  Chrome and Edge, *Save* also updates the original file on your computer.
+- **Projects persist in the browser** (IndexedDB), with a warning before
+  closing the tab with unsaved changes. Persistent storage is requested so the
+  browser does not evict your projects.
+- **Simulate with ngspice running in the browser** (DC, AC, transient;
+  results in Qucs-S diagrams, checked against desktop Qucs-S).
+- **File > Examples:** about 100 upstream Qucs-S examples ready to open and
+  simulate.
+- Not available: features that need desktop programs, such as the Octave
+  window (disabled) and XSPICE digital/code models (not built yet). See
+  [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) and [ROADMAP.md](ROADMAP.md).
 
 <p align="center">
-  <img src="docs/images/m1-editor.png" alt="Actual capture: Qucs-S 26.1.1 schematic editor running in the browser (Qucs-S Web, milestone M1)" width="720"><br>
-  <sub>Actual capture of the experimental build in MS Edge, milestone M1.</sub>
+  <img src="docs/images/editor.png" alt="Actual capture: Qucs-S 26.1.1 running in the browser, with an upstream example opened from File > Examples" width="720"><br>
+  <sub>Actual capture: an upstream example opened from <em>File &gt; Examples</em>.</sub>
 </p>
 
 <p align="center">
-  <img src="docs/images/m4-simulation.png" alt="Actual capture: AC simulation of a passive filter run by ngspice-wasm inside the browser, with the Qucs-S simulation console and diagrams" width="720"><br>
-  <sub>Actual capture: an AC simulation run by ngspice compiled to WebAssembly, inside the browser (milestone M4).</sub>
+  <img src="docs/images/simulation.png" alt="Actual capture: AC simulation of a passive filter run by ngspice-wasm inside the browser, with the Qucs-S simulation console and diagrams" width="720"><br>
+  <sub>Actual capture: a simulation run by ngspice compiled to WebAssembly, inside the browser.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/images/file-menu.png" alt="Actual capture: the File menu with Open (from your computer), Open from browser storage, Save to computer and Examples" width="480"><br>
+  <sub>Actual capture: the <em>File</em> menu connects browser storage with your computer.</sub>
 </p>
 
 | Component | Pinned version |
@@ -100,6 +116,7 @@ Full instructions: [docs/BUILDING.md](docs/BUILDING.md).
 - [docs/adr/](docs/adr/): architecture decision records
 - [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md): feature matrix
 - [docs/USER_GUIDE.md](docs/USER_GUIDE.md): using the app (files, Browser menu, limits)
+- [docs/EXAMPLES.md](docs/EXAMPLES.md): the examples shipped in *File > Examples*
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): GitHub Pages and other static hosts
 
 ## Licence

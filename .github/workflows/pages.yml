@@ -62,7 +62,7 @@ jobs:
           # In-browser simulation engine and its bridge, when built (Phase 5).
           if [ -d "$b"/ngspice-wasm ]; then cp -R "$b"/ngspice-wasm "$out"/; fi
           if [ -f "$b"/qucs-web-sim.js ]; then cp "$b"/qucs-web-sim.js "$out"/; fi
-          cp "$b"/qucs-web-files.js "$out"/
+          cp "$b"/qucs-web-files.js "$b"/qucs-web-session.js "$out"/
           # Record exactly what was built (GPL corresponding-source pointer).
           {
             echo "commit: $GITHUB_SHA"

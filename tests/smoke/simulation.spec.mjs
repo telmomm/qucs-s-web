@@ -60,6 +60,18 @@ const readStored = (page, key) => page.evaluate(([db, k]) => new Promise((resolv
 const CASES = [
   ['AC_Passive_analysis.sch', ['ac.v(out)', 'frequency'], { rtol: 1e-6, atol: 1e-12 }],
   ['BJT_dc.sch', [], { rtol: 1e-4, atol: 1e-9 }],
+  // Transient + FFT (RC low-pass). Transient time steps are chosen by each
+  // ngspice version, so the browser waveform is interpolated at the desktop
+  // time points and compared with an absolute tolerance scaled by the
+  // waveform's peak: 1e-4 of the peak (measured worst case, ngspice 47 WASM
+  // vs native 44.2: 6e-6 of the peak on v(out)). The FFT (.FFT, stored as ac.*) is not compared point by
+  // point: desktop ngspice uses FFTW (exact length, 1001 bins here) while
+  // ngspice-wasm is built without FFTW and pads to a power of two (1025
+  // bins); only the frequency of the spectral peak is compared (peakOf).
+  ['RC_filter_FFT.sch', ['tran.v(out)', 'time', 'ac.v(out)'], {
+    rtol: 0, atol: 0, atolRange: 1e-4, interpolate: ['time'],
+    ignore: [/^ac\./, /^frequency$/], peakOf: 'ac.v(out)',
+  }],
 ];
 
 for (const [name, vars, tol] of CASES) {
@@ -126,6 +138,19 @@ for (const [name, vars, tol] of CASES) {
       expect(Object.keys(ref.variables).length).toBeGreaterThan(1);
       const problems = compareDatasets(web, ref, tol);
       expect(problems, `web vs desktop (rtol ${tol.rtol}, atol ${tol.atol})`).toEqual([]);
+      if (tol.peakOf) {
+        // Frequency of the largest magnitude, within one desktop bin.
+        const peak = (ds) => {
+          const v = ds.variables[tol.peakOf];
+          const f = ds.variables[v.deps[0]].values.map(([x]) => x);
+          let best = 0;
+          v.values.forEach(([r, i], k) => { if (Math.hypot(r, i) > Math.hypot(...v.values[best])) best = k; });
+          return { f: f[best], bin: f[1] - f[0] };
+        };
+        const [pw, pd] = [peak(web), peak(ref)];
+        expect(Math.abs(pw.f - pd.f), `${tol.peakOf} peak: web ${pw.f} Hz, desktop ${pd.f} Hz`)
+          .toBeLessThanOrEqual(Math.max(pw.bin, pd.bin));
+      }
     }
     await expect(page.locator('#error')).toBeHidden();
   });

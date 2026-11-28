@@ -15,6 +15,8 @@ if(EMSCRIPTEN)
     browser/qucsweb_startup.cpp
     browser/qucsweb_unavailable.h
     browser/qucsweb_unavailable.cpp
+    browser/qucsweb_session.h
+    browser/qucsweb_session.cpp
     filesystem/qucsweb_filesmenu.h
     filesystem/qucsweb_filesmenu.cpp
     filesystem/qucsweb_localfiles.h

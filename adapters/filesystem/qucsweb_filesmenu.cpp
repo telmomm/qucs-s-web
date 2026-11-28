@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "qucsweb_filesmenu.h"
 #include "qucsweb_localfiles.h"
+#include "browser/qucsweb_session.h"
 #include "browser/qucsweb_unavailable.h"
 #include "qucsweb_zip.h"
 
@@ -227,6 +228,7 @@ void installBrowserFilesMenuWhenReady()
                 installBrowserFilesMenu(mw);
                 installLocalFiles(mw);
                 disableUnavailableFeatures(mw);
+                installSessionGuards(mw);
                 timer->deleteLater();
                 return;
             }

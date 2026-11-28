@@ -6,6 +6,7 @@
 #include "qucs.h"
 #include "qucsdoc.h"
 
+#include <QtCore/QFileInfo>
 #include <QtGui/QAction>
 
 namespace qucsweb::app {
@@ -37,6 +38,21 @@ QString currentDocumentPath()
 {
     QucsDoc *doc = QucsMain ? QucsMain->getDoc() : nullptr;
     return doc ? doc->getDocName() : QString();
+}
+
+QStringList modifiedDocuments()
+{
+    QStringList names;
+    if (!QucsMain)
+        return names;
+    QucsDoc *doc = nullptr;
+    for (int i = 0; (doc = QucsMain->getDoc(i)) != nullptr; ++i) {
+        if (!doc->getDocChanged())
+            continue;
+        const QString name = doc->getDocName();
+        names << (name.isEmpty() ? QStringLiteral("untitled") : QFileInfo(name).fileName());
+    }
+    return names;
 }
 
 void fileOpenDialog()

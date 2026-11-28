@@ -9,21 +9,23 @@ Status values: Pending · Works · Partial · Broken · Excluded. Each "Works" n
 | Add components | Yes | **Works** (Edge, Firefox) | `tests/smoke/editor.spec.mjs` | Resistor placement verified by a screen-region change |
 | Edit properties | Yes | Partial | `tests/smoke/editor.spec.mjs` | Modal dialog opens/cancels (Asyncify). Editing values not yet tested |
 | Connect components | Yes | **Works** (Edge, Firefox) | `tests/smoke/editor.spec.mjs` | Wire tool between two resistors; undo/redo verified |
-| Save schematic | Yes | **Works** (Edge) | `tests/smoke/persistence.spec.mjs` | Qt's Save As dialog over the virtual FS. Firefox: E15 |
-| Open schematic | Yes | **Works** (Edge) | `tests/smoke/persistence.spec.mjs` | |
+| Save schematic | Yes | **Works** (Edge) | `tests/smoke/persistence.spec.mjs`, `localfiles.spec.mjs` | Saves into browser storage. *Save to computer* puts a copy on the computer (save dialog in Chromium, download elsewhere). In Chromium, Save also writes back a file opened from the computer (File System Access API; tested with an in-page fake, the real picker is checked manually). Firefox typing: E15 |
+| Open schematic | Yes | **Works** (Edge, Firefox) | `tests/smoke/localfiles.spec.mjs`, `persistence.spec.mjs` | *File > Open* reads files (several, or a .zip) from the computer; *Open from browser storage* is upstream's dialog |
 | Interchange with desktop Qucs-S 26.1.1 | Yes | **Works** (Edge) | `tests/smoke/compat-desktop.spec.mjs` (needs `QUCS_S_DESKTOP`) | Same ngspice netlist both ways. Byte diffs: version header, `<View>`, marker format, one label offset (Q14) |
 | Import/export project | Yes | Partial (Edge, Firefox) | `tests/smoke/files.spec.mjs` | Browser menu: upload a file, download a file, download a folder as .zip (byte-identical round trip). Uploading a .zip extracts a project safely. Chromium's native picker is tested manually only |
-| Persistence across reload | Yes | **Works** (Edge) | `tests/smoke/persistence.spec.mjs` | IndexedDB (IDBFS, autoPersist), per browser profile |
+| Persistence across reload | Yes | **Works** (Edge) | `tests/smoke/persistence.spec.mjs` | IndexedDB (IDBFS, autoPersist), per browser profile. Persistent storage is requested at start-up (result shown in the Browser menu) |
+| Unsaved-changes warning | Yes | **Works** (Chromium) | `tests/smoke/session.spec.mjs` | Closing or reloading the tab with modified documents asks for confirmation |
+| Examples (File > Examples) | Yes | **Works** (Chromium) | `tests/smoke/examples.spec.mjs` | 96 upstream ngspice demos ([EXAMPLES.md](EXAMPLES.md)) |
 | Component library | Evaluate | **Works** (open/save) | `compat-desktop.spec.mjs` | Palette renders. `library/` preloaded (3.8 MB). `555timer_osc.sch` round trip |
-| External models | Evaluate | Pending | | |
+| External models (`.include` / `.lib`) | Evaluate | **Works** | `ngspice-wasm/tests`, `examples.spec.mjs` | Included files are sent to the engine with the netlist. Unknown model parameters only warn, as in native ngspice (ngspice-wasm patch 0003) |
 | DC analysis | Yes (in browser) | **Works** | `tests/smoke/simulation.spec.mjs`, `ngspice-wasm/tests` | BJT DC sweep matches desktop within rtol 1e-4 |
 | AC analysis | Yes (in browser) | **Works** | `tests/smoke/simulation.spec.mjs`, `ngspice-wasm/tests` | Passive filter matches desktop within rtol 1e-6 |
-| Transient analysis | Yes (in browser) | **Works** (engine) | `ngspice-wasm/tests` | RC step within 0.005. UI-level test pending |
+| Transient analysis | Yes (in browser) | **Works** | `tests/smoke/simulation.spec.mjs`, `ngspice-wasm/tests` | `RC_filter_FFT.sch` matches desktop: the waveform is interpolated at the desktop time points and agrees within 1e-4 of its peak (measured: 6e-6). FFT: same peak frequency; bins differ because ngspice-wasm has no FFTW (power-of-two padding) |
 | Plots / diagrams | Yes | **Works** | `simulation.spec.mjs` screenshots | Diagrams on the schematic update after a run |
 | Subcircuits | Evaluate | **Works** (open/save) | `compat-desktop.spec.mjs` | `example_sub_subcircuit.sch` |
 | Printing | No (Qt WASM limitation) | Excluded | | Replace with PDF/SVG download |
 | OSDI / Verilog-A models (`QLibrary`) | No | Excluded | | Q11 |
-| Octave integration | No | Excluded | | Q12 |
+| Octave integration | No | Excluded | `startup.spec.mjs` | Q12. *View > Octave Window* is disabled with an explanation |
 | Companion tools (filter, transcalc, attenuator…) | Later | Not started | | Separate binaries |
 | Qucsator-RF engine | Evaluate | Not started | | Q8 |
 | XSPICE code models (digital, file sources, magnetic cores) | Later | Not started | | No `dlopen`/`cmpp` in WASM yet (`ngspice-wasm/docs/LIMITATIONS.md`) |

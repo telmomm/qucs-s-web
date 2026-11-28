@@ -190,5 +190,6 @@
     <!-- In-browser simulation engine bridge (docs/SIMULATION_API.md). -->
     <script type="module" src="qucs-web-sim.js"></script>
     <script type="module" src="qucs-web-files.js"></script>
+    <script type="module" src="qucs-web-session.js"></script>
   </body>
 </html>

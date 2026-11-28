@@ -14,6 +14,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: Se
 - File > Examples shows 106 upstream Qucs-S ngspice examples that run in the
   browser, copied into `QucsWorkspace/examples` so they can be edited and
   simulated (`docs/EXAMPLES.md`, `scripts/screen-examples.mjs`).
+- Closing or reloading the tab with unsaved changes asks for confirmation.
+- Persistent storage is requested at start-up; the Browser menu shows the result.
+- UI-level transient simulation test, compared with desktop Qucs-S.
 
 ### Fixed
 - Simulation did not send files pulled in with `.include` / `.lib` to the

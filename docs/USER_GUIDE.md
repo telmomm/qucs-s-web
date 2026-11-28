@@ -19,6 +19,16 @@ and the simulations all stay in your browser on your computer.
   survives closing the tab or restarting the browser.
 - It belongs to **this browser on this computer and this site address**. A
   private window, another browser, or clearing site data starts empty.
+- At start-up Qucs-S Web asks the browser for **persistent storage**, so that
+  your projects are not deleted when the disk runs low. The *Browser* menu
+  shows the answer ("Browser storage: persistent", or "may be cleared when
+  disk space is low"). Firefox may ask you to allow it; Chrome and Edge
+  decide on their own (for example, they grant it to bookmarked or installed
+  sites). Either way, keep copies of important work with *File > Save to
+  computer*.
+- If you close or reload the tab while a document has **unsaved changes**,
+  the browser asks for confirmation first. Edits only reach browser storage
+  when you save.
 
 ## Open and save your own files: the *File* menu
 Qucs-S and the simulator work on the copy in browser storage (`QucsWorkspace`).

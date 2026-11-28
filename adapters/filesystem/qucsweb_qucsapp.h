@@ -5,6 +5,7 @@
 #pragma once
 
 #include <QtCore/QString>
+#include <QtCore/QStringList>
 
 class QMainWindow;
 
@@ -16,6 +17,9 @@ bool openDocument(const QString &path);
 bool isDocumentOpen(const QString &path);
 // Absolute file name of the current document; empty when untitled.
 QString currentDocumentPath();
+// File names of the open documents with unsaved changes ("untitled" for a
+// document that was never saved).
+QStringList modifiedDocuments();
 // Upstream actions, unchanged.
 void fileOpenDialog();
 void fileSave();

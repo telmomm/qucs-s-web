@@ -74,6 +74,9 @@ reasonable patches?**
 - [x] Upload a project .zip: extracted into the workspace with stored or deflate entries and CRC-32 checks. Path traversal, absolute paths and `__MACOSX` are rejected, with size and entry limits (`files.spec.mjs`, Edge + Firefox)
 - [ ] Manual check of the Chromium native file picker (`showOpenFilePicker`; tests use the `<input type=file>` fallback)
 - [x] ~~Route `QFileDialog::get*` through an adapter~~: not needed. Qt's own file dialogs browse the persistent virtual file system, and Save As and Open work unmodified
+- [x] File > Open from the computer (several files or a .zip), File > Save to computer, write-back on Save in Chromium (File System Access API), without patching upstream (`localfiles.spec.mjs`, Chromium + Firefox)
+- [x] Warn before closing the tab with unsaved changes; request persistent storage (`session.spec.mjs`)
+- [ ] Manual check of the Chromium write-back with the real file picker (tests use an in-page fake)
 - [ ] Check E15 (doubled keystrokes) in a real Firefox
 - [x] Persistence: IDBFS + autoPersist on the home directory (Q5). A schematic survives closing the tab (`persistence.spec.mjs`, Edge; Firefox blocked by E15)
 - [x] Reference projects in `tests/projects/`: 10 upstream examples (RC, RLC, diodes, BJT, op-amp, subcircuit, library part). All give identical desktop netlists after a web save (`compat-desktop.spec.mjs`)
@@ -123,8 +126,9 @@ must not block the editor milestones.
 - [x] Structured JS API in a Web Worker (`runBatch`, no console, shell/system blocked)
 - [x] DC, AC and transient examples, plus regression tests (19 Node + 2 browser)
 - [x] Engine in Qucs-S Web: simulation launcher + `web/runtime/qucs-web-sim.js` bridge; follows `.include`/`.lib` files
-- [ ] DC, AC and transient reference circuits shown in Qucs-S graphs
-- [ ] Numerical comparison against the desktop with stated tolerances (`tests/simulation/`)
+- [x] DC, AC and transient reference circuits shown in Qucs-S graphs (`simulation.spec.mjs`: AC filter, BJT DC, RC transient + AC)
+- [x] Numerical comparison against the desktop with stated tolerances (`simulation.spec.mjs` with `QUCS_S_DESKTOP`; transient interpolated at the desktop time points)
+- [x] `.include`/`.lib` files reach the engine (fixed: the EM_JS include pattern lost its backslashes); unknown model parameters only warn (ngspice-wasm patch 0003)
 - [ ] Measure and document local limits (CPU time, WASM memory) in `docs/COMPATIBILITY.md`
 - [ ] Optional: qucsator_rf to WASM spike (Q8)
 
@@ -150,6 +154,7 @@ must not block the editor milestones.
 
 - [x] Full CI: `pages.yml` runs fetch → patch → Docker build → Chromium smoke tests → publish with licence bundle and BUILD-INFO. `ci.yml` checks patches/shellcheck on every push
 - [~] Deploy the build to GitHub Pages from GitHub Actions (ADR-0015): `.github/workflows/pages.yml` written. Needs Settings > Pages > Source = GitHub Actions, then a first run
+- [x] README captures regenerated from the build (`docs-screenshots.spec.mjs`, `CAPTURE_DOCS=1`)
 - [x] Rehearse an upstream bump with `scripts/update-upstream.sh` (M8): 26.1.1 → `current` (+251 commits). Patches apply, build OK, the tests caught a toolbar change (docs/UPSTREAM_SYNC.md)
 - [x] Licence review: `THIRD_PARTY_LICENSES.txt` is generated from Qt's SPDX SBOMs and `LICENSES/` (66 components, 28 licences). Binary is GPL-3.0 (Qt WASM plugin is GPL-3.0-only; FTL chosen for FreeType). ngspice is added in Phase 5
 - [x] User docs (`docs/USER_GUIDE.md`), deployment guide (`docs/DEPLOYMENT.md`); examples are the reference projects in `tests/projects/`

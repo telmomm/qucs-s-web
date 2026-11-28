@@ -41,7 +41,7 @@ function(qucs_web_configure_wasm_target target)
     "SHELL:-lidbfs.js"
     # Component library in the virtual FS (TECHNICAL_DESIGN.md §3).
     "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/upstream/qucs_s/library@/share/qucs-s/library"
-    # Simulator path expected by patch 0003 (adapters/simulation/ngspice-placeholder).
+    # Simulator path expected by the browser defaults seeded at start-up (adapters/simulation/ngspice-placeholder).
     "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/adapters/simulation/ngspice-placeholder@/usr/local/bin/ngspice"
   )
 

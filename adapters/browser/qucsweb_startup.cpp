@@ -21,6 +21,7 @@
 
 #include <QtCore/QCoreApplication>
 #include <QtCore/QDir>
+#include <QtCore/QSettings>
 #include <QtCore/QStandardPaths>
 #include <emscripten.h>
 
@@ -51,8 +52,31 @@ namespace qucsweb {
 namespace {
 bool g_persistent = false;
 
+// Browser defaults for upstream settings, written only when absent, before
+// upstream reads them (loadSettings() runs after this hook). There are no
+// desktop simulators to discover, so skip the first-run detection dialogs and
+// point ngspice at the path the web runtime provides (a placeholder file in
+// the virtual FS; the run itself goes through the simulation launcher). Same
+// store and keys as upstream's settingsManager (QSettings "qucs"/"qucs_s").
+// This replaces the former patch 0003 and survives upstream changes to
+// settings.cpp.
+void seedBrowserDefaults()
+{
+    QSettings s(QStringLiteral("qucs"), QStringLiteral("qucs_s"));
+    const auto seed = [&s](const char *key, const QVariant &value) {
+        if (!s.contains(QLatin1String(key)))
+            s.setValue(QLatin1String(key), value);
+    };
+    seed("firstRun", false);
+    seed("NgspiceExecutable", QStringLiteral("/usr/local/bin/ngspice"));
+    seed("DefaultSimulator", 1);   // spicecompat::simNgspice
+    s.sync();
+}
+
 void startup()
 {
+    seedBrowserDefaults();
+
     const QString home = QDir::homePath();
     g_persistent = qucsweb_mount_persistent_dir(home.toUtf8().constData()) == 1;
     if (g_persistent)

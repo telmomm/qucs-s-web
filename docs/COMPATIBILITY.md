@@ -4,7 +4,7 @@ Status values: Pending · Works · Partial · Broken · Excluded. Each "Works" n
 
 | Feature | Initial target | Status | Test | Notes |
 |---|---|---|---|---|
-| GUI start | Yes | **Works** (Edge, Firefox) | `tests/smoke/startup.spec.mjs` | M1. Opens straight into the main window (patch 0003) |
+| GUI start | Yes | **Works** (Edge, Firefox) | `tests/smoke/startup.spec.mjs` | M1. Opens straight into the main window (browser defaults seeded at start-up) |
 | Schematic editor | Yes | **Works** (Edge, Firefox) | `tests/smoke/editor.spec.mjs` | M2: place, wire, properties dialog, undo/redo, zoom |
 | Add components | Yes | **Works** (Edge, Firefox) | `tests/smoke/editor.spec.mjs` | Resistor placement verified by a screen-region change |
 | Edit properties | Yes | Partial | `tests/smoke/editor.spec.mjs` | Modal dialog opens/cancels (Asyncify). Editing values not yet tested |

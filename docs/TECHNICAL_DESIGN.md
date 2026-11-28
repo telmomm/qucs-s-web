@@ -24,7 +24,7 @@ Upstream companion tools are not built (D11).
 /home/web_user/                IDBFS (IndexedDB, autoPersist): survives reloads
   QucsWorkspace/               upstream workspace (projects)
 /share/qucs-s/library/         read-only component library (preloaded, 3.8 MB)
-/usr/local/bin/ngspice         placeholder so upstream enables simulation (patch 0003)
+/usr/local/bin/ngspice         placeholder so upstream enables simulation (browser defaults seeded at start-up)
 ```
 
 ### Start-up hook

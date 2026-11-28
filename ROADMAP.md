@@ -66,7 +66,7 @@ reasonable patches?**
 
 ## Phase 2: Editor & files (WP3) → **M2, M3**: *done 2026-11-28*
 
-- [x] Skip the desktop first-run dialogs on WASM: patch 0003 sets WASM defaults, and a placeholder ngspice path keeps the Simulation menu enabled
+- [x] Skip the desktop first-run dialogs on WASM: the browser defaults seeded at start-up sets WASM defaults, and a placeholder ngspice path keeps the Simulation menu enabled
 
 - [x] Schematic editor smoke checklist: place, wire, edit properties, undo/redo, zoom (`editor.spec.mjs`, Edge + Firefox)
 - [x] Browser menu → Upload from computer: the file is copied into the persistent `QucsWorkspace` (`files.spec.mjs`, Edge + Firefox)

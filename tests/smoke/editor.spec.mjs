@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Editor smoke test: on a clean profile the main window opens directly (no
-// desktop first-run dialogs, patch 0003), a resistor can be placed, and its
+// desktop first-run dialogs, the browser defaults seeded at start-up), a resistor can be placed, and its
 // modal properties dialog opens and closes.
 //
 // Qt for WASM paints into a canvas with no accessible DOM, so interaction is

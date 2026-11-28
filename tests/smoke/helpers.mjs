@@ -66,3 +66,14 @@ export async function clickUntilChanged(page, x, y, region, { attempts = 3, dbl 
   }
   throw new Error(`click at (${x}, ${y}) had no visible effect after ${attempts} attempts`);
 }
+
+// Screen coordinates of upstream Qucs-S UI elements at 1280x720, with the
+// shell's 40 px header. Upstream UI changes move them: the bump rehearsal to
+// the "current" branch (docs/UPSTREAM_SYNC.md) added a toolbar icon that
+// shifted the tools to its right by about 40 px. Recalibrate here after an
+// upstream bump.
+export const UI = {
+  toolbarY: 84,
+  undo: 440, redo: 474, zoomIn: 621, wire: 934,          // toolbar x, Qucs-S 26.1.1
+  menu: { file: 23, simulation: 422, browser: 565 },     // menu bar x (y = 51)
+};

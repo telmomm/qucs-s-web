@@ -149,7 +149,7 @@ must not block the editor milestones.
 
 - [x] Full CI: `pages.yml` runs fetch → patch → Docker build → Chromium smoke tests → publish with licence bundle and BUILD-INFO. `ci.yml` checks patches/shellcheck on every push
 - [~] Deploy the build to GitHub Pages from GitHub Actions (ADR-0015): `.github/workflows/pages.yml` written. Needs Settings > Pages > Source = GitHub Actions, then a first run
-- [ ] Rehearse an upstream bump (26.1.1 → next) with `scripts/update-upstream.sh` (M8)
+- [x] Rehearse an upstream bump with `scripts/update-upstream.sh` (M8): 26.1.1 → `current` (+251 commits). Patches apply, build OK, the tests caught a toolbar change (docs/UPSTREAM_SYNC.md)
 - [x] Licence review: `THIRD_PARTY_LICENSES.txt` is generated from Qt's SPDX SBOMs and `LICENSES/` (66 components, 28 licences). Binary is GPL-3.0 (Qt WASM plugin is GPL-3.0-only; FTL chosen for FreeType). ngspice is added in Phase 5
 - [x] User docs (`docs/USER_GUIDE.md`), deployment guide (`docs/DEPLOYMENT.md`); examples are the reference projects in `tests/projects/`
 - [ ] Release `v0.1.0` (M9)
@@ -168,5 +168,5 @@ must not block the editor milestones.
 | M5 | ~~Qucs-S Web submits a remote simulation~~ | 4 | dropped (ADR-0015) |
 | M6 | ~~Remote results shown in Qucs-S~~ | 4 | dropped (ADR-0015) |
 | M7 | ~~Backend runs several isolated jobs~~ | 6 | dropped (ADR-0015) |
-| M8 | Reproducible upstream update | 8 | ☐ |
+| M8 | Reproducible upstream update | 8 | ☑ 2026-11-28 (rehearsal on `current`) |
 | M9 | First public documented release | 8 | ☐ |

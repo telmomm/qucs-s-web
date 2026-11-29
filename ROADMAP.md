@@ -5,7 +5,7 @@ Tick items as they are completed and link the PR or commit. **Do not start a
 phase while the previous gate is failing** unless the limitation is written
 down and accepted in [docs/DECISIONS.md](docs/DECISIONS.md).
 
-Legend: `[ ]` todo · `[~]` in progress · `[x]` done · **Gate** = go/no-go decision.
+Legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` closed, won't do (out of scope) · **Gate** = go/no-go decision.
 
 ---
 
@@ -105,10 +105,10 @@ check is netlist equivalence, not byte identity. Firefox is pending E15
 > **Out of scope (ADR-0015):** simulation is local-only. This phase is kept
 > for reference only. Its numerical-comparison work moves to Phase 5.
 
-- [ ] Pick the backend stack (Q9)
-- [ ] `simulation-backend`: API + single worker running pinned ngspice in a container
-- [ ] Isolation baseline: non-root user, CPU/memory/time limits, no network, tmp workdir
-- [ ] `RemoteApiProvider` in `adapters/simulation/` (QNetworkAccessManager, async polling)
+- [-] ~~Pick the backend stack (Q9)~~: won't do, there is no backend (ADR-0015; Q9 closed)
+- [-] ~~`simulation-backend`: API + single worker running pinned ngspice in a container~~: won't do (ADR-0015)
+- [-] ~~Isolation baseline: non-root user, CPU/memory/time limits, no network, tmp workdir~~: won't do (ADR-0015). The in-browser engines are sandboxed instead (Phase 7)
+- [-] ~~`RemoteApiProvider` in `adapters/simulation/` (QNetworkAccessManager, async polling)~~: won't do (ADR-0015). The local launcher behind the QProcess facade replaces it (ADR-0014)
 - [x] Reference circuits simulated from the Qucs-S UI: datasets written and diagrams updated (`simulation.spec.mjs`: AC filter, BJT DC)
 - [x] Numerical comparison against desktop Qucs-S + native ngspice 44.2: AC rtol 1e-6, BJT DC rtol 1e-4, all variables (`simulation.spec.mjs` with `QUCS_S_DESKTOP`)
 - [ ] XSPICE code models (static linking; Qucs-S digital/XSPICE components), see `ngspice-wasm/docs/LIMITATIONS.md`
@@ -130,17 +130,17 @@ must not block the editor milestones.
 - [x] Numerical comparison against the desktop with stated tolerances (`simulation.spec.mjs` with `QUCS_S_DESKTOP`; transient interpolated at the desktop time points)
 - [x] `.include`/`.lib` files reach the engine (fixed: the EM_JS include pattern lost its backslashes); unknown model parameters only warn (ngspice-wasm patch 0003)
 - [ ] Measure and document local limits (CPU time, WASM memory) in `docs/COMPATIBILITY.md`
-- [ ] Optional: qucsator_rf to WASM spike (Q8)
+- [x] Optional: qucsator_rf to WASM spike (Q8). Went beyond a spike: `qucsator-wasm/` is a second engine, shipped in 0.2.0 (dbb4791). Q8 closed
 
 ## Phase 6: Scalable backend (WP6) → **M7**: *closed, out of scope (ADR-0015)*
 
 > **Out of scope (ADR-0015):** there is no remote backend.
 
-- [ ] Queue + scheduler + N stateless workers
-- [ ] External storage for inputs and results; expiry and cleanup
-- [ ] Quotas (concurrency, CPU, memory, duration, size)
-- [ ] Observability (job id, timings, resources; no secrets in logs)
-- [ ] Load and concurrency tests
+- [-] ~~Queue + scheduler + N stateless workers~~: won't do (ADR-0015)
+- [-] ~~External storage for inputs and results; expiry and cleanup~~: won't do (ADR-0015). Files stay in the browser (IndexedDB)
+- [-] ~~Quotas (concurrency, CPU, memory, duration, size)~~: won't do (ADR-0015). The local limits are measured and documented instead (Phase 5)
+- [-] ~~Observability (job id, timings, resources; no secrets in logs)~~: won't do (ADR-0015)
+- [-] ~~Load and concurrency tests~~: won't do (ADR-0015)
 
 ## Phase 7: Integration & security (WP7), local scope (ADR-0015): *done 2026-11-28*
 
@@ -160,7 +160,7 @@ must not block the editor milestones.
 - [x] User docs (`docs/USER_GUIDE.md`), deployment guide (`docs/DEPLOYMENT.md`); examples are the reference projects in `tests/projects/`
 - [x] Demo examples: File > Examples shows 106 upstream ngspice examples screened against ngspice-wasm (`docs/EXAMPLES.md`)
 - [x] Release `v0.1.0` tagged (2026-11-28). Full suite on the Docker artefacts: 27 passed, 15 skipped. **M9 completes once it is pushed and the Pages deployment is live**
-- [ ] Split `ngspice-wasm/` into its own repository (ADR-0008): deferred until it has users outside Qucs-S Web. It already has no build coupling, its own lock, tests and docs. `simulation-backend/` is dropped (ADR-0015)
+- [ ] *Deferred, not blocking any milestone:* split `ngspice-wasm/` into its own repository (ADR-0008). Done only once it has users outside Qucs-S Web; until then it stays here on purpose. It already has no build coupling, its own lock, tests and docs, so the split is a mechanical move. `simulation-backend/` is dropped (ADR-0015)
 
 ---
 

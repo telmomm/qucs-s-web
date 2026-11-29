@@ -57,11 +57,14 @@ else
   got="$(shasum -a 256 "$tarball" | cut -d' ' -f1)"
 fi
 [[ "$got" == "$NGSPICE_TARBALL_SHA256" ]] || { echo "checksum mismatch for $tarball" >&2; exit 1; }
-# Rebuild when the pinned commit or the patch series changed.
+# Rebuild when the pinned commit, the patch series or the build script and
+# linked-in sources (src/bindings: sandbox, static XSPICE code models) changed.
 patches_sha="$(cat "$ngw"/patches/*.patch | { sha256sum 2>/dev/null || shasum -a 256; } | cut -d' ' -f1)"
+ngw_build_sha="$(LC_ALL=C; cat "$ngw/emscripten/build.sh" "$ngw"/src/bindings/*.[ch] | { sha256sum 2>/dev/null || shasum -a 256; } | cut -d' ' -f1)"
 if [[ "${REBUILD_NGSPICE:-0}" == 1 ]] \
    || ! grep -q "\"ngspiceCommit\": \"$NGSPICE_GIT_COMMIT\"" "$ngw/dist/BUILDINFO.json" 2>/dev/null \
-   || ! grep -q "\"patchesSha256\": \"$patches_sha\"" "$ngw/dist/BUILDINFO.json" 2>/dev/null; then
+   || ! grep -q "\"patchesSha256\": \"$patches_sha\"" "$ngw/dist/BUILDINFO.json" 2>/dev/null \
+   || ! grep -q "\"buildSha256\": \"$ngw_build_sha\"" "$ngw/dist/BUILDINFO.json" 2>/dev/null; then
   echo "==> Building ngspice-wasm $NGSPICE_VERSION (JOBS=$jobs)"
   docker run --rm -v "$root":/src -w /src --user "$(id -u):$(id -g)" -e JOBS="$jobs" \
     "$image" bash -c 'source "$EMSDK/emsdk_env.sh" >/dev/null 2>&1 && ./ngspice-wasm/emscripten/build.sh'

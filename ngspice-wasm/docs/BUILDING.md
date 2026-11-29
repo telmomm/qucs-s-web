@@ -120,8 +120,9 @@ Docker build (`emscripten/emsdk:4.0.7-arm64`, Ubuntu 22.04) produce the same
 `ngspice.wasm` sha256 `613e6bf1b88646d1b8240db7623eba048d458bfbaa693b91a203859d9539a58e`
 (patches 0001–0002). With patch 0003 the macOS build gives
 `cf21566a5f2abe8595bf89be9a416d1ed82be57534476d27e74b19429f8f5e1b`.
-`BUILDINFO.json` records `patchesSha256`, so `scripts/docker-build.sh`
-rebuilds the engine when the patch series changes.
+`BUILDINFO.json` records `patchesSha256` and `buildSha256` (this script plus
+`src/bindings/*.c|h`, the sandbox and the static code models), so
+`scripts/docker-build.sh` rebuilds the engine when either changes.
 (`wasmGzipBytes` in `BUILDINFO.json` differs between hosts because the
 gzip programs differ; it is informational only.)
 

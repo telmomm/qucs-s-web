@@ -8,7 +8,8 @@
 #
 # Left out (each was netlisted with Qucs-S 26.1.1 and run with ngspice-wasm;
 # see docs/EXAMPLES.md for the screening and how to repeat it):
-#  - examples/qucsator, examples/xyce: other simulators, not in the browser;
+#  - examples/xyce: Xyce is not in the browser (examples/qucsator is
+#    included when the build ships qucsator-wasm, minus three that cannot run);
 #  - examples/Postprocessing, examples/external_interface, examples/symbols:
 #    need external tools or are not simulations;
 #  - ngspice/Digital, ngspice/XSPICE_CM, the 555 timer (XSPICE switch), the
@@ -43,12 +44,23 @@ set(_qucs_web_examples_exclude
   # ngspice 47 reads the vector name "h2.out" in its .control block as
   # plot "h2" (ngspice 44 accepted it).
   "^ngspice/RF/Amplifiers/Distortion simulations/Distortion\\.sch$"
+  # Qucsator examples (screened with qucsator-wasm, `--qucsator`).
+  # Old diode property layout: Qucsator's checker rejects the netlist.
+  "^qucsator/General Electronics/Waveform generation/sawtooth-discreet\\.sch$"
+  # Needs ASCO optimisation (an external program), which the browser lacks.
+  "^qucsator/RF/Filters/filter_optimization\\.sch$"
+  # Native Qucsator-RF also fails after about 6 minutes ("Jacobian singular").
+  "^qucsator/RF/Amplifiers/Distortion Simulation/Amp_Two_Tone\\.sch$"
 )
+if(NOT EXISTS "${CMAKE_SOURCE_DIR}/qucsator-wasm/dist/qucsator.wasm")
+  list(APPEND _qucs_web_examples_exclude "^qucsator/")
+endif()
 
 # Relative paths of the curated files (list(FILTER) on relative paths: the
 # REGEX option of file(COPY) does not match directory parts reliably).
 file(GLOB_RECURSE _qucs_web_examples RELATIVE "${_qucs_web_examples_src}"
-     "${_qucs_web_examples_src}/ngspice/*" "${_qucs_web_examples_src}/templates_ngspice/*")
+     "${_qucs_web_examples_src}/ngspice/*" "${_qucs_web_examples_src}/templates_ngspice/*"
+     "${_qucs_web_examples_src}/qucsator/*")
 foreach(re IN LISTS _qucs_web_examples_exclude)
   list(FILTER _qucs_web_examples EXCLUDE REGEX "${re}")
 endforeach()

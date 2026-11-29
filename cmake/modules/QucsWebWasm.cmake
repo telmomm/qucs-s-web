@@ -59,6 +59,12 @@ function(qucs_web_configure_wasm_target target)
     target_link_options(${target} PRIVATE
       "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/adapters/simulation/qucsator-placeholder@/usr/local/bin/qucsator_rf")
   endif()
+  # Its data file converter (Tools > Data files converter): upstream looks
+  # for qucsconv_rf next to qucsator_rf.
+  if(EXISTS "${CMAKE_SOURCE_DIR}/qucsator-wasm/dist/qucsconv.wasm")
+    target_link_options(${target} PRIVATE
+      "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/adapters/simulation/qucsconv-placeholder@/usr/local/bin/qucsconv_rf")
+  endif()
 
   if(TARGET qucs_web_adapters)
     target_link_libraries(${target} qucs_web_adapters)  # plain signature: upstream uses it

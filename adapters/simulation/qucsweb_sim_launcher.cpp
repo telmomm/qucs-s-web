@@ -5,6 +5,7 @@
 
 #include "process/qucsweb_process_launcher.h"
 
+#include <QtCore/QDir>
 #include <QtCore/QFileInfo>
 #include <QtCore/QJsonArray>
 #include <QtCore/QJsonDocument>
@@ -18,11 +19,13 @@
 
 // clang-format off
 
-// Starts a run on the engine `req.engine` ("ngspice" or "qucsator", see
-// web/runtime/qucs-web-sim.js). Collects the input files from the virtual FS:
+// Starts a run on the engine `req.engine` ("ngspice", "qucsator" or
+// "qucsconv", see web/runtime/qucs-web-sim.js). Collects the input files from
+// the virtual FS:
 //  - req.scanCwd: the regular files at the top level of `cwd` (ngspice: the
 //    netlist, .spiceinit and auxiliary files), keyed by name;
-//  - req.inputs: absolute paths (qucsator: the netlist), keyed by path;
+//  - req.inputs: absolute paths (qucsator: the netlist; qucsconv: the file
+//    to convert), keyed by path;
 //  - followed references, bounded: req.follow == "spice" follows
 //    .include/.inc/.lib lines (absolute or cwd-relative, recursively: e.g.
 //    /share/qucs-s/xspice_cmlib/include/ngspice_mathfunc.inc or a .lib);
@@ -30,7 +33,7 @@
 //    (Qucsator netlists: File="/.../x.s2p" of SPfile, Vfile, Ifile...).
 // When the engine resolves, writes back the returned files: relative names
 // into `cwd`, absolute names only when listed in req.outputs (qucsator: the
-// dataset given with -o). Returns a job id (> 0), or 0 when no engine is
+// dataset given with -o; qucsconv: the converted file). Returns a job id (> 0), or 0 when no engine is
 // available.
 EM_JS(int, qucsweb_sim_start, (const char *requestJson), {
     const req = JSON.parse(UTF8ToString(requestJson));
@@ -132,7 +135,7 @@ EM_JS(void, qucsweb_sim_cancel, (int id), {
 namespace qucsweb {
 namespace {
 
-enum class Engine { None, Ngspice, Qucsator };
+enum class Engine { None, Ngspice, Qucsator, Qucsconv };
 
 Engine engineFor(const QString &program)
 {
@@ -141,6 +144,8 @@ Engine engineFor(const QString &program)
         return Engine::Ngspice;
     if (base == QLatin1String("qucsator_rf") || base == QLatin1String("qucsator_rf.exe"))
         return Engine::Qucsator;
+    if (base == QLatin1String("qucsconv_rf") || base == QLatin1String("qucsconv_rf.exe"))
+        return Engine::Qucsconv;
     return Engine::None;
 }
 
@@ -157,11 +162,35 @@ bool launch(QProcess &process)
     if (engine == Engine::None)
         return false;   // other programs keep failing with FailedToStart
 
-    const QStringList args = process.arguments();
+    QStringList args = process.arguments();
     QJsonObject req;
-    req[QStringLiteral("args")] = QJsonArray::fromStringList(args);
     QString engineName;
-    if (engine == Engine::Ngspice) {
+    if (engine == Engine::Qucsconv) {
+        // Tools > Data files converter (dialogs/importdialog.cpp):
+        // "qucsconv_rf -if <fmt> -of <fmt> -i <input> -o <output>". The input
+        // comes from a file dialog, the output is in the work directory.
+        // Relative paths are made absolute against the working directory.
+        // Without -o the result is on stdout.
+        engineName = QStringLiteral("qucsconv (qucsator-wasm)");
+        const QString base = process.workingDirectory().isEmpty() ? QDir::currentPath()
+                                                                  : process.workingDirectory();
+        QJsonArray inputs, outputs;
+        for (const QString flag : {QStringLiteral("-i"), QStringLiteral("-o")}) {
+            const int i = args.indexOf(flag);
+            if (i < 0 || i + 1 >= args.size())
+                continue;
+            args[i + 1] = QDir(base).absoluteFilePath(args.at(i + 1));
+            (flag == QLatin1String("-i") ? inputs : outputs).append(args.at(i + 1));
+        }
+        if (inputs.isEmpty()) {
+            process.qucswebFailToStart(QStringLiteral("qucsconv: expected -i <input file>."));
+            return true;
+        }
+        req[QStringLiteral("engine")] = QStringLiteral("qucsconv");
+        req[QStringLiteral("cwd")] = base;
+        req[QStringLiteral("inputs")] = inputs;
+        req[QStringLiteral("outputs")] = outputs;
+    } else if (engine == Engine::Ngspice) {
         // Qucs-S runs ngspice in its work directory with a relative netlist.
         engineName = QStringLiteral("ngspice-wasm");
         req[QStringLiteral("engine")] = QStringLiteral("ngspice");
@@ -185,6 +214,7 @@ bool launch(QProcess &process)
         req[QStringLiteral("outputs")] = QJsonArray{dataset};
         req[QStringLiteral("follow")] = QStringLiteral("quoted");
     }
+    req[QStringLiteral("args")] = QJsonArray::fromStringList(args);
     const QByteArray json = QJsonDocument(req).toJson(QJsonDocument::Compact);
     const int id = qucsweb_sim_start(json.constData());
     if (id == 0) {

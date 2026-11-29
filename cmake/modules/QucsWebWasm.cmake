@@ -51,6 +51,9 @@ function(qucs_web_configure_wasm_target target)
     "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/upstream/qucs_s/library/spicelibrary@/share/qucs-s/spicelibrary"
     # Demo examples for File > Examples (QucsWebExamples.cmake, seeded into QucsWorkspace at start-up).
     "SHELL:--preload-file ${QUCS_WEB_EXAMPLES_DIR}@/share/qucs-s/examples-dist"
+    # Qucs-S's Octave scripts (loadQucsDataSet.m...): QucsSettings.OctaveDir,
+    # passed to Octave with -p (adapters/octave/).
+    "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/upstream/qucs_s/qucs/octave@/share/qucs-s/octave"
   )
   set_property(TARGET ${target} APPEND PROPERTY LINK_DEPENDS ${QUCS_WEB_EXAMPLES_FILES})
   # Qucsator-RF (qucsator-wasm/dist, built by qucsator-wasm/emscripten/build.sh):
@@ -102,6 +105,8 @@ function(qucs_web_install_web_files target)
   configure_file("${CMAKE_SOURCE_DIR}/web/runtime/qucs-web-files.js" "${out}/qucs-web-files.js" COPYONLY)
   # Unsaved-changes warning and persistent storage request.
   configure_file("${CMAKE_SOURCE_DIR}/web/runtime/qucs-web-session.js" "${out}/qucs-web-session.js" COPYONLY)
+  # View > Octave Window bridge; octave-wasm itself is loaded on first use.
+  configure_file("${CMAKE_SOURCE_DIR}/web/runtime/qucs-web-octave.js" "${out}/qucs-web-octave.js" COPYONLY)
   if(EXISTS "${CMAKE_SOURCE_DIR}/ngspice-wasm/dist/ngspice.wasm")
     file(COPY "${CMAKE_SOURCE_DIR}/ngspice-wasm/dist/" DESTINATION "${out}/ngspice-wasm")
   else()
@@ -111,6 +116,12 @@ function(qucs_web_install_web_files target)
     file(COPY "${CMAKE_SOURCE_DIR}/qucsator-wasm/dist/" DESTINATION "${out}/qucsator-wasm")
   else()
     message(STATUS "qucsator-wasm/dist not built: Qucsator is not offered as a simulator")
+  endif()
+  # GNU Octave (octave-wasm/dist, built by octave-wasm/emscripten/build.sh).
+  if(EXISTS "${CMAKE_SOURCE_DIR}/octave-wasm/dist/octave-cli.wasm")
+    file(COPY "${CMAKE_SOURCE_DIR}/octave-wasm/dist/" DESTINATION "${out}/octave-wasm")
+  else()
+    message(STATUS "octave-wasm/dist not built: View > Octave Window is disabled")
   endif()
 
   configure_file("${CMAKE_SOURCE_DIR}/LICENSE" "${out}/LICENSE.txt" COPYONLY)
@@ -125,6 +136,9 @@ function(qucs_web_install_web_files target)
   endif()
   if(EXISTS "${CMAKE_SOURCE_DIR}/qucsator-wasm/dist/qucsator.wasm")
     list(APPEND _qucs_web_lic_extra --extra-json "${CMAKE_SOURCE_DIR}/qucsator-wasm/third-party.json")
+  endif()
+  if(EXISTS "${CMAKE_SOURCE_DIR}/octave-wasm/dist/octave-cli.wasm")
+    list(APPEND _qucs_web_lic_extra --extra-json "${CMAKE_SOURCE_DIR}/octave-wasm/third-party.json")
   endif()
   execute_process(
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/scripts/gen-third-party-licenses.py"

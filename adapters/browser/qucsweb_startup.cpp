@@ -15,6 +15,7 @@
 // (docs/DECISIONS.md).
 #include "qucsweb_startup.h"
 #include "filesystem/qucsweb_filesmenu.h"
+#include "octave/qucsweb_octave_launcher.h"
 #include "simulation/qucsweb_sim_launcher.h"
 #include "tools/qucsweb_tools_launcher.h"
 
@@ -140,6 +141,8 @@ void startup()
 
     // ngspice runs in the browser (ngspice-wasm) through the QProcess facade.
     installSimulationLauncher();
+    // View > Octave Window: GNU Octave in a worker (octave-wasm), if built.
+    installOctaveLauncher();
     tools::installToolsLauncher();
 }
 } // namespace

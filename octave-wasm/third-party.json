@@ -1,0 +1,38 @@
+[
+  {
+    "name": "GNU Octave (octave-wasm, emscripten-forge build)",
+    "version": "10.3.0 (package octave-10.3.0-pl5321h9022273_3, recipe and patches in octave-wasm/dist/recipe/)",
+    "license": "GPL-3.0-or-later",
+    "copyright": "Copyright (C) 1993-2025 The Octave Project Developers (see the AUTHORS file in the Octave source).\nIncludes gnulib and the numerical libraries Octave bundles (ODEPACK, QUADPACK, DASSL, DASPK, DASRT, AMOS, SLATEC, RANLIB and others), distributed with Octave under its licence or in the public domain.\nWebAssembly port: emscripten-forge, https://github.com/emscripten-forge/recipes (recipes/recipes_emscripten/octave).\nSource: https://ftp.gnu.org/gnu/octave/octave-10.3.0.tar.gz"
+  },
+  {
+    "name": "Reference BLAS and LAPACK (Netlib, linked into octave-wasm)",
+    "version": "3.12.1",
+    "license": "BSD-3-Clause",
+    "copyright": "Copyright (c) 1992-2023 The University of Tennessee and The University of Tennessee Research Foundation. All rights reserved.\nCopyright (c) 2000-2023 The University of California Berkeley. All rights reserved.\nCopyright (c) 2006-2023 The University of Colorado Denver. All rights reserved."
+  },
+  {
+    "name": "PCRE2 (linked into octave-wasm)",
+    "version": "10.47",
+    "license": "BSD-3-Clause",
+    "copyright": "Copyright (c) 1997-2024 University of Cambridge (Philip Hazel, Nicholas Zhao).\nCopyright (c) 2010-2024 Zoltan Herczeg. Copyright (c) 2009-2024 Zoltan Herczeg (JIT).\nDistributed under BSD-3-Clause with the PCRE2 exception for binary distributions of the library."
+  },
+  {
+    "name": "FreeType (linked into octave-wasm)",
+    "version": "2.14.1",
+    "license": "FTL",
+    "copyright": "Portions of this software are copyright (c) The FreeType Project (https://freetype.org). All rights reserved. Used under the FreeType License (FTL OR GPL-2.0-only)."
+  },
+  {
+    "name": "LLVM Flang Fortran runtime (linked into octave-wasm)",
+    "version": "20.1.8",
+    "license": "Apache-2.0 WITH LLVM-exception",
+    "copyright": "Copyright (c) the LLVM Project contributors, https://llvm.org."
+  },
+  {
+    "name": "Emscripten runtime of octave-wasm (musl libc, libc++, libc++abi, compiler-rt)",
+    "version": "3.1.73",
+    "license": "MIT OR NCSA",
+    "copyright": "Copyright (c) 2010-2014 Emscripten authors, see AUTHORS file. musl: Copyright (c) 2005-2020 Rich Felker, et al. (MIT). LLVM libraries: Apache-2.0 WITH LLVM-exception (formerly NCSA/MIT)."
+  }
+]

@@ -1,0 +1,285 @@
+<!doctype html>
+<!--
+  SPDX-License-Identifier: GPL-3.0-or-later
+  Qucs-S Web landing page: the site's index.html (GitHub Pages root). The app
+  itself is qucs-s.html, next to this file. Static, no scripts, no external
+  resources. Configured by cmake/modules/QucsWebWasm.cmake (@QUCS_WEB_VERSION@,
+  @QUCS_VERSION@). Brand: assets/brand/brand-guide.md.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Qucs-S Web: circuit simulation in the browser</title>
+    <meta name="description" content="Qucs-S Web runs the original Qucs-S circuit simulator in your browser, compiled to WebAssembly. Nothing to install; simulation runs on your own machine. Independent project, not affiliated with the Qucs-S developers.">
+    <meta name="theme-color" content="#FF7900">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <style>
+      :root {
+        --orange: #FF7900;
+        --orange-dark: #D96600;
+        --charcoal: #252B31;
+        --warm-white: #F7F4EF;
+        --mid-grey: #62686D;
+        --light-grey: #D8D6D2;
+        --card: #FFFFFF;
+        --font: Montserrat, "Segoe UI", Arial, sans-serif;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        --wrap: 1080px;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0; background: var(--warm-white); color: var(--charcoal);
+        font-family: var(--font); line-height: 1.55; font-size: 16px;
+      }
+      a { color: var(--charcoal); text-decoration-color: var(--orange); text-underline-offset: 3px; }
+      a:hover { color: var(--orange-dark); }
+      .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 1.25rem; }
+      h1, h2, h3 { line-height: 1.2; margin: 0; }
+      h2 { font-size: 1.6rem; margin-bottom: .4rem; }
+      .lead { color: var(--mid-grey); margin: 0 0 1.6rem; max-width: 60ch; }
+      section { padding: 3.5rem 0; border-top: 1px solid var(--light-grey); }
+
+      /* Top bar */
+      nav.top { border-bottom: 1px solid var(--light-grey); }
+      nav.top .wrap { display: flex; align-items: center; gap: 1.5rem; height: 56px; }
+      nav.top img { height: 28px; display: block; }
+      nav.top ul { display: flex; gap: 1.25rem; list-style: none; margin: 0 0 0 auto; padding: 0; font-size: .9rem; font-weight: 600; }
+      nav.top ul a { text-decoration: none; color: var(--mid-grey); }
+      nav.top ul a:hover { color: var(--charcoal); }
+
+      /* Hero */
+      .hero { padding: 4rem 0 3rem; }
+      .hero .wrap { display: grid; grid-template-columns: 1fr 1.1fr; gap: 3rem; align-items: center; }
+      .badge {
+        display: inline-block; padding: .2rem .65rem; border-radius: 999px;
+        background: var(--charcoal); color: var(--warm-white);
+        font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+      }
+      .hero h1 { font-size: clamp(2rem, 4.2vw, 3rem); margin: 1rem 0 .9rem; }
+      .hero h1 em { font-style: normal; color: var(--orange); }
+      .hero p { font-size: 1.1rem; color: var(--mid-grey); margin: 0 0 1.8rem; max-width: 44ch; }
+      .cta { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; }
+      .btn {
+        display: inline-flex; align-items: center; gap: .5rem; padding: .85rem 1.5rem;
+        border-radius: 10px; font-weight: 700; font-size: 1rem; text-decoration: none;
+        border: 2px solid var(--charcoal); color: var(--charcoal); background: transparent;
+      }
+      .btn:hover { background: var(--charcoal); color: var(--warm-white); }
+      .btn.primary { background: var(--orange); border-color: var(--orange); color: #fff; font-size: 1.1rem; padding: 1rem 1.8rem; }
+      .btn.primary:hover { background: var(--orange-dark); border-color: var(--orange-dark); }
+      .note { font-size: .82rem; color: var(--mid-grey); margin-top: 1rem; }
+      .shot {
+        display: block; width: 100%; height: auto; border-radius: 10px;
+        border: 1px solid var(--light-grey); box-shadow: 0 12px 32px rgba(37, 43, 49, .14); background: var(--card);
+      }
+
+      /* Feature cards */
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
+      .card {
+        background: var(--card); border: 1px solid var(--light-grey); border-radius: 10px; padding: 1.2rem 1.25rem;
+      }
+      .card h3 { font-size: 1rem; margin-bottom: .35rem; }
+      .card p { margin: 0; color: var(--mid-grey); font-size: .93rem; }
+      .card h3::before {
+        content: ""; display: inline-block; width: .55rem; height: .55rem; border-radius: 2px;
+        background: var(--orange); margin-right: .5rem; vertical-align: .1rem;
+      }
+
+      /* Steps */
+      ol.steps { list-style: none; counter-reset: s; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+      ol.steps li { counter-increment: s; background: var(--card); border: 1px solid var(--light-grey); border-radius: 10px; padding: 1.2rem 1.25rem; }
+      ol.steps li::before {
+        content: counter(s); display: inline-grid; place-items: center; width: 1.8rem; height: 1.8rem;
+        border-radius: 50%; background: var(--charcoal); color: var(--warm-white); font-weight: 700; margin-bottom: .6rem;
+      }
+      ol.steps strong { display: block; margin-bottom: .2rem; }
+      ol.steps span { color: var(--mid-grey); font-size: .93rem; }
+
+      /* Screenshots */
+      .shots { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.25rem; align-items: start; }
+      figure { margin: 0; }
+      figcaption { font-size: .85rem; color: var(--mid-grey); margin-top: .5rem; }
+
+      /* Link lists */
+      .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 2rem; }
+      .cols h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--mid-grey); margin-bottom: .8rem; }
+      ul.links { list-style: none; margin: 0; padding: 0; }
+      ul.links li { padding: .5rem 0; border-bottom: 1px solid var(--light-grey); }
+      ul.links li:last-child { border-bottom: 0; }
+      ul.links a { font-weight: 600; text-decoration: none; }
+      ul.links a:hover { text-decoration: underline; }
+      ul.links small { display: block; color: var(--mid-grey); font-size: .85rem; }
+
+      /* Limits table */
+      table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--light-grey); border-radius: 10px; overflow: hidden; font-size: .93rem; }
+      th, td { text-align: left; padding: .65rem .9rem; border-bottom: 1px solid var(--light-grey); vertical-align: top; }
+      th { background: #EFECE6; font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--mid-grey); }
+      tr:last-child td { border-bottom: 0; }
+      code { font-family: var(--mono); font-size: .88em; background: #EFECE6; padding: .08rem .3rem; border-radius: 4px; }
+
+      /* Final call to action and footer */
+      .launch { text-align: center; }
+      .launch p { color: var(--mid-grey); margin: .5rem auto 1.5rem; max-width: 52ch; }
+      footer { border-top: 1px solid var(--light-grey); padding: 1.6rem 0 2.2rem; color: var(--mid-grey); font-size: .85rem; }
+      footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
+      footer a { color: var(--charcoal); }
+
+      @media (max-width: 860px) {
+        .hero .wrap, .shots { grid-template-columns: 1fr; }
+        nav.top ul { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="top">
+      <div class="wrap">
+        <a href="./"><img src="qucs-s-web-horizontal.svg" alt="Qucs-S Web"></a>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#start">Getting started</a></li>
+          <li><a href="#docs">Documentation</a></li>
+          <li><a href="https://github.com/telmomm/qucs-s-web">GitHub</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div class="wrap">
+        <div>
+          <span class="badge">Experimental · v@QUCS_WEB_VERSION@</span>
+          <h1>Circuit simulation <em>in the browser</em>.</h1>
+          <p>The original Qucs-S circuit simulator, compiled to WebAssembly. Nothing to
+            install: draw, simulate and plot results in a browser tab. All computation
+            runs on your own machine.</p>
+          <div class="cta">
+            <a class="btn primary" href="qucs-s.html">Launch Qucs-S Web &rarr;</a>
+            <a class="btn" href="https://github.com/telmomm/qucs-s-web">Source code</a>
+          </div>
+          <p class="note">For Chrome, Edge and Firefox on a desktop or laptop. The first load downloads about 10&nbsp;MB.</p>
+        </div>
+        <img class="shot" src="images/editor.png" alt="Qucs-S running in the browser with an example schematic opened">
+      </div>
+    </header>
+
+    <section id="features">
+      <div class="wrap">
+        <h2>What works today</h2>
+        <p class="lead">This is the Qucs-S @QUCS_VERSION@ application, not a new simulator. The project adds
+          only what the browser needs: files, storage and simulators compiled to WebAssembly.</p>
+        <div class="grid">
+          <div class="card"><h3>Full schematic editor</h3><p>The Qucs-S editor and component libraries, with the same menus, toolbars and file format as the desktop app.</p></div>
+          <div class="card"><h3>ngspice in the browser</h3><p>DC, AC and transient simulation with ngspice compiled to WebAssembly. Results are checked against desktop Qucs-S.</p></div>
+          <div class="card"><h3>Qucsator-RF in the browser</h3><p>S-parameters, AC, DC, transient, harmonic balance and noise. Choose <em>Qucsator</em> in the toolbar.</p></div>
+          <div class="card"><h3>Your own files</h3><p><em>File &gt; Open</em> reads schematics or a project <code>.zip</code> from your computer. <em>Save to computer</em> puts a copy back.</p></div>
+          <div class="card"><h3>Projects kept in the browser</h3><p>Work is stored locally (IndexedDB) between visits, with a warning before you close a tab with unsaved changes.</p></div>
+          <div class="card"><h3>Ready-made examples</h3><p>About 100 upstream examples in <em>File &gt; Examples</em>, ready to open and simulate.</p></div>
+          <div class="card"><h3>Tools menu</h3><p>Filter and active filter synthesis, line calculator, attenuators, power combiners, S-parameter viewer, RxCalc and matching circuits.</p></div>
+          <div class="card"><h3>Private by design</h3><p>A set of static files with no server-side component. Your circuits never leave your machine.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="start">
+      <div class="wrap">
+        <h2>Getting started</h2>
+        <p class="lead">Your first simulation takes about a minute.</p>
+        <ol class="steps">
+          <li><strong>Launch the app</strong><span>Open <a href="qucs-s.html">Qucs-S Web</a> and wait for the editor to load.</span></li>
+          <li><strong>Open an example</strong><span>Go to <em>File &gt; Examples</em> and pick a circuit, or open one of your own <code>.sch</code> files with <em>File &gt; Open</em>.</span></li>
+          <li><strong>Simulate</strong><span>Press <kbd>F2</kbd> or the simulate button. The results appear in the schematic's diagrams.</span></li>
+          <li><strong>Keep your work</strong><span>Save keeps it in the browser. Use <em>File &gt; Save to computer</em> to take a copy with you.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="screens">
+      <div class="wrap">
+        <h2>Screenshots</h2>
+        <p class="lead">Real captures of the app running in a browser.</p>
+        <div class="shots">
+          <figure>
+            <img class="shot" src="images/simulation.png" alt="AC simulation run by ngspice-wasm inside the browser, with the simulation console and diagrams" loading="lazy">
+            <figcaption>An AC simulation run by ngspice compiled to WebAssembly.</figcaption>
+          </figure>
+          <figure>
+            <img class="shot" src="images/file-menu.png" alt="The File menu with Open, Open from browser storage, Save to computer and Examples" loading="lazy">
+            <figcaption>The <em>File</em> menu connects browser storage with your computer.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="limits">
+      <div class="wrap">
+        <h2>Current limits</h2>
+        <p class="lead">Some desktop features depend on programs that are not available in a browser yet.</p>
+        <table>
+          <thead><tr><th>Feature</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>XSPICE digital and code models (for example the 555 timer)</td><td>Not built yet</td></tr>
+            <tr><td>Xyce simulator</td><td>Not available</td></tr>
+            <tr><td>Octave window, RF Layout, data files converter</td><td>Disabled in the menus</td></tr>
+            <tr><td>Writing back to the original file on your computer</td><td>Chrome and Edge only. Firefox and Safari download a copy instead</td></tr>
+            <tr><td>Safari, phones and small screens</td><td>Not validated or not supported</td></tr>
+          </tbody>
+        </table>
+        <p class="note">Details in the <a href="https://github.com/telmomm/qucs-s-web/blob/main/docs/COMPATIBILITY.md">compatibility matrix</a>.</p>
+      </div>
+    </section>
+
+    <section id="docs">
+      <div class="wrap">
+        <h2>Documentation and links</h2>
+        <p class="lead">The documentation lives in the GitHub repository.</p>
+        <div class="cols">
+          <div>
+            <h3>Using the app</h3>
+            <ul class="links">
+              <li><a href="https://github.com/telmomm/qucs-s-web/blob/main/docs/USER_GUIDE.md">User guide</a><small>Files, browser storage, simulators and limits</small></li>
+              <li><a href="https://github.com/telmomm/qucs-s-web/blob/main/docs/EXAMPLES.md">Examples</a><small>The circuits in File &gt; Examples</small></li>
+              <li><a href="https://github.com/telmomm/qucs-s-web/blob/main/docs/COMPATIBILITY.md">Compatibility</a><small>What works compared with desktop Qucs-S</small></li>
+              <li><a href="https://github.com/telmomm/qucs-s-web/blob/main/CHANGELOG.md">Changelog</a><small>What changed in each version</small></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Project and development</h3>
+            <ul class="links">
+              <li><a href="https://github.com/telmomm/qucs-s-web">Source code on GitHub</a><small>Repository, issues and releases</small></li>
+              <li><a href="https://github.com/telmomm/qucs-s-web/blob/main/ROADMAP.md">Roadmap</a><small>Phases, milestones and next steps</small></li>
+              <li><a href="https://github.com/telmomm/qucs-s-web/blob/main/docs/BUILDING.md">Building</a><small>Reproducible Docker build and local setup</small></li>
+              <li><a href="https://github.com/telmomm/qucs-s-web/blob/main/docs/TECHNICAL_DESIGN.md">Technical design</a><small>Architecture, adapters and <a href="https://github.com/telmomm/qucs-s-web/tree/main/docs/adr">ADRs</a></small></li>
+              <li><a href="https://github.com/telmomm/qucs-s-web/issues">Report a problem</a><small>Bugs and feature requests</small></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Related projects</h3>
+            <ul class="links">
+              <li><a href="https://github.com/ra3xdh/qucs_s">Qucs-S</a><small>The upstream desktop simulator this is based on</small></li>
+              <li><a href="https://ra3xdh.github.io/">Qucs-S website</a><small>Upstream documentation and downloads</small></li>
+              <li><a href="https://ngspice.sourceforge.io/">ngspice</a><small>The SPICE engine, here compiled to WebAssembly</small></li>
+              <li><a href="https://github.com/ra3xdh/qucsator_rf">Qucsator-RF</a><small>The RF simulator, here compiled to WebAssembly</small></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="launch">
+      <div class="wrap">
+        <h2>Ready to try it?</h2>
+        <p>Free and open source, released under the GPL. Nothing to install and no account needed.</p>
+        <a class="btn primary" href="qucs-s.html">Launch Qucs-S Web &rarr;</a>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap">
+        <span>Qucs-S Web v@QUCS_WEB_VERSION@ by <a href="https://github.com/telmomm">telmomm</a>. Based on
+          <a href="https://github.com/ra3xdh/qucs_s">Qucs-S @QUCS_VERSION@</a>. An independent project, not affiliated with or endorsed by the Qucs-S developers.</span>
+        <span><a href="LICENSE.txt">GPL-3.0-or-later</a> · <a href="THIRD_PARTY_LICENSES.txt">Third-party licences</a> · <a href="BUILD-INFO.txt">Build info</a></span>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -56,7 +56,9 @@ jobs:
           out=_site
           mkdir -p "$out"
           b=build/wasm-docker
-          cp "$b"/qucs-s.html "$out"/index.html
+          # Landing page at the site root; the app is qucs-s.html.
+          cp "$b"/index.html "$out"/index.html
+          cp -R "$b"/images "$out"/
           cp "$b"/qucs-s.html "$b"/qucs-s.js "$b"/qucs-s.wasm "$b"/qucs-s.data "$b"/qtloader.js "$out"/
           cp "$b"/*.svg "$b"/LICENSE.txt "$b"/THIRD_PARTY_NOTICES.md "$b"/THIRD_PARTY_LICENSES.txt "$out"/
           # In-browser simulation engine and its bridge, when built (Phase 5).

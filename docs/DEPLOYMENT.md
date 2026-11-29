@@ -7,7 +7,8 @@ COOP/COEP isolation.
 ## Files
 | File | Purpose |
 |---|---|
-| `index.html` / `qucs-s.html` | Branded entry page (web/shell) |
+| `index.html`, `images/` | Landing page: links to the app, documentation and repository (web/landing) |
+| `qucs-s.html` | The app's branded page (web/shell) |
 | `qucs-s.js`, `qucs-s.wasm`, `qucs-s.data`, `qtloader.js` | Application, component library, Qt loader |
 | `ngspice-wasm/`, `qucs-web-sim.js` | In-browser simulation engine and its bridge |
 | `*.svg` | Brand assets |

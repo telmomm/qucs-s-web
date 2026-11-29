@@ -102,7 +102,7 @@
   </head>
   <body>
     <header id="qsw-header">
-      <a class="brand" href="https://github.com/telmomm/qucs-s-web" title="Qucs-S Web on GitHub">
+      <a class="brand" href="./" title="Qucs-S Web home page">
         <img class="brand-logo" src="qucs-s-web-horizontal.svg" alt="Qucs-S Web">
       </a>
       <span class="descriptor">Circuit simulation in the browser</span>

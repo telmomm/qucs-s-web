@@ -20,7 +20,12 @@ function(qucs_web_add_tool id)
   file(GLOB _hdrs CONFIGURE_DEPENDS "${T_DIR}/*.h")
   add_library(${target} OBJECT ${T_SOURCES} ${_hdrs} ${T_QRC} "${_here}/start/${id}.cpp")
   set_target_properties(${target} PROPERTIES AUTOMOC ON AUTORCC ON CXX_STANDARD 20
-                                             CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
+                                             CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF
+                                             # The WASM Qt kit has no zstd: a host rcc built
+                                             # with it (Linux) would emit zstd resources that
+                                             # reference qResourceFeatureZstd(). Upstream's
+                                             # qt6_add_resources() passes this flag itself.
+                                             AUTORCC_OPTIONS "--no-zstd")
   target_include_directories(${target} PRIVATE
     ${T_INCLUDES} "${T_DIR}" "${_here}" "${_here}/prefix"
     "${CMAKE_BINARY_DIR}/upstream-qucs")   # config.h (QUCS_NAME, PACKAGE_VERSION)

@@ -3,6 +3,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: Se
 
 ## [Unreleased]
 
+### Added
+- Landing page at the site root (`web/landing/`): what works, getting started,
+  screenshots, current limits and links to the documentation. The app moves
+  to `qucs-s.html`, and its header logo links back to the landing page.
+
+### Fixed
+- Docker/CI link failure `undefined symbol: qResourceFeatureZstd()`: the
+  Tools menu resources are now generated with `rcc --no-zstd` (the Linux host
+  rcc compresses with zstd, which the WASM Qt kit does not support).
+
 ## [0.2.0] - 2026-11-28 (experimental)
 Qucs-S 26.1.1 (`b88d6fe`) + 2 patches, Qt 6.10.3, Emscripten 4.0.7,
 ngspice 47 (+3 patches), Qucsator-RF 1.0.7 (+2 patches).

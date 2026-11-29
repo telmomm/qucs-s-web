@@ -81,6 +81,11 @@ function(qucs_web_install_web_files target)
   set(PRELOAD "")
   set(QUCS_WEB_VERSION "${qucs-s-web_VERSION}")
   configure_file("${CMAKE_SOURCE_DIR}/web/shell/qucs-s.html.in" "${out}/${target}.html" @ONLY)
+  # Landing page (site root): links to the app, the docs and the repository.
+  configure_file("${CMAKE_SOURCE_DIR}/web/landing/index.html.in" "${out}/index.html" @ONLY)
+  foreach(img editor.png simulation.png file-menu.png)
+    configure_file("${CMAKE_SOURCE_DIR}/docs/images/${img}" "${out}/images/${img}" COPYONLY)
+  endforeach()
 
   set(qt_platforms "${QT6_INSTALL_PREFIX}/plugins/platforms")
   configure_file("${qt_platforms}/qtloader.js" "${out}/qtloader.js" COPYONLY)

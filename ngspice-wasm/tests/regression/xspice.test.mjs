@@ -4,7 +4,7 @@
 // XSPICE: event-driven simulation and the statically linked code models
 // (patch 0004, src/bindings/codemodels.c). Each expected value was checked
 // against a native ngspice-44.2 (Homebrew, with its .cm libraries) running
-// the same netlist; the 555 test compares with that run numerically.
+// the same netlist; the 555 test compares with a native ngspice-47.
 //
 // Run: npm test (after emscripten/build.sh)
 
@@ -152,10 +152,19 @@ echo "TUP $&tup"
 // a TLC555 (TI model, adapted for ngspice by Holger Vogt; its discharge
 // switch is an XSPICE `aswitch`) in an astable circuit. The model is taken
 // from the Qucs-S library in the upstream checkout; the circuit lines are
-// those Qucs-S 26.1.1 writes for the example.
+// those Qucs-S 26.1.1 writes for the example, run for 20 ms instead of 5.
+//
+// The operating point of this circuit does not converge (gmin and source
+// stepping fail, natively too) and ngspice falls back to a pseudo-transient
+// operating point. Its result depends on rounding, so the first cycles
+// differ between builds: in the 5 ms of the example the edges of native
+// ngspice-47 and ngspice-wasm are up to 0.8 ms apart, because the CONT pin
+// (10 nF) starts from a different voltage (native 0.34 V, WASM 1.78 V) and
+// settles to 2/3 Vcc within a few ms. The steady oscillation is the same:
+// compared here.
 const LIB_555 = new URL('../../../upstream/qucs_s/library/555_timer.lib', import.meta.url);
 
-test('555 astable with the TI TLC555 model (XSPICE switch) matches native ngspice', {
+test('555 astable with the TI TLC555 model (XSPICE switch): steady state matches native ngspice-47', {
   skip: existsSync(LIB_555) ? false : 'upstream/qucs_s not checked out',
 }, async () => {
   const lib = readFileSync(LIB_555, 'utf8');
@@ -173,8 +182,8 @@ C2 0 _net2  0.22U
 
 .control
 
-tran 2.5e-06 0.005 0
-write spice4qucs.tr1.plot v(out)
+tran 2.5e-06 0.02 0
+write spice4qucs.tr1.plot v(out) v(_net3)
 destroy all
 reset
 
@@ -188,28 +197,22 @@ exit
   const [plot] = parseRaw(r.files['spice4qucs.tr1.plot']);
   const t = plot.data.time;
   const v = plot.data['v(out)'];
-  const cross = (up) => {
-    const out = [];
-    for (let i = 1; i < t.length; i++) {
-      if ((v[i - 1] < 2.5) === up && (v[i] < 2.5) !== up) {
-        out.push(t[i - 1] + (2.5 - v[i - 1]) / (v[i] - v[i - 1]) * (t[i] - t[i - 1]));
-      }
+  const edges = [];
+  for (let i = 1; i < t.length; i++) {
+    if ((v[i - 1] < 2.5) !== (v[i] < 2.5)) {
+      edges.push(t[i - 1] + (2.5 - v[i - 1]) / (v[i] - v[i - 1]) * (t[i] - t[i - 1]));
     }
-    return out;
-  };
-  const falls = cross(false);
-  const rises = cross(true);
-  // Native ngspice-44.2: falls at 1.44605 ms and 4.78038 ms, rise at
-  // 3.20357 ms; output between 0.0167 V and 5.020 V. Tolerance 1 % of
-  // the 5 ms window (ngspice 44.2 vs 47, different time steps).
-  assert.equal(falls.length, 2, `falls ${falls}`);
-  assert.equal(rises.length, 1, `rises ${rises}`);
-  const near = (got, want) => assert.ok(Math.abs(got - want) < 50e-6, `${got} vs ${want}`);
-  near(falls[0], 1.44605e-3);
-  near(rises[0], 3.20357e-3);
-  near(falls[1], 4.78038e-3);
-  // The first high phase charges C2 from 0 to 2/3 Vcc through 6 kOhm:
-  // ln(3) * 6k * 0.22u = 1.450 ms.
-  assert.ok(Math.abs(falls[0] - Math.log(3) * 6e3 * 0.22e-6) < 0.02 * 1.45e-3);
+  }
+  // Native ngspice-47 (same tarball, built with --enable-xspice on macOS),
+  // last cycles of a 30 ms run: high 1.342 ms, low 1.048 ms; CONT 3.333 V.
+  // Tolerance 1 % (time steps differ between builds).
+  const last = edges.slice(-5);
+  assert.ok(edges.length >= 14, `only ${edges.length} edges`);
+  const halves = last.slice(1).map((e, i) => e - last[i]);
+  const high = v[t.findIndex((x) => x > (last[3] + last[4]) / 2)] > 2.5;
+  const [a, b] = high ? [halves[3], halves[2]] : [halves[2], halves[3]];   // [high, low]
+  assert.ok(Math.abs(a - 1.342e-3) < 0.01 * 1.342e-3, `high phase ${a} s`);
+  assert.ok(Math.abs(b - 1.048e-3) < 0.01 * 1.048e-3, `low phase ${b} s`);
+  assert.ok(Math.abs(plot.data['v(_net3)'].at(-1) - 5 * 2 / 3) < 0.01);
   assert.ok(Math.max(...v) > 4.9 && Math.min(...v) < 0.1);
 });

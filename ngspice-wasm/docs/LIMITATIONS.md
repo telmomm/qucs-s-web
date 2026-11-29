@@ -58,6 +58,21 @@ Not available:
   `ghnggen`): needs Icarus Verilog, Verilator or GHDL shared libraries.
   `d_cosim` itself is compiled in but has nothing to load.
 
+#### Accuracy
+
+`tests/regression/xspice.test.mjs` checks gate truth tables, a flip-flop
+counter, ADC/DAC bridges, `POLY` and the 555 example against native
+ngspice. The upstream digital example, the Gilbert mixer and the op-amp
+templates agree with native ngspice-44.2 (digital edges within 3 ns,
+analog within 3e-3 of the peak).
+
+The 555 example's operating point does not converge, natively either
+(gmin and source stepping fail; ngspice falls back to a pseudo-transient
+operating point). That fallback depends on rounding, so the first few
+milliseconds differ from a native ngspice-47 (edges up to 0.8 ms apart in
+the example's 5 ms). After the CONT pin settles, both oscillate with the
+same period (1.342 ms high, 1.048 ms low, within 0.1 %).
+
 #### How the static linking works
 
 1. `cmpp`, the code model preprocessor, is built with the host C compiler

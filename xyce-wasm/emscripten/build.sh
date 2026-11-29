@@ -60,27 +60,8 @@ want() { case " $QW_STAGES " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 done_stage() { [ -f "$STAMPS/$1" ]; }
 mark() { mkdir -p "$STAMPS"; date -u +%FT%TZ > "$STAMPS/$1"; }
 
-# --- Tools -------------------------------------------------------------------------
-command -v emcc >/dev/null || die "emcc not found: source emsdk_env.sh first"
-for tool in cmake ninja python3 flex; do
-  command -v "$tool" >/dev/null || die "$tool not found"
-done
-# bison >= 3.3 (macOS ships 2.3; Homebrew's is keg-only).
-BISON_BIN="${BISON_DIR:-}"
-if [ -z "$BISON_BIN" ] && [ -x /opt/homebrew/opt/bison/bin/bison ]; then BISON_BIN=/opt/homebrew/opt/bison/bin; fi
-if [ -z "$BISON_BIN" ] && [ -x /usr/local/opt/bison/bin/bison ]; then BISON_BIN=/usr/local/opt/bison/bin; fi
-if [ -n "$BISON_BIN" ]; then export PATH="$BISON_BIN:$PATH"; fi
-EMCC_VERSION="$(emcc -dumpversion)"
-EMSDK_ROOT="$(cd "$(dirname "$(command -v emcc)")/../.." && pwd)"
-log "emcc $EMCC_VERSION, $(bison --version | head -1), $(flex --version)"
-
 if [ "$QW_CLEAN" = 1 ]; then rm -rf "$SRC_DIR" "$PREFIX" "$STAMPS" "$BUILD_DIR"/lapack "$BUILD_DIR"/amd "$BUILD_DIR"/trilinos "$BUILD_DIR"/xyce; fi
 mkdir -p "$DL_DIR" "$SRC_DIR" "$PREFIX/lib" "$PREFIX/include" "$STAMPS"
-
-# Reproducibility: strip build and emsdk paths from the binary.
-MAP_FLAGS="-ffile-prefix-map=$SRC_DIR=/src -ffile-prefix-map=$BUILD_DIR=/build -ffile-prefix-map=$EMSDK_ROOT=/emsdk"
-C_FLAGS="$QW_OPT -DNDEBUG $MAP_FLAGS"
-CXX_FLAGS="$QW_OPT -DNDEBUG -fwasm-exceptions $MAP_FLAGS"
 
 # --- fetch -------------------------------------------------------------------------
 fetch() {   # name url sha256 dir
@@ -107,8 +88,32 @@ if want fetch && ! done_stage fetch; then
   fetch trilinos "$TRILINOS_URL" "$TRILINOS_SHA256" "$TRILINOS_DIR"
   fetch suitesparse "$SUITESPARSE_URL" "$SUITESPARSE_SHA256" "$SUITESPARSE_DIR"
   fetch clapack "$CLAPACK_URL" "$CLAPACK_SHA256" "$CLAPACK_DIR"
+  fetch flex "$FLEX_URL" "$FLEX_SHA256" "$FLEX_DIR"
   mark fetch
 fi
+
+# --- Tools -------------------------------------------------------------------------
+# The fetch stage needs only curl and tar (scripts/docker-build.sh runs it on
+# the host, the other stages in the Docker image).
+if [ "$QW_STAGES" = fetch ]; then log "Stages done: $(ls "$STAMPS" | tr '\n' ' ')"; exit 0; fi
+command -v emcc >/dev/null || die "emcc not found: source emsdk_env.sh first"
+for tool in cmake ninja python3 flex; do
+  command -v "$tool" >/dev/null || die "$tool not found"
+done
+# bison >= 3.3 (macOS ships 2.3; Homebrew's is keg-only).
+BISON_BIN="${BISON_DIR:-}"
+if [ -z "$BISON_BIN" ] && [ -x /opt/homebrew/opt/bison/bin/bison ]; then BISON_BIN=/opt/homebrew/opt/bison/bin; fi
+if [ -z "$BISON_BIN" ] && [ -x /usr/local/opt/bison/bin/bison ]; then BISON_BIN=/usr/local/opt/bison/bin; fi
+if [ -n "$BISON_BIN" ]; then export PATH="$BISON_BIN:$PATH"; fi
+EMCC_VERSION="$(emcc -dumpversion)"
+EMSDK_ROOT="$(cd "$(dirname "$(command -v emcc)")/../.." && pwd)"
+log "emcc $EMCC_VERSION, $(bison --version | head -1), $(flex --version)"
+
+# Reproducibility: strip build and emsdk paths from the binary.
+MAP_FLAGS="-ffile-prefix-map=$SRC_DIR=/src -ffile-prefix-map=$BUILD_DIR=/build -ffile-prefix-map=$EMSDK_ROOT=/emsdk"
+C_FLAGS="$QW_OPT -DNDEBUG $MAP_FLAGS"
+CXX_FLAGS="$QW_OPT -DNDEBUG -fwasm-exceptions $MAP_FLAGS"
+
 
 # --- lapack ------------------------------------------------------------------------
 # CLAPACK's own CMake build runs host programs (arithchk) and builds tests;
@@ -242,6 +247,7 @@ if want xyce && ! done_stage xyce; then
       -DBUILD_SHARED_LIBS=OFF \
       -DBISON_EXECUTABLE="$(command -v bison)" \
       -DFLEX_EXECUTABLE="$(command -v flex)" \
+      -DFLEX_INCLUDE_DIR="$SRC_DIR/$FLEX_DIR/src" \
       -DCMAKE_PROJECT_INCLUDE="$HERE/wasm-link.cmake" \
       "-DQW_LINK_OPTIONS=$(IFS=';'; echo "${XYCE_LDFLAGS[*]}")" \
       > "$BUILD_DIR/xyce-configure.log" 2>&1 \
@@ -250,6 +256,43 @@ if want xyce && ! done_stage xyce; then
   ninja -C "$X" -j "$JOBS" Xyce > "$BUILD_DIR/xyce-build.log" 2>&1 \
     || { grep -B2 -A12 -m3 'error' "$BUILD_DIR/xyce-build.log" | head -60; die "Xyce build failed"; }
   mark xyce
+fi
+
+# --- dist --------------------------------------------------------------------------
+if want dist; then
+  X="$BUILD_DIR/xyce"
+  log "Assembling $DIST_DIR"
+  rm -rf "$DIST_DIR"
+  mkdir -p "$DIST_DIR"
+  # An ES module (EXPORT_ES6), although the toolchain names it .js.
+  cp "$X/src/Xyce.js" "$DIST_DIR/xyce.mjs"
+  cp "$X/src/Xyce.wasm" "$DIST_DIR/xyce.wasm"
+  # The factory looks for its .wasm under its own build name.
+  sed -i.bak 's/Xyce\.wasm/xyce.wasm/g' "$DIST_DIR/xyce.mjs"
+  rm -f "$DIST_DIR/xyce.mjs.bak"
+  sh "$HERE/stage-js.sh" "$DIST_DIR"
+
+  WASM_SHA="$(sha256 "$DIST_DIR/xyce.wasm")"
+  WASM_SIZE="$(wc -c < "$DIST_DIR/xyce.wasm" | tr -d ' ')"
+  WASM_GZ="$(gzip -9 -c "$DIST_DIR/xyce.wasm" | wc -c | tr -d ' ')"
+  PATCHES_SHA="$(cat "$ROOT"/patches/*/*.patch 2>/dev/null | { sha256sum 2>/dev/null || shasum -a 256; } | cut -d' ' -f1)"
+  cat > "$DIST_DIR/BUILDINFO.json" <<EOF
+{
+  "xyce": "$XYCE_VERSION",
+  "xyceCommit": "$XYCE_COMMIT",
+  "trilinos": "$TRILINOS_VERSION",
+  "suitesparse": "$SUITESPARSE_VERSION",
+  "clapack": "$CLAPACK_VERSION",
+  "patchesSha256": "$PATCHES_SHA",
+  "emscripten": "$EMCC_VERSION",
+  "optimisation": "$QW_OPT",
+  "features": { "mpi": false, "fft": "basic", "plugins": false, "threads": false, "exceptions": "wasm" },
+  "wasmSha256": "$WASM_SHA",
+  "wasmBytes": $WASM_SIZE,
+  "wasmGzipBytes": $WASM_GZ
+}
+EOF
+  log "Done: xyce.wasm $WASM_SIZE bytes ($WASM_GZ gzip -9), sha256 $WASM_SHA"
 fi
 
 log "Stages done: $(ls "$STAMPS" | tr '\n' ' ')"

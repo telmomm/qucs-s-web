@@ -1,0 +1,50 @@
+--- a/packages/aztecoo/src/az_c_util.c
++++ b/packages/aztecoo/src/az_c_util.c
+@@ -62,6 +62,11 @@
+ #define DDOT_F77 F77_BLAS_MANGLE(ddot,DDOT)
+ #define DLAMCH_F77 F77_BLAS_MANGLE(dlamch,DLAMCH)
+ 
++/* LAPACK takes no hidden string length here: Trilinos declares DLAMCH and
++ * SLAMCH with the character argument only (Teuchos, Epetra), and a call
++ * whose signature differs from the definition traps in WebAssembly. */
++void SSWAP_F77(int *n, float *sx, int *incx, float *sy, int *incy);
++
+ /* From f2c.h  --  Standard Fortran to C header file */
+ 
+ typedef int integer;
+@@ -304,7 +309,7 @@
+   extern doublereal DDOT_F77(integer *, doublereal *, integer *, doublereal *, 
+     integer *);
+   static doublereal sine, test, zeta1, zeta2, alpha, norma;
+-  extern doublereal DLAMCH_F77(char *, ftnlen);
++  extern doublereal DLAMCH_F77(char *);
+   static doublereal absgam, absalp, cosine, absest;
+ 
+ 
+@@ -395,7 +400,7 @@
+   --x;
+ 
+   /* Function Body */
+-  eps = DLAMCH_F77("Epsilon", (ftnlen)7);
++  eps = DLAMCH_F77("Epsilon");
+   alpha = DDOT_F77(j, &x[1], &c__1, &w[1], &c__1);
+ 
+   absalp = abs(alpha);
+@@ -763,7 +768,7 @@
+   static real b, t, s1, s2, eps, tmp, sine;
+   extern doublereal SDOT_F77(integer *, real *, integer *, real *, integer *);
+   static real test, zeta1, zeta2, alpha, norma, absgam, absalp;
+-  extern doublereal SLAMCH_F77(char *, ftnlen);
++  extern doublereal SLAMCH_F77(char *);
+   static real cosine, absest;
+ 
+ 
+@@ -854,7 +859,7 @@
+   --x;
+ 
+   /* Function Body */
+-  eps = SLAMCH_F77("Epsilon", (ftnlen)7);
++  eps = SLAMCH_F77("Epsilon");
+   alpha = SDOT_F77(j, &x[1], &c__1, &w[1], &c__1);
+ 
+   absalp = dabs(alpha);

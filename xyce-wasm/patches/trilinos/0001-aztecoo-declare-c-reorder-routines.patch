@@ -1,0 +1,15 @@
+--- a/packages/aztecoo/src/az_aztec.h	2026-11-29 16:27:24
++++ b/packages/aztecoo/src/az_aztec.h	2026-11-29 16:27:24
+@@ -611,6 +611,12 @@
+ #   define AZ_FNROOT_F77                 az_fnroot_c
+ #   define MC64AD_F77                    mc64ad_c
+ #   define AZ_RCM_F77                    az_rcm_c
++/* C translations in az_c_reorder.c; declared here because C99 (and clang
++ * 16+, e.g. Emscripten) rejects implicit declarations. */
++int az_fnroot_c(int *root, int *xadj, int *adjncy, int *mask, int *nlvl,
++                int *xls, int *ls);
++int az_rcm_c(int *root, int *xadj, int *adjncy, int *mask, int *perm,
++             int *ccsize, int *deg);
+ #endif /* ndef FORTRAN_DISABLED */
+ 
+ #ifndef FORTRAN_DISABLED

@@ -59,6 +59,11 @@ function(qucs_web_configure_wasm_target target)
     target_link_options(${target} PRIVATE
       "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/adapters/simulation/qucsator-placeholder@/usr/local/bin/qucsator_rf")
   endif()
+  # Xyce (xyce-wasm/dist, built by xyce-wasm/emscripten/build.sh): same rule.
+  if(EXISTS "${CMAKE_SOURCE_DIR}/xyce-wasm/dist/xyce.wasm")
+    target_link_options(${target} PRIVATE
+      "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/adapters/simulation/xyce-placeholder@/usr/local/bin/Xyce")
+  endif()
 
   if(TARGET qucs_web_adapters)
     target_link_libraries(${target} qucs_web_adapters)  # plain signature: upstream uses it
@@ -112,6 +117,11 @@ function(qucs_web_install_web_files target)
   else()
     message(STATUS "qucsator-wasm/dist not built: Qucsator is not offered as a simulator")
   endif()
+  if(EXISTS "${CMAKE_SOURCE_DIR}/xyce-wasm/dist/xyce.wasm")
+    file(COPY "${CMAKE_SOURCE_DIR}/xyce-wasm/dist/" DESTINATION "${out}/xyce-wasm")
+  else()
+    message(STATUS "xyce-wasm/dist not built: Xyce is not offered as a simulator")
+  endif()
 
   configure_file("${CMAKE_SOURCE_DIR}/LICENSE" "${out}/LICENSE.txt" COPYONLY)
   configure_file("${CMAKE_SOURCE_DIR}/THIRD_PARTY_NOTICES.md" "${out}/THIRD_PARTY_NOTICES.md" COPYONLY)
@@ -125,6 +135,9 @@ function(qucs_web_install_web_files target)
   endif()
   if(EXISTS "${CMAKE_SOURCE_DIR}/qucsator-wasm/dist/qucsator.wasm")
     list(APPEND _qucs_web_lic_extra --extra-json "${CMAKE_SOURCE_DIR}/qucsator-wasm/third-party.json")
+  endif()
+  if(EXISTS "${CMAKE_SOURCE_DIR}/xyce-wasm/dist/xyce.wasm")
+    list(APPEND _qucs_web_lic_extra --extra-json "${CMAKE_SOURCE_DIR}/xyce-wasm/third-party.json")
   endif()
   execute_process(
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/scripts/gen-third-party-licenses.py"

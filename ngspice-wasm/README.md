@@ -7,7 +7,7 @@ lives in this monorepo only temporarily (ADR-0008). Nothing here references
 
 **Status:** ngspice-47 builds with Emscripten 4.0.7 (local or Docker); DC, AC
 and transient work and are covered by Node.js and browser (Playwright, MS Edge)
-tests. XSPICE and OSDI are not available yet. Not yet wired into Qucs-S Web.
+tests. XSPICE is included (code models linked statically); OSDI is not available. Not yet wired into Qucs-S Web.
 
 ```js
 import { NgspiceWasm } from './dist/api/ngspice-wasm.mjs';
@@ -25,7 +25,7 @@ const r = await ngspice.runBatch({
 | [docs/API.md](docs/API.md) | `runBatch` contract, errors, cancellation, security |
 | [docs/BUILDING.md](docs/BUILDING.md) | Local and Docker builds, outputs, tests |
 | [docs/UPSTREAM.md](docs/UPSTREAM.md) | Pinned ngspice version, patches, wokwi/EEsim audit |
-| [docs/LIMITATIONS.md](docs/LIMITATIONS.md) | What is out (XSPICE, OSDI, threads, ...) and why |
+| [docs/LIMITATIONS.md](docs/LIMITATIONS.md) | What is out (OSDI, extra XSPICE code model libraries, threads, ...) and why |
 
 ## Layout
 

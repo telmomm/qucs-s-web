@@ -72,6 +72,12 @@ const CASES = [
     rtol: 0, atol: 0, atolRange: 1e-4, interpolate: ['time'],
     ignore: [/^ac\./, /^frequency$/], peakOf: 'ac.v(out)',
   }],
+  // XSPICE: the TI TLC555 library model switches its discharge transistor
+  // with an XSPICE `aswitch` (code model linked into ngspice-wasm). An
+  // oscillator's edges move with the time steps of each ngspice version, so
+  // a point-by-point comparison does not apply; the edge times are compared
+  // instead (edgesOf: crossings of half the swing, within `edgeTol` s).
+  ['555timer_osc.sch', ['tran.v(out)', 'time'], { edgesOf: 'tran.v(out)', edgeTol: 50e-6 }],
 ];
 
 for (const [name, vars, tol] of CASES) {
@@ -136,8 +142,28 @@ for (const [name, vars, tol] of CASES) {
       const web = parseQucsDataset(dat);
       const ref = parseQucsDataset(desk);
       expect(Object.keys(ref.variables).length).toBeGreaterThan(1);
-      const problems = compareDatasets(web, ref, tol);
-      expect(problems, `web vs desktop (rtol ${tol.rtol}, atol ${tol.atol})`).toEqual([]);
+      if (tol.edgesOf) {
+        const edges = (ds) => {
+          const v = ds.variables[tol.edgesOf];
+          const t = ds.variables[v.deps[0]].values.map(([x]) => x);
+          const y = v.values.map(([r]) => r);
+          const mid = (Math.max(...y) + Math.min(...y)) / 2;
+          const out = [];
+          for (let i = 1; i < y.length; i++) {
+            if ((y[i - 1] < mid) !== (y[i] < mid)) {
+              out.push(t[i - 1] + (mid - y[i - 1]) / (y[i] - y[i - 1]) * (t[i] - t[i - 1]));
+            }
+          }
+          return out;
+        };
+        const [ew, ed] = [edges(web), edges(ref)];
+        expect(ew.length, `edges: web ${ew}, desktop ${ed}`).toBe(ed.length);
+        ew.forEach((e, i) => expect(Math.abs(e - ed[i]), `edge ${i}: web ${e} s, desktop ${ed[i]} s`)
+          .toBeLessThanOrEqual(tol.edgeTol));
+      } else {
+        const problems = compareDatasets(web, ref, tol);
+        expect(problems, `web vs desktop (rtol ${tol.rtol}, atol ${tol.atol})`).toEqual([]);
+      }
       if (tol.peakOf) {
         // Frequency of the largest magnitude, within one desktop bin.
         const peak = (ds) => {

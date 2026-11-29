@@ -30,7 +30,7 @@ Status values: Pending · Works · Partial · Broken · Excluded. Each "Works" n
 | Tools > RF Layout | No | Excluded | `tests/smoke/tools.spec.mjs` | Separate desktop program (Qucs-RFLayout): menu entry disabled with an explanation |
 | Tools > Data files converter | With Qucsator-RF | Excluded | `tests/smoke/tools.spec.mjs` | Runs `qucsconv_rf` (Qucsator-RF): disabled; the Qucsator-RF WebAssembly build does not ship the converter yet |
 | Qucsator-RF engine (S-parameters, AC, DC, transient, harmonic balance, noise) | Yes (in browser) | **Works** | `qucsator-wasm/tests`, `tests/smoke/qucsator.spec.mjs` | Matches native Qucsator-RF (rtol 1e-9 linear, 1e-6 transient/HB). No run-time Verilog-A modules, digital simulation or ASCO |
-| XSPICE code models (digital, file sources, magnetic cores) | Later | Not started | | No `dlopen`/`cmpp` in WASM yet (`ngspice-wasm/docs/LIMITATIONS.md`) |
+| XSPICE (digital gates and flip-flops, ADC/DAC bridges, analog code models, file sources, magnetic cores, `POLY` sources) | Yes (in browser) | **Works** | `ngspice-wasm/tests/regression/xspice.test.mjs`, `tests/smoke/simulation.spec.mjs` (555 timer) | The seven standard code model libraries are linked into ngspice-wasm (`ngspice-wasm/docs/LIMITATIONS.md`). Truth tables, counter and bridges match native ngspice; the TLC555 oscillator edges match desktop within 50 µs. Other `.cm` libraries cannot be loaded (clear error); user C code models are not built (disabled upstream in Qucs-S 26.1.1 as well) |
 | Xyce | Future | Not started | | |
 | External scripts | Not by default | Excluded | | Security §12.3 |
 | Hardware integration | Future / REMELEC | Excluded from core | | |

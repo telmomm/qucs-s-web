@@ -11,9 +11,8 @@
 #  - examples/qucsator, examples/xyce: other simulators, not in the browser;
 #  - examples/Postprocessing, examples/external_interface, examples/symbols:
 #    need external tools or are not simulations;
-#  - ngspice/Digital, ngspice/XSPICE_CM, the 555 timer (XSPICE switch), the
-#    Gilbert mixer (XSPICE magnetics), the op-amp templates (POLY sources):
-#    need XSPICE, which ngspice-wasm does not include yet;
+#  - ngspice/XSPICE_CM: a user C code model (Qucs-S 26.1.1 no longer builds
+#    them; the test schematic gives an empty netlist on the desktop too);
 #  - ngspice/OpenVAF: Verilog-A (OSDI) models cannot be loaded in a browser;
 #  - examples that also fail with desktop ngspice (empty or invalid netlist),
 #    and one that ngspice 47 rejects (Distortion.sch).
@@ -22,16 +21,8 @@ set(_qucs_web_examples_src "${CMAKE_SOURCE_DIR}/upstream/qucs_s/examples")
 set(QUCS_WEB_EXAMPLES_DIR "${CMAKE_BINARY_DIR}/web-examples")
 
 set(_qucs_web_examples_exclude
-  # Need XSPICE (code models, digital, POLY).
-  "^ngspice/Digital/"
+  # User C code model (XSPICE CMbuilder; not built by Qucs-S 26.1.1).
   "^ngspice/XSPICE_CM/"
-  "^ngspice/General Electronics/555timer_osc\\.sch$"
-  "^ngspice/RF/Mixers/gilbert\\.sch$"
-  "^templates_ngspice/AC_TRAN_Active_Filter_analysis\\.sch$"
-  "^templates_ngspice/AC_TRAN_FOUR_OpAmp\\.sch$"
-  "^templates_ngspice/AC_TRAN_OpAmp\\.sch$"
-  "^templates_ngspice/TRAN_FFT_OpAmp\\.sch$"
-  "^templates_ngspice/TRAN_FOUR_OpAmp\\.sch$"
   # Verilog-A through OpenVAF/OSDI.
   "^ngspice/OpenVAF/"
   # Fail with desktop ngspice as well.

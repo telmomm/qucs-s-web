@@ -67,12 +67,23 @@ if [ ! -f "$PREFIX/trilinos/lib/cmake/Trilinos/TrilinosConfig.cmake" ]; then
 fi
 
 log "Native Xyce $XYCE_VERSION"
+# FlexLexer.h matching the host flex (see build.sh, stage "xyce").
+FLEX_INC="$N/flex-include"
+mkdir -p "$FLEX_INC"
+cp "$SRC_DIR/$FLEX_DIR/src/FlexLexer.h" "$FLEX_INC/FlexLexer.h"
+if flex --version | grep -q Apple; then
+  sed -i.bak \
+    -e 's/virtual int LexerInput( char\* buf, int max_size );/virtual size_t LexerInput( char* buf, size_t max_size );/' \
+    -e 's/virtual void LexerOutput( const char\* buf, int size );/virtual void LexerOutput( const char* buf, size_t size );/' \
+    "$FLEX_INC/FlexLexer.h"
+  rm -f "$FLEX_INC/FlexLexer.h.bak"
+fi
 if [ ! -f "$N/xyce/build.ninja" ]; then
   cmake -S "$SRC_DIR/$XYCE_DIR" -B "$N/xyce" -G Ninja -DCMAKE_BUILD_TYPE=Release \
     -DTrilinos_ROOT="$PREFIX/trilinos" -DXyce_PLUGIN_SUPPORT=OFF -DXyce_TEST_BINARIES=OFF \
     -DXyce_USE_CURL=OFF -DXyce_USE_FFT=ON -DXyce_USE_BASICFFT=ON -DBUILD_SHARED_LIBS=OFF \
     -DBISON_EXECUTABLE="$(command -v bison)" -DFLEX_EXECUTABLE="$(command -v flex)" \
-    -DFLEX_INCLUDE_DIR="$SRC_DIR/$FLEX_DIR/src" \
+    -DFLEX_INCLUDE_DIR="$FLEX_INC" \
     > "$N/xyce-configure.log" 2>&1 || { tail -30 "$N/xyce-configure.log"; die "native Xyce configure failed"; }
 fi
 ninja -C "$N/xyce" -j "$JOBS" Xyce > "$N/xyce-build.log" 2>&1 \

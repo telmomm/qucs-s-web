@@ -211,6 +211,20 @@ if want trilinos && ! done_stage trilinos; then
 fi
 
 # --- xyce --------------------------------------------------------------------------
+# FlexLexer.h must match the flex that generates the scanners. Apple's flex
+# (macOS /usr/bin/flex, "Apple(flex-35)") emits LexerInput/LexerOutput with
+# size_t lengths, upstream flex 2.6.4 with int: adapt the header copy.
+FLEX_INC="$BUILD_DIR/flex-include"
+mkdir -p "$FLEX_INC"
+cp "$SRC_DIR/$FLEX_DIR/src/FlexLexer.h" "$FLEX_INC/FlexLexer.h"
+if flex --version | grep -q Apple; then
+  sed -i.bak \
+    -e 's/virtual int LexerInput( char\* buf, int max_size );/virtual size_t LexerInput( char* buf, size_t max_size );/' \
+    -e 's/virtual void LexerOutput( const char\* buf, int size );/virtual void LexerOutput( const char* buf, size_t size );/' \
+    "$FLEX_INC/FlexLexer.h"
+  rm -f "$FLEX_INC/FlexLexer.h.bak"
+  grep -q 'size_t LexerInput' "$FLEX_INC/FlexLexer.h" || die "could not adapt FlexLexer.h to Apple flex"
+fi
 # shellcheck disable=SC2054  # the commas belong to -s option values
 XYCE_LDFLAGS=(
   "$QW_OPT"
@@ -247,7 +261,7 @@ if want xyce && ! done_stage xyce; then
       -DBUILD_SHARED_LIBS=OFF \
       -DBISON_EXECUTABLE="$(command -v bison)" \
       -DFLEX_EXECUTABLE="$(command -v flex)" \
-      -DFLEX_INCLUDE_DIR="$SRC_DIR/$FLEX_DIR/src" \
+      -DFLEX_INCLUDE_DIR="$FLEX_INC" \
       -DCMAKE_PROJECT_INCLUDE="$HERE/wasm-link.cmake" \
       "-DQW_LINK_OPTIONS=$(IFS=';'; echo "${XYCE_LDFLAGS[*]}")" \
       > "$BUILD_DIR/xyce-configure.log" 2>&1 \

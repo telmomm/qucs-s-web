@@ -64,7 +64,7 @@ test('Matching circuit and text editor open (in-process upstream)', async ({ pag
 test.describe('functional', () => {
   test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 
-  test('filter synthesis: calculate, close, paste the filter into the schematic', async ({ page, browserName }, testInfo) => {
+  for (const how of ['Edit > Paste', 'Ctrl+V']) test(`filter synthesis: calculate, close, paste the filter into the schematic (${how})`, async ({ page, browserName }, testInfo) => {
     test.skip(browserName !== 'chromium', 'clipboard permissions are Chromium-only in Playwright');
     const { step, toolsMenu, opened, logs } = await start(page, testInfo);
     await step('01-tools-menu', toolsMenu);
@@ -80,10 +80,16 @@ test.describe('functional', () => {
     await expect.poll(() => logs.some((l) => l.includes('tool filter closed')), { timeout: 10_000 }).toBe(true);
     // Paste into the (empty) schematic and place it.
     const before = await page.screenshot({ clip: SCHEMATIC });
-    // Edit > Paste: the pasted circuit follows the mouse until a click places it.
-    await step('05-edit-menu', () => clickUntilChanged(page, 66, 51, { x: 0, y: 60, width: 500, height: 400 }));
-    await step('06-paste', async () => {
+    // The pasted circuit follows the mouse until a click places it.
+    if (how === 'Ctrl+V') {
+      // The keyboard shortcut goes to the schematic view, which has the
+      // focus again once the tool's window is closed.
+      await step('05-paste-shortcut', () => page.keyboard.press('ControlOrMeta+V'));
+    } else {
+      await step('05-edit-menu', () => clickUntilChanged(page, 66, 51, { x: 0, y: 60, width: 500, height: 400 }));
       await page.mouse.click(96, 187);
+    }
+    await step('06-paste', async () => {
       await waitForQtIdle(page);
       await page.mouse.move(650, 330, { steps: 5 });
       await page.mouse.move(700, 350, { steps: 5 });

@@ -25,6 +25,10 @@ app footer).
 | Qt Core/Gui third-party parts (double-conversion, tinycbor, md4c, Unicode data, ...) | see generated file | BSD/MIT/CC0/Unicode-3.0/Apache-2.0/... | Linked |
 | Emscripten runtime (musl, libc++, compiler-rt, JS support) | 4.0.7 | MIT; Apache-2.0 WITH LLVM-exception; MIT OR NCSA | Linked |
 | ngspice (ngspice-wasm) | 47, `a80f6e3e`, 2 patches (`ngspice-wasm/patches/`) | BSD-3-Clause; KLU LGPL-2.1-or-later; numparam LGPL-2.0-or-later | Separate `ngspice.wasm` loaded in a Web Worker. LGPL parts are statically linked; full source and build scripts are published, so relinking is possible |
+| Xyce (xyce-wasm, serial) | 7.10.0, `a592a42a`, no source patches | GPL-3.0-or-later | Separate `xyce.wasm` loaded in a Web Worker on first use. Source tarballs pinned in `xyce-wasm/xyce.lock` |
+| Trilinos packages in xyce-wasm (Teuchos, Epetra, EpetraExt, Triutils, AztecOO, Belos, Ifpack, NOX/LOCA, TrilinosCouplings, Amesos, Sacado) | 14.4.0, 2 patches (`xyce-wasm/patches/trilinos/`) | BSD-3-Clause; Amesos, Sacado and some NOX/Belos/Ifpack/TrilinosCouplings files LGPL-2.1-or-later | Statically linked into `xyce.wasm`; full source and build scripts are published, so relinking is possible |
+| KLU, BTF, COLAMD (copies bundled with Trilinos), SuiteSparse_config + AMD 7.8.3 | see `xyce-wasm/third-party.json` | KLU, BTF: LGPL-2.1-or-later; COLAMD, AMD: BSD-3-Clause | Statically linked into `xyce.wasm` |
+| CLAPACK (reference BLAS + LAPACK in C) and the libf2c subset it uses | 3.2.1 | BSD-3-Clause; libf2c: HPND-style (AT&T/Lucent/Bellcore) | Statically linked into `xyce.wasm`. Subroutines rewritten to return `void` (`xyce-wasm/emscripten/clapack-void.py`) |
 | Playwright (`@playwright/test` 1.57.0) | dev/test only | Apache-2.0 | Not distributed |
 | Qucs-S component library and examples | 26.1.1 | Qucs-S (GPL) unless stated in the file | Shipped as data. `tests/projects` copies examples |
 | Qucs-S Web brand assets | — | Project assets (`assets/`) | Not affiliated with Qucs-S. See `assets/brand/brand-guide.md` |

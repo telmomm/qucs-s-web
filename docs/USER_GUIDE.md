@@ -80,8 +80,8 @@ and choose *Simulation > Simulate*.
 - The examples are copied into `QucsWorkspace/examples` in your browser
   storage. Your edits and simulation results are kept there.
 - To get an original example back, delete the file and reload the page.
-- Examples that need parts not yet available in the browser (digital logic
-  and other XSPICE models, Verilog-A) are not included. See
+- Examples that need parts not available in the browser (Verilog-A models,
+  external programs) are not included. See
   [EXAMPLES.md](EXAMPLES.md).
 
 ## Tools menu

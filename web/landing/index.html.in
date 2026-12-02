@@ -174,7 +174,7 @@
           <div class="card"><h3>Qucsator-RF in the browser</h3><p>S-parameters, AC, DC, transient, harmonic balance and noise. Choose <em>Qucsator</em> in the toolbar.</p></div>
           <div class="card"><h3>Your own files</h3><p><em>File &gt; Open</em> reads schematics or a project <code>.zip</code> from your computer. <em>Save to computer</em> puts a copy back.</p></div>
           <div class="card"><h3>Projects kept in the browser</h3><p>Work is stored locally (IndexedDB) between visits, with a warning before you close a tab with unsaved changes.</p></div>
-          <div class="card"><h3>Ready-made examples</h3><p>About 100 upstream examples in <em>File &gt; Examples</em>, ready to open and simulate.</p></div>
+          <div class="card"><h3>Ready-made examples</h3><p>Over 100 upstream examples in <em>File &gt; Examples</em>, ready to open and simulate.</p></div>
           <div class="card"><h3>Tools menu</h3><p>Filter and active filter synthesis, line calculator, attenuators, power combiners, S-parameter viewer, RxCalc and matching circuits.</p></div>
           <div class="card"><h3>Private by design</h3><p>A set of static files with no server-side component. Your circuits never leave your machine.</p></div>
         </div>
@@ -218,7 +218,7 @@
         <table>
           <thead><tr><th>Feature</th><th>Status</th></tr></thead>
           <tbody>
-            <tr><td>XSPICE digital and code models (for example the 555 timer)</td><td>Not built yet</td></tr>
+            <tr><td>XSPICE: extra code model libraries (<code>.cm</code> files) and user C code models</td><td>Not available. The built-in digital and analog code models work (for example the 555 timer)</td></tr>
             <tr><td>Xyce simulator</td><td>Not available</td></tr>
             <tr><td>Octave window, RF Layout, data files converter</td><td>Disabled in the menus</td></tr>
             <tr><td>Writing back to the original file on your computer</td><td>Chrome and Edge only. Firefox and Safari download a copy instead</td></tr>

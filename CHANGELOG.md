@@ -18,6 +18,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: Se
 - Landing page at the site root (`web/landing/`): what works, getting started,
   screenshots, current limits and links to the documentation. The app moves
   to `qucs-s.html`, and its header logo links back to the landing page.
+- **XSPICE in the browser:** ngspice-wasm is built with XSPICE, and the
+  seven standard code model libraries (`spice2poly`, `digital`, `analog`,
+  `xtradev`, `xtraevt`, `table`, `tlines`) are linked into `ngspice.wasm`
+  (ngspice-wasm patch 0004, `src/bindings/codemodels.c`). Qucs-S digital
+  gates and flip-flops, ADC/DAC bridges, analog code models (switch,
+  magnetic core, s-domain transfer function, file sources) and `POLY`
+  sources now simulate. `ngspice.wasm` grows by 343 KB (+7 %; +118 KB
+  gzipped) and is still loaded only when a simulation starts.
+  Other `.cm` libraries cannot be loaded at run time; `codemodel` reports
+  that with the list of built-in libraries.
+- File > Examples now includes the digital flip-flop example, the 555
+  timer, the Gilbert mixer and the five op-amp templates (114 schematics,
+  104 demos).
 
 ### Fixed
 - Docker/CI link failure `undefined symbol: qResourceFeatureZstd()`: the

@@ -11,7 +11,7 @@ single-threaded) does not do, and why.
 | Built-in device models (BSIM3/4, BSIM-SOI, HiSIM, VBIC, HICUM2, VDMOS, ...) | **In** | All of ngspice's `src/spicelib/devices`, including the C++ HICUM2 model. |
 | KLU solver | **In** (untested) | Compiled in; the default solver is still Sparse 1.3, as the run logs show. KLU selection through options is not tested yet. |
 | Control language (`.control`, `let`, `write`, `print`, `meas`, `alter`, `foreach`, ...) | **In** | |
-| **XSPICE** (event-driven simulation, `A` devices, code models) | **Out** | Code models (`analog.cm`, `digital.cm`, `xtradev.cm`, ...) are separate native libraries that ngspice loads with `dlopen()` (`codemodel` in `spinit`), and their sources are generated at build time by the `cmpp` host tool. See below. |
+| **XSPICE** (event-driven simulation, `A` devices, digital, code models, `POLY` sources) | **In** | The standard code model libraries (`spice2poly`, `digital`, `analog`, `xtradev`, `xtraevt`, `table`, `tlines`) are linked statically into `ngspice.wasm` and registered by the usual `codemodel` lines of `spinit` (patch 0004, `src/bindings/codemodels.c`). Tested in `tests/regression/xspice.test.mjs`. See below. |
 | **OSDI** (compiled Verilog-A models, `pre_osdi`, `osdi`) | **Out** | Loads native `.osdi` shared libraries with `dlopen()`. A browser cannot load native code. Verilog-A would need OpenVAF to emit WebAssembly side modules: research, not planned. |
 | CIDER (numerical device simulation) | Out | Not needed by Qucs-S; can be enabled with `--enable-cider` if asked. |
 | FFTW | Out | ngspice falls back to its internal FFT (`fft`, `spec`, `.four` still work). |
@@ -21,39 +21,85 @@ single-threaded) does not do, and why.
 | Interactive console / stdin | **Not exposed** | The API is batch-only. stdin is at EOF. |
 | Shared-library API (`ngSpice_Init`, callbacks, `bg_run`) | Out | Not needed for the Qucs-S process model; see [API.md](API.md#why-this-shape). |
 
-### Qucs-S parts that need XSPICE (unavailable for now)
+### XSPICE: what is in and what is not
 
-Qucs-S 26.1.1 netlists these components to XSPICE `A` devices or code
-models, so a schematic that uses them fails in ngspice-wasm with an "unknown
-model" / "unable to find definition of model" error (non-zero exit code):
+The seven code model libraries that ngspice-47 builds (`CMDIRS` in
+`src/xspice/icm/GNUmakefile.in`) are compiled in, with the same models and
+the same registration order as a desktop ngspice-47. So these Qucs-S 26.1.1
+parts work:
 
 - digital logic: `logical_and/or/nand/nor/xor/xnor/inv/buf`, `d_flipflop`,
-  `dff_SR`, `jkff_SR`, `tff_SR`, digital sources;
-- file-driven sources `vfile`, `ifile` (XSPICE `filesource`);
-- XSPICE generic/code-model components in `spicecomponents/`
-  (`xspicegeneric`, `xsp_codemodel`, `xsp_cmlib`), `XAPWL`, `SDTF`
-  (s-domain transfer function), `core` (magnetic core), `Icouple`;
-- user code models built with Qucs-S's XSPICE CMbuilder.
+  `dff_SR`, `jkff_SR`, `tff_SR`, digital sources, ADC/DAC bridges;
+- file-driven sources `vfile`, `ifile` (XSPICE `filesource`; the data file
+  must be in the run's files, as for any `.include`);
+- XSPICE generic components in `spicecomponents/` (`xspicegeneric`),
+  `XAPWL`, `SDTF` (s-domain transfer function), `core` (magnetic core),
+  `Icouple`;
+- vendor models that use `a` devices (for example the TI TLC555 model of
+  the Qucs-S 555 example: its discharge switch is an `aswitch`) or `POLY`
+  controlled sources (converted to `spice2poly`).
 
-Purely analog schematics (passives, sources, diodes, BJTs, MOSFETs, JFETs,
-op-amp macro-models, B-sources, subcircuits, `.lib`/`.include`) are not
-affected.
+Not available:
 
-### How XSPICE could be added (follow-up, estimated 1–3 days)
+- **Loading other code model libraries at run time.** `codemodel <file>`
+  with any name other than the built-in `spice2poly.cm`, `digital.cm`,
+  `analog.cm`, `xtradev.cm`, `xtraevt.cm`, `table.cm` and `tlines.cm` fails
+  with `Error opening code model "<file>": this WebAssembly build cannot
+  load code model libraries at run time.` and the list of built-in
+  libraries; the run then stops like a desktop run whose `.cm` file is
+  missing. The directory part of the path is ignored, so the absolute
+  paths of a desktop `spinit` or `.spiceinit` still work.
+- **User C code models** (cmpp + a C compiler at simulation time). Qucs-S
+  26.1.1 does not build them either: its `XSPICE_CMbuilder` and the
+  `XSP_CMlib`/`XSP_CodeModel` components are commented out upstream. A
+  browser has no C compiler; compiling user models would need a WebAssembly
+  C compiler and Emscripten dynamic linking. Not planned.
+- **Digital co-simulation** with Verilog/VHDL (`d_cosim`, `vlnggen`,
+  `ghnggen`): needs Icarus Verilog, Verilator or GHDL shared libraries.
+  `d_cosim` itself is compiled in but has nothing to load.
 
-1. Build `cmpp` with the host compiler (not `emcc`) and run it on the code
-   model sources during the cross build.
-2. Either
-   - **static linking (preferred):** compile the standard code-model
-     libraries into the main module, renaming each library's entry tables
-     (`CMdevs`, `CMdevNum`, `CMudns`, `CMudnNum`) and registering them at start
-     instead of `codemodel` + `dlopen()`; small patch to `src/xspice/...`
-     loading code; no change to the JS API; or
-   - **Emscripten dynamic linking:** `-sMAIN_MODULE=2` plus `.cm` side modules
-     placed in MEMFS for `dlopen()`. Less patching, but a larger and slower main
-     module and more files to host.
-3. Re-enable XSPICE in `configure` (drops patch 0002) and add tests with a
-   Qucs-S digital schematic.
+#### Accuracy
+
+`tests/regression/xspice.test.mjs` checks gate truth tables, a flip-flop
+counter, ADC/DAC bridges, `POLY` and the 555 example against native
+ngspice. The upstream digital example, the Gilbert mixer and the op-amp
+templates agree with native ngspice-44.2 (digital edges within 3 ns,
+analog within 3e-3 of the peak).
+
+The 555 example's operating point does not converge, natively either
+(gmin and source stepping fail; ngspice falls back to a pseudo-transient
+operating point). That fallback depends on rounding, so the first few
+milliseconds differ from a native ngspice-47 (edges up to 0.8 ms apart in
+the example's 5 ms). After the CONT pin settles, both oscillate with the
+same period (1.342 ms high, 1.048 ms low, within 0.1 %).
+
+#### How the static linking works
+
+1. `cmpp`, the code model preprocessor, is built with the host C compiler
+   (`CC_FOR_BUILD`, the upstream cross-compilation path).
+2. The upstream code model makefile runs it and compiles the generated
+   `cfunc.c`/`ifspec.c` and the node types with `emcc`. Its `.cm` link step
+   is turned into a relocatable link on every host (`makedefs`, step 4 of
+   `build.sh`), so its output does not depend on the host OS; the `.cm`
+   files themselves are not used.
+3. `build.sh` archives the model objects (`libngwcm.a`) and compiles
+   `src/bindings/codemodel_lib.c` once per library against that library's
+   generated `cminfo.h`/`udninfo.h`: the device and node-type tables that
+   `dlmain.c` exports from a `.cm` file.
+4. Patch 0004: `load_opus()` (the `codemodel` command) looks up the library
+   by file name in that table instead of calling `dlopen()`, then registers
+   devices and node types with the same `add_device()`/`add_udn()` calls.
+5. A `.cm` library reaches the ngspice core through a table of function
+   pointers (`dlmain.c`). Linked into ngspice, the models call the core
+   directly; the three helpers that only `dlmain.c` defines
+   (`fopen_with_path`, `cm_message_printf`, `cm_is_inertial`) are copied into
+   `src/bindings/codemodels.c`.
+
+Alternative considered: Emscripten dynamic linking (`-sMAIN_MODULE` plus
+`.cm` side modules loaded with `dlopen()`). It needs no ngspice patch, but
+makes the main module larger and slower (relocatable code, all of libc
+exported) and adds seven files to download. Static linking costs one small
+patch and keeps a single, lazily loaded `ngspice.wasm`.
 
 ## Runtime limits
 
@@ -77,8 +123,9 @@ affected.
 
 - Paths printed in messages are the virtual paths of the run (for example
   `/home/web_user/QucsWorkspace/spice4qucs`).
-- The `spinit` file is the stock ngspice-47 one with `--disable-xspice
-  --disable-osdi`: no `codemodel`/`osdi` lines are executed.
+- The `spinit` file is the stock ngspice-47 one with `--enable-xspice
+  --disable-osdi`: its `codemodel /ngspice/lib/ngspice/<lib>.cm` lines
+  register the built-in code models; no `osdi` lines are executed.
 - Results agree with a native ngspice-44.2 (Homebrew) on the examples: AC
   `v(out)` identical to 2e-16, transient same 526 time points and
   `v(out)` within 2.3e-5 V (1 V step). The transient difference is

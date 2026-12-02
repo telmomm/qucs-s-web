@@ -41,3 +41,58 @@ Status values: Pending · Works · Partial · Broken · Excluded. Each "Works" n
 | Chromium-based | MS Edge (Playwright channel) | Works (M1) |
 | Firefox | Playwright Firefox 1.57 (144) | Works. Automated input needs a pointerType shim (E14). Manual check in a real Firefox pending |
 | Safari | — | After validation |
+
+## Local limits (in-browser simulation)
+
+Simulation runs on the user's own CPU, in one Web Worker per engine, a fresh
+WebAssembly instance per run. There is no server-side quota (ADR-0015); these
+are the limits a user meets. Measured 2026-12-02 with
+`node scripts/measure-limits.mjs full` and `... ceiling` on an Apple M2
+(8 GB RAM), Node 23 (V8, the engine of Chromium browsers), the same
+`ngspice.wasm` and `qucsator.wasm` the site serves. Firefox and Safari run
+the same code with their own WebAssembly compilers; expect the same order of
+magnitude.
+
+Workload: an RC ladder (N stages) driven by a 1 kHz sine, 1 ms transient with
+the given number of output points, every node written to the dataset as Qucs-S
+does (ngspice: ASCII `write` of all vectors; Qucsator: its dataset).
+
+| Engine | Stages | Points | Time | µs / point | Peak WASM memory | Output file |
+|---|---|---|---|---|---|---|
+| ngspice | 10 | 10⁴ | 0.07 s | 7 | 32 MB (initial) | 3 MB |
+| ngspice | 10 | 10⁵ | 0.6 s | 6 | 38 MB | 30 MB |
+| ngspice | 10 | 10⁶ | 9.7 s | 10 | 344 MB | 298 MB |
+| ngspice | 100 | 10⁴ | 0.5 s | 53 | 32 MB | 23 MB |
+| ngspice | 100 | 10⁵ | 4.9 s | 49 | 286 MB | 230 MB |
+| ngspice | 1000 | 10³ | 0.8 s | 813 | 32 MB | 23 MB |
+| Qucsator | 10 | 10⁴ | 0.6 s | 55 | 32 MB | 4 MB |
+| Qucsator | 10 | 10⁵ | 2.7 s | 27 | 46 MB | 37 MB |
+| Qucsator | 10 | 10⁶ | 48 s | 48 | 344 MB | 372 MB |
+| Qucsator | 100 | 10⁴ | 29 s | 2 894 | 32 MB | 30 MB |
+| Qucsator | 100 | 10⁵ | 759 s | 7 591 | 239 MB | 295 MB |
+
+What follows from it:
+- **Memory ceiling: 4 GB per run** (`MAXIMUM_MEMORY` of both engines; the
+  instance starts at 32 MB and grows). Results stay in memory until the run
+  ends, so memory grows with *nodes × points*: about 30 bytes per stored value
+  for ngspice (344 MB for 11 vectors × 10⁶ points). A transient with about
+  10⁸ stored values (for example 100 nodes × 10⁶ points) reaches the ceiling.
+  At the ceiling ngspice stops with "Not enough memory or heap corruption" and
+  exit code 1, which Qucs-S shows as a failed simulation; the page itself
+  keeps working (measured: a 1.2 GB control vector peaked at 3.4 GB, the next
+  step failed cleanly). Browsers may refuse growth earlier on devices with
+  little RAM; the run then ends as a crash (QProcess `CrashExit`).
+- The result file is then copied to the page and into browser storage
+  (IndexedDB), and Qucs-S loads it for its diagrams: a dataset of a few
+  hundred MB works but takes seconds to load and uses the same amount again
+  in the page. Keep the number of saved points to what the diagram needs.
+- **CPU time:** no limit; *Stop* in the simulation window ends a run at any
+  time (the worker is terminated). ngspice handles 10⁶ points of a small
+  circuit in about 10 s. Qucsator's default solver is a dense LU
+  (`Solver="CroutLU"`), so its time grows quickly with circuit size:
+  100 nodes cost about 50 times more per point than 10 nodes, and 1000 nodes
+  are impractical (over 25 minutes for 10³ points). Use ngspice for large
+  circuits.
+- Single-threaded: one run at a time per engine, on one CPU core
+  (no `SharedArrayBuffer` on GitHub Pages, ADR-0015). The UI stays responsive
+  while the worker computes.

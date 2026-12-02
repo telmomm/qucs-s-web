@@ -13,7 +13,7 @@
 //   node scripts/measure-limits.mjs [quick|full|ceiling]
 //
 // quick (default): a few seconds per engine. full: up to 10^6 points.
-// ceiling: allocates until the 4 GB limit (needs about 4.5 GB of free RAM).
+// ceiling: ngspice allocates up to the 4 GB limit (needs about 4 GB of free RAM).
 // Needs ngspice-wasm/dist and qucsator-wasm/dist.
 import os from 'node:os';
 import path from 'node:path';
@@ -81,19 +81,17 @@ const qucsator = await QucsatorEngine.create();
 
 if (mode === 'ceiling') {
   // ngspice vectors are arrays of doubles: 8 bytes per element.
-  for (const millions of [100, 200, 300, 400, 500]) {
+  // `let` keeps temporary copies, so a vector needs a few times its size;
+  // the last steps cannot fit in 4 GB and show how a run ends there.
+  for (const millions of [50, 100, 150, 200, 250]) {
     const net = `* ceiling\nR1 1 0 1\n.control\nlet a = vector(${millions}e6)\nprint length(a)\n.endc\n.END\n`;
     const r = await runNgspice(ngspice, net);
+    // No analysis in this netlist: batch ngspice exits 1 ("no simulations
+    // run"), so success is the printed length.
+    const ok = r.r.exitStatus === 'normal' && /length\(a\)\s*=\s*\d/.test(r.r.stdout);
     const tail = (r.r.stderr || r.r.stdout).trim().split('\n').slice(-1)[0];
-    console.log(`ngspice\tvector ${millions}M doubles (${millions * 8} MB)\t${r.ok ? 'ok' : `${r.r.exitStatus} exit ${r.r.exitCode}`}\t${MB(r.mem)} MB\t${tail}`);
-    if (!r.ok) break;
-  }
-  // Qucsator: a long transient of a big ladder (every node kept in memory).
-  for (const points of [2e6, 4e6, 8e6]) {
-    const r = await runQucsator(qucsator, qucsatorLadder(20, points));
-    const tail = (r.r.stderr || '').trim().split('\n').slice(-1)[0];
-    console.log(`qucsator\t20 stages, ${points} points\t${r.ok ? 'ok' : `${r.r.exitStatus} exit ${r.r.exitCode}`}\t${(r.ms / 1000).toFixed(1)} s\t${MB(r.mem)} MB\t${MB(r.out)} MB out\t${tail}`);
-    if (!r.ok) break;
+    console.log(`ngspice\tvector ${millions}M doubles (${millions * 8} MB)\t${ok ? 'ok' : `${r.r.exitStatus} exit ${r.r.exitCode}`}\t${MB(r.mem)} MB\t${(r.ms / 1000).toFixed(1)} s\t${tail}`);
+    if (!ok) break;
   }
   process.exit(0);
 }
@@ -105,6 +103,8 @@ console.log('engine\tstages\tpoints\ttime s\tus/point\tpeak MB\toutput MB');
 for (const [name, run, ladder] of [['ngspice', (n) => runNgspice(ngspice, n), ngspiceLadder],
   ['qucsator', (n) => runQucsator(qucsator, n), qucsatorLadder]]) {
   for (const [stages, points] of cases) {
+    // Qucsator's default dense LU solver: 1000 stages take over 25 minutes.
+    if (name === 'qucsator' && stages >= 1000) continue;
     const r = await run(ladder(stages, points));
     if (!r.ok) {
       console.log(`${name}\t${stages}\t${points}\tFAILED\t${(r.r.stderr || r.r.stdout).trim().split('\n').slice(-2).join(' | ')}`);

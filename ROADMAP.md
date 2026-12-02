@@ -129,7 +129,7 @@ must not block the editor milestones.
 - [x] DC, AC and transient reference circuits shown in Qucs-S graphs (`simulation.spec.mjs`: AC filter, BJT DC, RC transient + AC)
 - [x] Numerical comparison against the desktop with stated tolerances (`simulation.spec.mjs` with `QUCS_S_DESKTOP`; transient interpolated at the desktop time points)
 - [x] `.include`/`.lib` files reach the engine (fixed: the EM_JS include pattern lost its backslashes); unknown model parameters only warn (ngspice-wasm patch 0003)
-- [ ] Measure and document local limits (CPU time, WASM memory) in `docs/COMPATIBILITY.md`
+- [x] Measure and document local limits (CPU time, WASM memory) in `docs/COMPATIBILITY.md` ("Local limits"; `scripts/measure-limits.mjs`): time and peak memory per transient point for both engines, and the 4 GB ceiling (ngspice ends cleanly with exit 1)
 - [x] Optional: qucsator_rf to WASM spike (Q8). Went beyond a spike: `qucsator-wasm/` is a second engine, shipped in 0.2.0 (dbb4791). Q8 closed
 
 ## Phase 6: Scalable backend (WP6) → **M7**: *closed, out of scope (ADR-0015)*

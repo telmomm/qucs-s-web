@@ -111,7 +111,7 @@ check is netlist equivalence, not byte identity. Firefox is pending E15
 - [-] ~~`RemoteApiProvider` in `adapters/simulation/` (QNetworkAccessManager, async polling)~~: won't do (ADR-0015). The local launcher behind the QProcess facade replaces it (ADR-0014)
 - [x] Reference circuits simulated from the Qucs-S UI: datasets written and diagrams updated (`simulation.spec.mjs`: AC filter, BJT DC)
 - [x] Numerical comparison against desktop Qucs-S + native ngspice 44.2: AC rtol 1e-6, BJT DC rtol 1e-4, all variables (`simulation.spec.mjs` with `QUCS_S_DESKTOP`)
-- [ ] XSPICE code models (static linking; Qucs-S digital/XSPICE components), see `ngspice-wasm/docs/LIMITATIONS.md`
+- [x] XSPICE code models (static linking; Qucs-S digital/XSPICE components), see `ngspice-wasm/docs/LIMITATIONS.md`
 
 **Gate G3 (M6): a remote simulation started from Qucs-S Web shows its results
 in the original Qucs-S diagrams.**

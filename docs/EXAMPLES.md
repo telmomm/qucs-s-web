@@ -4,8 +4,8 @@
 desktop Qucs-S. They are the upstream Qucs-S 26.1.1 examples that run in the
 browser:
 
-- `ngspice/`, `templates_ngspice/`: 106 schematics that run with
-  ngspice-wasm, including 96 demos with analyses. The other 10 are
+- `ngspice/`, `templates_ngspice/`: 114 schematics that run with
+  ngspice-wasm, including 104 demos with analyses. The other 10 are
   subcircuits or symbols that the demos use.
 - `qucsator/`: 76 schematics that run with qucsator-wasm (Qucsator-RF),
   including 67 demos (S-parameters, AC, DC, transient, harmonic balance,
@@ -64,17 +64,16 @@ Qucsator and run with qucsator-wasm, using `scripts/screen-examples.mjs`
 | `qucsator/RF/Filters/filter_optimization.sch` | Needs ASCO optimisation, an external program |
 | `qucsator/RF/Amplifiers/Distortion Simulation/Amp_Two_Tone.sch` | Native Qucsator-RF 1.0.7 fails too, after about 6 minutes ("Jacobian singular"); qucsator-wasm hit the 2-minute screening limit |
 | `examples/Postprocessing`, `examples/external_interface`, `examples/symbols` | Need external programs, or are not simulations |
-| `ngspice/Digital`, `ngspice/XSPICE_CM` | Need XSPICE (digital gates, code models) |
-| `ngspice/General Electronics/555timer_osc.sch` | The TLC555 model uses an XSPICE switch (`a` device) |
-| `ngspice/RF/Mixers/gilbert.sch` | XSPICE magnetics (`lcouple`, `core`) |
-| `templates_ngspice/*OpAmp*.sch`, `AC_TRAN_Active_Filter_analysis.sch` | The generic op-amp model uses `POLY` sources, which need XSPICE |
+| `ngspice/XSPICE_CM` | A user C code model (`DiodeCap_prj`): Qucs-S 26.1.1 no longer builds them (its XSPICE CMbuilder is disabled upstream), and `testRFind.sch` gives an empty netlist on the desktop too |
 | `ngspice/OpenVAF` | Verilog-A through OSDI: native code cannot be loaded in a browser |
 | `ngspice/Devices/MESFETs/test*.sch` | The netlist is empty: the MESFET library parts have no SPICE model |
 | `ngspice/Devices/XTAL/XTAL.sch`, `Devices/single_phase_transformer.sch`, `Miscellaneous/time_resistor.sch` | The netlist is invalid with desktop ngspice too (undefined parameter, malformed inductor lines) |
 | `ngspice/RF/Amplifiers/Distortion simulations/Distortion.sch` | ngspice 47 reads the vector name `h2.out` as plot `h2`, so the `write` fails. ngspice 44 accepted it. |
 
-The XSPICE exclusions will come back once ngspice-wasm includes XSPICE (see
-`ngspice-wasm/docs/LIMITATIONS.md`).
+Since ngspice-wasm includes XSPICE (`ngspice-wasm/docs/LIMITATIONS.md`), the
+digital example (`ngspice/Digital/flip_flops_truth_tables.sch`), the 555
+timer, the Gilbert mixer (XSPICE magnetics) and the five op-amp templates
+(`POLY` sources) are included again (screened 2026-11-29: all `ok`).
 
 ## Re-screening (after an upstream or ngspice bump)
 You need a native Qucs-S build (docs/BUILDING.md) and `ngspice-wasm/dist`:

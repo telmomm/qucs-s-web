@@ -73,7 +73,7 @@ harmonic balance and noise work as on the desktop. Verilog-A modules loaded at
 run time, digital simulation and ASCO optimisation are not available.
 
 ## Examples
-**File > Examples** opens about 180 ready-to-simulate schematics from
+**File > Examples** opens about 190 ready-to-simulate schematics from
 Qucs-S. Some are basic, like diodes, BJTs, filters and op-amps. Others show
 oscillators, mixers, power supplies or ngspice features. To try one, open it
 and choose *Simulation > Simulate*. The examples in the `qucsator` folder
@@ -82,8 +82,8 @@ in the simulator selector before opening them.
 - The examples are copied into `QucsWorkspace/examples` in your browser
   storage. Your edits and simulation results are kept there.
 - To get an original example back, delete the file and reload the page.
-- Examples that need parts not yet available in the browser (digital logic
-  and other XSPICE models, Verilog-A) are not included. See
+- Examples that need parts not available in the browser (Verilog-A models,
+  external programs) are not included. See
   [EXAMPLES.md](EXAMPLES.md).
 
 ## Tools menu

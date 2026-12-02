@@ -50,8 +50,9 @@ and Firefox. What works today:
 - **Tools menu:** filter and active filter synthesis, line calculation,
   attenuator and power combiner synthesis, S-parameter viewer, RxCalc,
   matching circuit and text editor run inside the page.
-- Not available: features that need desktop programs, such as the Octave
-  window, RF Layout and the data files converter (disabled), and XSPICE
+- **Octave window:** *View > Octave Window* runs GNU Octave 10.3.0 in the
+  page (downloaded on first use; no plots).
+- Not available: features that need desktop programs, such as RF Layout and the data files converter (disabled), and XSPICE
   digital/code models (not built yet). See
   [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) and [ROADMAP.md](ROADMAP.md).
 

@@ -83,5 +83,9 @@ export const UI = {
     textEditor: 77, filterSynthesis: 104, activeFilter: 131, lineCalculation: 158, matching: 185,
     attenuator: 212, powerCombining: 239, converter: 266, rfLayout: 293, sparViewer: 320, rxcalc: 347,
   },
+  // View menu items (y; x inside the menu, e.g. UI.menu.view + 60).
+  viewItem: { octaveWindow: 309 },
+  // Octave dock (bottom dock area): its command input line.
+  octave: { inputX: 600, inputY: 640 },
   fileItem: { open: 158, openStored: 185, save: 268, saveAll: 295, saveAs: 322, saveToComputer: 349 },
 };

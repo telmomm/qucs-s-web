@@ -4,6 +4,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: Se
 ## [Unreleased]
 
 ### Added
+- **GNU Octave runs in the browser** (`octave-wasm/`): *View > Octave Window*
+  opens the upstream Octave dock on GNU Octave 10.3.0 (the emscripten-forge
+  WebAssembly build, pinned by SHA-256, plus a small driver compiled here).
+  Variables persist, multi-line statements and errors behave as in the
+  desktop dock, and Qucs-S's dataset scripts (`loadQucsDataSet`,
+  `getQucsVariable`, ...) are on Octave's path. Octave sees the files of the
+  browser storage (`QucsWorkspace`) and files it writes come back. It is
+  downloaded (about 24 MB compressed) only when the window is first opened.
+  No plotting, FFTW or Octave Forge packages.
+- The QProcess facade forwards `write()` to a launcher's input handler
+  (interactive programs; ADR-0014).
 - Landing page at the site root (`web/landing/`): what works, getting started,
   screenshots, current limits and links to the documentation. The app moves
   to `qucs-s.html`, and its header logo links back to the landing page.

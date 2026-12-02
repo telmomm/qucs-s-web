@@ -131,6 +131,21 @@ function loadMainModule(baseUrl) {
   });
 }
 
+// Emscripten's TTY passes output to print/printErr one line at a time and
+// keeps a partial line (printf('%g ', x) without "\n", a prompt...) until the
+// next newline. After each command, send what is pending, as a pipe would.
+function flushPartialLines() {
+  var fds = [[1, 'stdout'], [2, 'stderr']];
+  for (var i = 0; i < fds.length; i++) {
+    var stream = FS.getStream(fds[i][0]);
+    var tty = stream && stream.tty;
+    if (tty && tty.output && tty.output.length) {
+      emit(fds[i][1], new TextDecoder().decode(new Uint8Array(tty.output)));
+      tty.output = [];
+    }
+  }
+}
+
 function withCString(str, fn) {
   var n = lengthBytesUTF8(str) + 1;
   var p = _malloc(n);
@@ -209,6 +224,7 @@ function handle(msg) {
         // Do not report the files we just received as changes.
         changedFiles(msg.roots);
         status = withCString(String(msg.line), function (p) { return driver.qw_octave_eval(p); });
+        flushPartialLines();
         if (status >= 1000) dead = true;
         files = changedFiles(msg.roots);
         cwd = FS.cwd();

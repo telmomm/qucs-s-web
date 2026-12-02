@@ -71,10 +71,21 @@ build() {
   rm -rf "$PKG_DIR"
   mkdir -p "$PKG_DIR"
   V="$OCTAVE_VERSION"
-  tar -xjf "$PKG" -C "$PKG_DIR" \
-    "bin/octave-cli-$V" bin/octave-cli.wasm "include/octave-$V" \
-    "share/octave/$V/m" "share/octave/$V/etc/built-in-docstrings" "share/octave/$V/etc/macros.texi" \
-    info/licenses info/recipe
+  MEMBERS=("bin/octave-cli-$V" bin/octave-cli.wasm "include/octave-$V" "share/octave/$V/m"
+           "share/octave/$V/etc/built-in-docstrings" "share/octave/$V/etc/macros.texi"
+           info/licenses info/recipe)
+  if command -v bzip2 >/dev/null 2>&1; then
+    tar -xjf "$PKG" -C "$PKG_DIR" "${MEMBERS[@]}"
+  else
+    # Some images (e.g. emscripten/emsdk) have no bzip2: use Python's.
+    python3 - "$PKG" "$PKG_DIR" "${MEMBERS[@]}" <<'PY'
+import sys, tarfile
+pkg, dest, *members = sys.argv[1:]
+with tarfile.open(pkg, "r:bz2") as t:
+    sel = [m for m in t.getmembers() if any(m.name == x or m.name.startswith(x + "/") for x in members)]
+    t.extractall(dest, members=sel)
+PY
+  fi
 
   log "Driver side module (em++ $EM_VERSION)"
   mkdir -p "$BUILD_DIR/driver"

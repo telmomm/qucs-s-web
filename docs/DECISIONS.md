@@ -45,6 +45,6 @@ Last updated: 2026-11-27.
 | Q9 | ~~Backend stack~~ **Closed: not applicable.** There is no remote backend (D18). | | [0015](adr/0015-local-only-simulation-static-hosting.md) |
 | Q10 | ~~Repository hosting~~ closed → D15. Project domain still open. | WP8 | Owner decision |
 | Q11 | Qucs-S `QLibrary` use (OSDI/Verilog-A model loading in `schematic_file.cpp`) | WP1 | Disable on WASM. Dynamic loading of native libraries is impossible in the browser. |
-| Q12 | Octave integration (`octave_window.cpp`) | WP1 | Excluded on WASM (PROJECT.md §12.3) |
+| Q12 | Octave integration (`octave_window.cpp`) | WP1 | Excluded at first (PROJECT.md §12.3); since 2026-12 runs on octave-wasm (emscripten-forge GNU Octave 10.3.0 in a worker, loaded on first use, no plots) |
 | Q14 | A component label offset changes when the web build re-saves a desktop file (`-2 45` → `0 31` in `AC_Passive_analysis.sch`). Is it font metrics in WASM, or what desktop 26.1.1 does too? | Phase 2 follow-up | Re-save the same file with desktop 26.1.1 (GUI) and compare |
 | Q13 | Contact the Qucs-S maintainers about upstreaming `Q_OS_WASM` guards? | WP2 (after M1) | A working PoC to show them |

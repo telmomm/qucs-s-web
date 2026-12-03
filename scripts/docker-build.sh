@@ -6,6 +6,7 @@
 # Usage: scripts/docker-build.sh [Release|Debug]
 # Env:   JOBS (default 3, safe for a 4 GB Docker Desktop VM)
 #        REBUILD_NGSPICE=1 to force rebuilding ngspice-wasm
+#        REBUILD_OCTAVE=1 / SKIP_OCTAVE=1 for octave-wasm
 #        IMAGE (default qucs-s-web-build)
 #        REBUILD_IMAGE=1 to force "docker build"
 set -euo pipefail
@@ -92,6 +93,27 @@ if [[ "${REBUILD_QUCSATOR:-0}" == 1 ]] \
     "$image" bash -c 'source "$EMSDK/emsdk_env.sh" >/dev/null 2>&1 && ./qucsator-wasm/emscripten/build.sh'
 else
   echo "==> qucsator-wasm $QUCSATOR_VERSION already built (REBUILD_QUCSATOR=1 to force)"
+fi
+
+# octave-wasm (GNU Octave, View > Octave Window). The pinned emscripten-forge
+# package is fetched and verified on the host; the driver side module is
+# compiled with the Emscripten of that package (octave.lock), in its own image.
+ow="$root/octave-wasm"
+# shellcheck source=../octave-wasm/octave.lock
+source "$ow/octave.lock"
+if [[ "${SKIP_OCTAVE:-0}" != 1 ]]; then
+  "$ow/emscripten/build.sh" fetch
+  if [[ "${REBUILD_OCTAVE:-0}" == 1 ]] \
+     || ! grep -q "\"packageSha256\": \"$OCTAVE_PKG_SHA256\"" "$ow/dist/BUILDINFO.json" 2>/dev/null \
+     || [[ "$ow/src/driver/qw_octave_driver.cc" -nt "$ow/dist/BUILDINFO.json" ]]; then
+    ow_image="$OCTAVE_EMSDK_IMAGE"
+    [[ "$(uname -m)" == arm64 || "$(uname -m)" == aarch64 ]] && ow_image="$OCTAVE_EMSDK_IMAGE-arm64"
+    echo "==> Building octave-wasm $OCTAVE_VERSION ($ow_image)"
+    docker run --rm -v "$root":/src -w /src --user "$(id -u):$(id -g)" -e HOME=/tmp \
+      "$ow_image" ./octave-wasm/emscripten/build.sh build
+  else
+    echo "==> octave-wasm $OCTAVE_VERSION already built (REBUILD_OCTAVE=1 to force)"
+  fi
 fi
 
 echo "==> Building ($build_type, JOBS=$jobs) → build/wasm-docker"

@@ -101,10 +101,27 @@ CSV file into a Qucs dataset: copy the file in first (*File > Open* or
 *Browser > Upload*). *RF Layout* (a separate desktop program) is shown
 disabled.
 
+## Octave window
+*View > Octave Window* opens the Octave dock at the bottom of the window and
+starts GNU Octave 10.3.0 inside the page. The first time, the browser
+downloads about 24 MB, and starting takes 10 to 40 seconds; later starts use
+the browser cache. Type a command in the line at the bottom of the dock and
+press Enter (Page Up/Page Down recall previous commands).
+
+- Octave starts in your work directory and sees the files in browser
+  storage (`QucsWorkspace`), so after a simulation you can, for example, run
+  `d = loadQucsDataSet('myschematic.dat'); v = getQucsVariable(d, 'out.v')`.
+  The Qucs-S dataset scripts (`loadQucsDataSet`, `getQucsVariable`,
+  `showQucsDataSet`, ...) are on Octave's path.
+- Files Octave writes in `QucsWorkspace` appear in Qucs-S's file views.
+- Not available: plots (`plot` reports that no graphics toolkit is
+  available), `fft` (built without FFTW), Octave Forge packages (`pkg`) and
+  running other programs (`system`).
+- `exit` ends the session; open the window again to start a new one.
+
 ## Not available in the browser
 - Printing (use *File > Export as image* and print the file).
-- External programs: Octave (*View > Octave Window* is disabled), Xyce,
-  SpiceOpus and Qucs-RFLayout (*Tools > RF Layout*).
+- External programs: Xyce, SpiceOpus and Qucs-RFLayout (*Tools > RF Layout*).
 - OSDI / Verilog-A compiled models.
 
 ## Known issues

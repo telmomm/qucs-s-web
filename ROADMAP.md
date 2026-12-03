@@ -131,6 +131,8 @@ must not block the editor milestones.
 - [x] `.include`/`.lib` files reach the engine (fixed: the EM_JS include pattern lost its backslashes); unknown model parameters only warn (ngspice-wasm patch 0003)
 - [x] Measure and document local limits (CPU time, WASM memory) in `docs/COMPATIBILITY.md` ("Local limits"; `scripts/measure-limits.mjs`): time and peak memory per transient point for both engines, and the 4 GB ceiling (ngspice ends cleanly with exit 1)
 - [x] Optional: qucsator_rf to WASM spike (Q8). Went beyond a spike: `qucsator-wasm/` is a second engine, shipped in 0.2.0 (dbb4791). Q8 closed
+- [x] GNU Octave for *View > Octave Window* (`octave-wasm/`, Q12): emscripten-forge Octave 10.3.0 + line driver, loaded on first use
+- [ ] Octave: plots in the dock (a graphics toolkit for the worker), FFTW
 
 ## Phase 6: Scalable backend (WP6) → **M7**: *closed, out of scope (ADR-0015)*
 

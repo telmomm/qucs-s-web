@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Pinned GNU Octave for octave-wasm (sourced by shell scripts).
+#
+# The Octave interpreter is the emscripten-forge WebAssembly build of
+# GNU Octave (conda package "octave", channel emscripten-forge-dev,
+# subdir emscripten-wasm32). Building Octave itself needs a patched
+# LLVM Flang for wasm32 (Fortran: BLAS, LAPACK, ODEPACK, ...); the recipe
+# that produced this package is pinned below so the binary can be rebuilt
+# from source (docs/API.md "Corresponding source").
+OCTAVE_VERSION=10.3.0
+OCTAVE_PKG_NAME=octave-10.3.0-pl5321h9022273_3.tar.bz2
+OCTAVE_PKG_URL=https://repo.prefix.dev/emscripten-forge-dev/emscripten-wasm32/octave-10.3.0-pl5321h9022273_3.tar.bz2
+OCTAVE_PKG_SHA256=6b2f38facf84bf1efa701ba37a0d109a03ad8b21048c009ed1f3a8abd301b81e
+# Upstream source tarball used by the recipe (recipe.yaml).
+OCTAVE_SOURCE_URL=https://ftp.gnu.org/gnu/octave/octave-10.3.0.tar.gz
+OCTAVE_SOURCE_SHA256=2fcb38dc062e440f1e06c069bbca840ed46dcc8f983e473e1558fcc38384ee6b
+# emscripten-forge recipe (build.sh, patches/): recipes/recipes_emscripten/octave
+OCTAVE_RECIPE_REPOSITORY=https://github.com/emscripten-forge/recipes
+OCTAVE_RECIPE_PATH=recipes/recipes_emscripten/octave
+OCTAVE_RECIPE_BUILD_NUMBER=3
+
+# The driver side module (src/driver/) must be compiled with the Emscripten
+# version the package was built with (its "emscripten-abi" dependency), not
+# with the 4.0.7 of the Qt application: it links against the main module's
+# libc++ and exception runtime. It runs in its own worker, so the two
+# Emscripten versions never share a module.
+OCTAVE_EMSDK_VERSION=3.1.73
+OCTAVE_EMSDK_IMAGE=emscripten/emsdk:3.1.73

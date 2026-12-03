@@ -75,6 +75,8 @@ void QProcess::start(OpenMode mode)
     m_exitCode = 0;
     m_exitStatus = NormalExit;
     m_cancel = nullptr;
+    m_input = nullptr;
+    m_inputClosed = nullptr;
     QIODevice::open(mode | QIODevice::Unbuffered);
     setProcessState(Starting);
 
@@ -207,6 +209,8 @@ void QProcess::qucswebFinish(int exitCode, ExitStatus status)
     m_exitCode = exitCode;
     m_exitStatus = status;
     m_cancel = nullptr;
+    m_input = nullptr;
+    m_inputClosed = nullptr;
     if (status == CrashExit) {
         m_error = Crashed;
         emit errorOccurred(Crashed);
@@ -265,9 +269,19 @@ qint64 QProcess::readData(char *data, qint64 maxlen)
     return n;
 }
 
-qint64 QProcess::writeData(const char *, qint64 len)
+qint64 QProcess::writeData(const char *data, qint64 len)
 {
-    return len; // stdin is discarded: no process to feed
+    // Interactive launchers (e.g. Octave) take stdin; otherwise it is
+    // discarded, as there is no process to feed.
+    if (m_state == Running && m_input && len > 0)
+        m_input(QByteArray(data, len));
+    return len;
+}
+
+void QProcess::closeWriteChannel()
+{
+    if (m_state == Running && m_inputClosed)
+        m_inputClosed();
 }
 
 QT_END_NAMESPACE

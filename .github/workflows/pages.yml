@@ -65,7 +65,9 @@ jobs:
           if [ -d "$b"/ngspice-wasm ]; then cp -R "$b"/ngspice-wasm "$out"/; fi
           if [ -d "$b"/qucsator-wasm ]; then cp -R "$b"/qucsator-wasm "$out"/; fi
           if [ -f "$b"/qucs-web-sim.js ]; then cp "$b"/qucs-web-sim.js "$out"/; fi
-          cp "$b"/qucs-web-files.js "$b"/qucs-web-session.js "$out"/
+          # GNU Octave (View > Octave Window), loaded only when the dock opens.
+          if [ -d "$b"/octave-wasm ]; then cp -R "$b"/octave-wasm "$out"/; fi
+          cp "$b"/qucs-web-files.js "$b"/qucs-web-session.js "$b"/qucs-web-octave.js "$out"/
           # Record exactly what was built (GPL corresponding-source pointer).
           {
             echo "commit: $GITHUB_SHA"
@@ -73,6 +75,7 @@ jobs:
             git -C upstream/qucs_s rev-parse HEAD | sed 's/^/qucs-s: /'
             grep -E '^(QT_VERSION|EMSDK_VERSION|NGSPICE_VERSION)=' toolchain.lock
             grep -E '^(QUCSATOR_VERSION|QUCSATOR_COMMIT)=' qucsator-wasm/qucsator.lock
+            grep -E '^(OCTAVE_VERSION|OCTAVE_PKG_NAME|OCTAVE_PKG_SHA256)=' octave-wasm/octave.lock
           } > "$out"/BUILD-INFO.txt
           touch "$out"/.nojekyll
           ls -la "$out"

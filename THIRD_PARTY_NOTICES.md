@@ -25,6 +25,9 @@ app footer).
 | Qt Core/Gui third-party parts (double-conversion, tinycbor, md4c, Unicode data, ...) | see generated file | BSD/MIT/CC0/Unicode-3.0/Apache-2.0/... | Linked |
 | Emscripten runtime (musl, libc++, compiler-rt, JS support) | 4.0.7 | MIT; Apache-2.0 WITH LLVM-exception; MIT OR NCSA | Linked |
 | ngspice (ngspice-wasm) | 47, `a80f6e3e`, 2 patches (`ngspice-wasm/patches/`) | BSD-3-Clause; KLU LGPL-2.1-or-later; numparam LGPL-2.0-or-later | Separate `ngspice.wasm` loaded in a Web Worker. LGPL parts are statically linked; full source and build scripts are published, so relinking is possible |
+| GNU Octave (octave-wasm) | 10.3.0, emscripten-forge package `octave-10.3.0-pl5321h9022273_3` (SHA-256 in `octave-wasm/octave.lock`) | GPL-3.0-or-later | Separate `octave-cli.wasm` loaded in a Web Worker on first use of the Octave window. The package's recipe and patches ship in `octave-wasm/recipe/`; the Octave source is the GNU tarball named in `octave.lock` |
+| Netlib BLAS/LAPACK, PCRE2, FreeType, LLVM Flang runtime (inside octave-wasm) | 3.12.1; 10.47; 2.14.1; 20.1.8 | BSD-3-Clause; BSD-3-Clause with PCRE2 exception; FTL OR GPL-2.0-only (**FTL chosen**); Apache-2.0 WITH LLVM-exception | Statically linked into `octave-cli.wasm` (listed in `octave-wasm/third-party.json`) |
+| Emscripten runtime of octave-wasm | 3.1.73 | MIT; Apache-2.0 WITH LLVM-exception; MIT OR NCSA | Linked into `octave-cli.wasm` and the driver |
 | Playwright (`@playwright/test` 1.57.0) | dev/test only | Apache-2.0 | Not distributed |
 | Qucs-S component library and examples | 26.1.1 | Qucs-S (GPL) unless stated in the file | Shipped as data. `tests/projects` copies examples |
 | Qucs-S Web brand assets | — | Project assets (`assets/`) | Not affiliated with Qucs-S. See `assets/brand/brand-guide.md` |

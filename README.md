@@ -53,9 +53,10 @@ and Firefox. What works today:
   page.
 - **XSPICE in the browser:** digital gates and flip-flops, ADC/DAC bridges
   and the standard analog code models (for example the 555 timer example).
-- Not available: features that need desktop programs, such as the Octave
-  window and RF Layout (disabled), and loading
-  extra XSPICE code model libraries (`.cm` files). See
+- **Octave window:** *View > Octave Window* runs GNU Octave 10.3.0 in the
+  page (downloaded on first use; no plots).
+- Not available: features that need desktop programs, such as RF Layout
+  (disabled), and loading extra XSPICE code model libraries (`.cm` files). See
   [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) and [ROADMAP.md](ROADMAP.md).
 
 <p align="center">

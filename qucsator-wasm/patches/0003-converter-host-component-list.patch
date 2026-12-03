@@ -1,0 +1,35 @@
+qucsator-wasm: generate the converter's component list with a host qucsator_rf.
+
+qucsconv_rf includes qucsdefs.h, which the build generates by running the
+qucsator_rf it has just built ("qucsator_rf -l"). In a cross build
+(WebAssembly) that binary cannot run on the build machine. With
+-DQUCSATOR_HOST_TOOLS=<dir> (patch 0001), the build runs the qucsator_rf
+from a native build of the same tree instead. Without it, nothing changes.
+
+This patch modifies a Qucsator-RF file and is offered under the same terms as
+that file (GPL-2.0-or-later, see COPYING).
+
+--- a/src/converter/CMakeLists.txt
++++ b/src/converter/CMakeLists.txt
+@@ -43,11 +43,21 @@
+ # qucsator is needed before qucsconv can be compiled run qucsator -l > pipe to
+ # qucsdef.h
+ #
++# Cross builds: the qucsator_rf just built cannot run on the build machine;
++# use the host-built one from QUCSATOR_HOST_TOOLS (see src/CMakeLists.txt).
++if(QUCSATOR_HOST_TOOLS)
+ add_custom_command(
+   OUTPUT qucsdefs.h
++  COMMAND ${QUCSATOR_HOST_TOOLS}/qucsator_rf -l >
++          ${CMAKE_CURRENT_BINARY_DIR}/qucsdefs.h
++  DEPENDS ${QUCSATOR_HOST_TOOLS}/qucsator_rf)
++else()
++add_custom_command(
++  OUTPUT qucsdefs.h
+   COMMAND ${CMAKE_CURRENT_BINARY_DIR}/../qucsator_rf -l >
+           ${CMAKE_CURRENT_BINARY_DIR}/qucsdefs.h
+   DEPENDS qucsator_rf)
++endif()
+
+ add_custom_target(defs DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/qucsdefs.h)
+

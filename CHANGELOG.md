@@ -3,10 +3,66 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: Se
 
 ## [Unreleased]
 
+### Changed
+- Download sizes shown on the landing page, the loading screen and in the
+  user guide match what GitHub Pages actually serves (about 12 MB for the app;
+  simulators and Octave on first use).
+
 ### Added
+- **GNU Octave runs in the browser** (`octave-wasm/`): *View > Octave Window*
+  opens the upstream Octave dock on GNU Octave 10.3.0 (the emscripten-forge
+  WebAssembly build, pinned by SHA-256, plus a small driver compiled here).
+  Variables persist, multi-line statements and errors behave as in the
+  desktop dock, and Qucs-S's dataset scripts (`loadQucsDataSet`,
+  `getQucsVariable`, ...) are on Octave's path. Octave sees the files of the
+  browser storage (`QucsWorkspace`) and files it writes come back. It is
+  downloaded (about 24 MB compressed) only when the window is first opened.
+  No plotting, FFTW or Octave Forge packages.
+- The QProcess facade forwards `write()` to a launcher's input handler
+  (interactive programs; ADR-0014).
 - Landing page at the site root (`web/landing/`): what works, getting started,
   screenshots, current limits and links to the documentation. The app moves
   to `qucs-s.html`, and its header logo links back to the landing page.
+- **XSPICE in the browser:** ngspice-wasm is built with XSPICE, and the
+  seven standard code model libraries (`spice2poly`, `digital`, `analog`,
+  `xtradev`, `xtraevt`, `table`, `tlines`) are linked into `ngspice.wasm`
+  (ngspice-wasm patch 0004, `src/bindings/codemodels.c`). Qucs-S digital
+  gates and flip-flops, ADC/DAC bridges, analog code models (switch,
+  magnetic core, s-domain transfer function, file sources) and `POLY`
+  sources now simulate. `ngspice.wasm` grows by 343 KB (+7 %; +118 KB
+  gzipped) and is still loaded only when a simulation starts.
+  Other `.cm` libraries cannot be loaded at run time; `codemodel` reports
+  that with the list of built-in libraries.
+- File > Examples now includes the digital flip-flop example, the 555
+  timer, the Gilbert mixer and the five op-amp templates (114 schematics,
+  104 demos).
+- File > Examples also includes the upstream **Qucsator examples** that run
+  with qucsator-wasm: 76 schematics in `examples/qucsator`, 67 of them demos
+  (S-parameters, AC, DC, transient, harmonic balance, noise). Select
+  Qucsator before opening them. Screened with
+  `scripts/screen-examples.mjs --qucsator` (docs/EXAMPLES.md).
+- **Tools > Data files converter** works: qucsator-wasm also builds
+  Qucsator-RF's converter `qucsconv_rf` (`qucsconv.wasm`, 0.36 MB, loaded on
+  first use; qucsator-wasm patch 0003), for SPICE, Touchstone, CSV, CITI,
+  ZVR, MDL and Qucs datasets in browser storage.
+- **Local limits measured** (`scripts/measure-limits.mjs`,
+  docs/COMPATIBILITY.md "Local limits"): time and memory per transient
+  point for both engines, and the 4 GB memory ceiling, where ngspice ends
+  with a clear error instead of crashing.
+- Smoke tests: optional `firefox-stock` project (a release Firefox over
+  WebDriver BiDi, `QUCS_WEB_FIREFOX`); write-back tested with real file
+  handles (origin private file system); converter and Ctrl+V paste checks.
+
+### Changed
+- ROADMAP: the remote-backend items (Phases 4 and 6) are marked as closed,
+  won't do (ADR-0015); Q8 (Qucsator-RF in WebAssembly) is closed.
+- E15 (doubled keystrokes in Firefox) is closed as an artefact of
+  Playwright's patched Firefox: a stock Firefox types correctly, and the
+  persistence test passes there.
+
+### Known issues
+- *Ctrl+V* does not paste a schematic put on the clipboard by another tool
+  (for example filter synthesis); *Edit > Paste* does.
 
 ### Fixed
 - Docker/CI link failure `undefined symbol: qResourceFeatureZstd()`: the

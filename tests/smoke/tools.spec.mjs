@@ -1,14 +1,35 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Tools menu (adapters/tools/): the desktop companion programs run
 // in-process. Each entry must open its window (the launcher logs
-// "Qucs-S Web: tool <id> opened"); RF Layout and the data converter are
-// disabled with an explanation. Functional checks: filter synthesis puts a
-// schematic on the clipboard that pastes into Qucs-S; the line calculator
-// computes.
+// "Qucs-S Web: tool <id> opened"); RF Layout is disabled with an
+// explanation. Functional checks: filter synthesis puts a schematic on the
+// clipboard that pastes into Qucs-S (Edit > Paste and Ctrl+V); the line
+// calculator computes; the data files converter (qucsconv_rf from
+// qucsator-wasm) turns a SPICE model into a Qucs library.
 import { test, expect } from '@playwright/test';
+import { writeFileSync } from 'node:fs';
 import { UI, clickUntilChanged, openApp, pointerTypeShim, stepper, waitForQtIdle } from './helpers.mjs';
 
 test.use({ viewport: { width: 1280, height: 720 } });
+
+const WS = '/home/web_user/QucsWorkspace';
+// A file in browser storage (IDBFS), or null. Never creates the database.
+const readStored = (page, key) => page.evaluate(([db, k]) => new Promise((resolve) => {
+  const req = indexedDB.open(db);
+  req.onupgradeneeded = () => req.transaction.abort();
+  req.onerror = () => resolve(null);
+  req.onsuccess = () => {
+    const d = req.result;
+    const done = (v) => { d.close(); resolve(v); };
+    if (!d.objectStoreNames.contains('FILE_DATA')) return done(null);
+    const get = d.transaction('FILE_DATA').objectStore('FILE_DATA').get(k);
+    get.onsuccess = () => {
+      const c = get.result?.contents;
+      done(c ? new TextDecoder().decode(new Uint8Array(c.buffer, c.byteOffset, c.byteLength)) : null);
+    };
+    get.onerror = () => done(null);
+  };
+}), ['/home/web_user', key]);
 
 const TOOLS_MENU_REGION = { x: 300, y: 60, width: 460, height: 360 };
 const SCHEMATIC = { x: 340, y: 140, width: 900, height: 500 };
@@ -64,8 +85,12 @@ test('Matching circuit and text editor open (in-process upstream)', async ({ pag
 test.describe('functional', () => {
   test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 
-  test('filter synthesis: calculate, close, paste the filter into the schematic', async ({ page, browserName }, testInfo) => {
+  for (const how of ['Edit > Paste', 'Ctrl+V']) test(`filter synthesis: calculate, close, paste the filter into the schematic (${how})`, async ({ page, browserName }, testInfo) => {
     test.skip(browserName !== 'chromium', 'clipboard permissions are Chromium-only in Playwright');
+    // Ctrl/Cmd+V: the browser delivers the "paste" event with the schematic
+    // text (checked), but nothing is pasted; Edit > Paste works. Known issue
+    // (docs/COMPATIBILITY.md); kept to detect a fix.
+    test.fixme(how === 'Ctrl+V', 'Ctrl+V does not paste an external clipboard schematic; use Edit > Paste');
     const { step, toolsMenu, opened, logs } = await start(page, testInfo);
     await step('01-tools-menu', toolsMenu);
     await step('02-filter', () => page.mouse.click(400, UI.toolsItem.filterSynthesis));
@@ -80,10 +105,16 @@ test.describe('functional', () => {
     await expect.poll(() => logs.some((l) => l.includes('tool filter closed')), { timeout: 10_000 }).toBe(true);
     // Paste into the (empty) schematic and place it.
     const before = await page.screenshot({ clip: SCHEMATIC });
-    // Edit > Paste: the pasted circuit follows the mouse until a click places it.
-    await step('05-edit-menu', () => clickUntilChanged(page, 66, 51, { x: 0, y: 60, width: 500, height: 400 }));
-    await step('06-paste', async () => {
+    // The pasted circuit follows the mouse until a click places it.
+    if (how === 'Ctrl+V') {
+      // The keyboard shortcut goes to the schematic view, which has the
+      // focus again once the tool's window is closed.
+      await step('05-paste-shortcut', () => page.keyboard.press('ControlOrMeta+V'));
+    } else {
+      await step('05-edit-menu', () => clickUntilChanged(page, 66, 51, { x: 0, y: 60, width: 500, height: 400 }));
       await page.mouse.click(96, 187);
+    }
+    await step('06-paste', async () => {
       await waitForQtIdle(page);
       await page.mouse.move(650, 330, { steps: 5 });
       await page.mouse.move(700, 350, { steps: 5 });
@@ -99,5 +130,38 @@ test.describe('functional', () => {
     await opened('transcalc');
     // Results box ("ErEff:", losses, skin depth) fills in.
     await step('03-analyzed', () => clickUntilChanged(page, 631, 275, { x: 586, y: 455, width: 198, height: 95 }));
+  });
+
+  test('data files converter: SPICE model -> Qucs library (qucsconv_rf in qucsator-wasm)', async ({ page, request, browserName }, testInfo) => {
+    test.skip(browserName !== 'chromium', 'typing the file names needs Chromium (E15)');
+    test.skip(!(await request.get('/qucsator-wasm/qucsconv.wasm')).ok(), 'the converter is not part of this build');
+    await page.addInitScript(() => { delete window.showOpenFilePicker; });
+    const { step, toolsMenu } = await start(page, testInfo);
+    // Upload a SPICE model into QucsWorkspace (Browser > Upload).
+    const cir = testInfo.outputPath('diodes.cir');
+    writeFileSync(cir, '* diodes\n.model D1N4148 D(IS=2.52n RS=0.568 N=1.752 CJO=4p M=0.4 TT=20n BV=100)\n.end\n');
+    await step('01-browser-menu', () => clickUntilChanged(page, UI.menu.browser, 51, { x: 540, y: 60, width: 340, height: 140 }));
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.mouse.click(600, 77)]);
+    await chooser.setFiles(cir);
+    await step('02-uploaded', async () => {});
+    // Tools > Data files converter: input, output (in the work directory),
+    // library name; the formats default to SPICE netlist -> Qucs library.
+    await step('03-tools-menu', toolsMenu);
+    await step('04-converter', () => clickUntilChanged(page, 400, UI.toolsItem.converter, SCHEMATIC));
+    await step('05-filled', async () => {
+      await page.mouse.click(651, 167);
+      await page.keyboard.type(`${WS}/diodes.cir`);
+      await page.mouse.click(651, 233);
+      await page.keyboard.type('diodes.lib');
+      await page.mouse.click(651, 332);
+      await page.keyboard.type('diodes');
+    });
+    await step('06-converted', () => clickUntilChanged(page, 617, 520, { x: 444, y: 398, width: 372, height: 90 }));
+    const lib = await expect.poll(() => readStored(page, `${WS}/diodes.lib`), { timeout: 30_000 }).not.toBeNull()
+      .then(() => readStored(page, `${WS}/diodes.lib`));
+    await testInfo.attach('diodes.lib', { body: lib, contentType: 'text/plain' });
+    expect(lib).toContain('<Qucs Library');
+    expect(lib).toContain('<Component 1N4148>');
+    expect(lib).toMatch(/<Diode D1N4148_ .*"2\.52n"/);
   });
 });

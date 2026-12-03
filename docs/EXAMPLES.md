@@ -1,19 +1,31 @@
 # Demo examples (File > Examples)
 
 **File > Examples** opens a folder of ready-to-simulate schematics, as on
-desktop Qucs-S. They are the upstream Qucs-S 26.1.1 ngspice examples that
-run with ngspice-wasm: 106 schematics, including 96 demos with analyses. The
-other 10 are subcircuits or symbols that the demos use.
+desktop Qucs-S. They are the upstream Qucs-S 26.1.1 examples that run in the
+browser:
+
+- `ngspice/`, `templates_ngspice/`: 114 schematics that run with
+  ngspice-wasm, including 104 demos with analyses. The other 10 are
+  subcircuits or symbols that the demos use.
+- `qucsator/`: 76 schematics that run with qucsator-wasm (Qucsator-RF),
+  including 67 demos (S-parameters, AC, DC, transient, harmonic balance,
+  noise). The other 9 are subcircuits. **Select Qucsator** in the simulator
+  selector of the toolbar **before opening** one of them: the default
+  simulator of the browser build is ngspice, and as on the desktop,
+  Qucsator-only components are not loaded while Ngspice is selected.
 
 ## Where they come from
-- Source: `upstream/qucs_s/examples/ngspice` and
-  `upstream/qucs_s/examples/templates_ngspice` of the pinned Qucs-S checkout
+- Source: `upstream/qucs_s/examples/ngspice`,
+  `upstream/qucs_s/examples/templates_ngspice` and
+  `upstream/qucs_s/examples/qucsator` of the pinned Qucs-S checkout
   (`toolchain.lock`). They are part of Qucs-S and are distributed under its
   licence, GPL-2.0-or-later (`upstream/qucs_s/COPYING`).
 - The curated list is in `cmake/modules/QucsWebExamples.cmake`. Configuring
   the build copies the selected files into `<build>/web-examples`, and the
   build preloads that folder at `/share/qucs-s/examples-dist`. That adds
-  about 410 KB, uncompressed, to `qucs-s.data`.
+  about 410 KB (ngspice) plus 240 KB (Qucsator), uncompressed, to
+  `qucs-s.data`. The Qucsator examples are only included when the build
+  ships `qucsator-wasm/dist`.
 - The same commit also preloads `library/spicelibrary` at
   `/share/qucs-s/spicelibrary`, upstream's `SpiceLibDir`. Several SPICE
   components use those subcircuits: the relay (`spdt.cir`), the magnetic
@@ -40,24 +52,28 @@ other 10 are subcircuits or symbols that the demos use.
   is stored next to the schematic.
 
 ## What is left out, and why
-Every upstream example was netlisted by Qucs-S 26.1.1 for ngspice and run
-with ngspice-wasm, using `scripts/screen-examples.mjs` (see *Re-screening*).
+Every upstream ngspice example was netlisted by Qucs-S 26.1.1 for ngspice
+and run with ngspice-wasm, and every Qucsator example was netlisted for
+Qucsator and run with qucsator-wasm, using `scripts/screen-examples.mjs`
+(see *Re-screening*).
 
 | Left out | Reason |
 |---|---|
-| `examples/qucsator`, `examples/xyce` | Other simulators, which are not in the browser |
+| `examples/xyce` | Xyce is not in the browser |
+| `qucsator/General Electronics/Waveform generation/sawtooth-discreet.sch` | Old diode property layout: Qucsator's netlist checker rejects it (`no such variable 'normal'`), as on the desktop |
+| `qucsator/RF/Filters/filter_optimization.sch` | Needs ASCO optimisation, an external program |
+| `qucsator/RF/Amplifiers/Distortion Simulation/Amp_Two_Tone.sch` | Native Qucsator-RF 1.0.7 fails too, after about 6 minutes ("Jacobian singular"); qucsator-wasm hit the 2-minute screening limit |
 | `examples/Postprocessing`, `examples/external_interface`, `examples/symbols` | Need external programs, or are not simulations |
-| `ngspice/Digital`, `ngspice/XSPICE_CM` | Need XSPICE (digital gates, code models) |
-| `ngspice/General Electronics/555timer_osc.sch` | The TLC555 model uses an XSPICE switch (`a` device) |
-| `ngspice/RF/Mixers/gilbert.sch` | XSPICE magnetics (`lcouple`, `core`) |
-| `templates_ngspice/*OpAmp*.sch`, `AC_TRAN_Active_Filter_analysis.sch` | The generic op-amp model uses `POLY` sources, which need XSPICE |
+| `ngspice/XSPICE_CM` | A user C code model (`DiodeCap_prj`): Qucs-S 26.1.1 no longer builds them (its XSPICE CMbuilder is disabled upstream), and `testRFind.sch` gives an empty netlist on the desktop too |
 | `ngspice/OpenVAF` | Verilog-A through OSDI: native code cannot be loaded in a browser |
 | `ngspice/Devices/MESFETs/test*.sch` | The netlist is empty: the MESFET library parts have no SPICE model |
 | `ngspice/Devices/XTAL/XTAL.sch`, `Devices/single_phase_transformer.sch`, `Miscellaneous/time_resistor.sch` | The netlist is invalid with desktop ngspice too (undefined parameter, malformed inductor lines) |
 | `ngspice/RF/Amplifiers/Distortion simulations/Distortion.sch` | ngspice 47 reads the vector name `h2.out` as plot `h2`, so the `write` fails. ngspice 44 accepted it. |
 
-The XSPICE exclusions will come back once ngspice-wasm includes XSPICE (see
-`ngspice-wasm/docs/LIMITATIONS.md`).
+Since ngspice-wasm includes XSPICE (`ngspice-wasm/docs/LIMITATIONS.md`), the
+digital example (`ngspice/Digital/flip_flops_truth_tables.sch`), the 555
+timer, the Gilbert mixer (XSPICE magnetics) and the five op-amp templates
+(`POLY` sources) are included again (screened 2026-11-29: all `ok`).
 
 ## Re-screening (after an upstream or ngspice bump)
 You need a native Qucs-S build (docs/BUILDING.md) and `ngspice-wasm/dist`:
@@ -65,8 +81,11 @@ You need a native Qucs-S build (docs/BUILDING.md) and `ngspice-wasm/dist`:
 ```bash
 node scripts/screen-examples.mjs <path to native qucs-s> upstream/qucs_s/examples/ngspice
 node scripts/screen-examples.mjs <path to native qucs-s> upstream/qucs_s/examples/templates_ngspice
+node scripts/screen-examples.mjs --qucsator <path to native qucs-s> upstream/qucs_s/examples/qucsator
 ```
 
-`ok` means the example ran and wrote results. `no-output` is a subcircuit or
-symbol. `warn` and `fail` show the first ngspice messages. Update the
+`--qucsator` needs `qucsator-wasm/dist`. `ok` means the example ran and wrote
+results. `no-output` is a subcircuit or symbol (with `--qucsator` a
+subcircuit shows as `fail` with "no actions defined: nothing to do").
+`warn` and `fail` show the first engine messages. Update the
 exclusion list in `cmake/modules/QucsWebExamples.cmake` to match.

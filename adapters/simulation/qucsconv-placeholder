@@ -1,0 +1,6 @@
+Qucs-S Web placeholder for /usr/local/bin/qucsconv_rf in the WebAssembly
+virtual file system. Upstream Qucs-S looks for qucsconv_rf next to
+qucsator_rf (main.cpp, QucsSettings.Qucsconv) to run Tools > Data files
+converter. Starting it goes through the QProcess facade (ADR-0014): the
+simulation launcher runs the converter of Qucsator-RF compiled to
+WebAssembly (qucsator-wasm/, qucsconv.wasm).

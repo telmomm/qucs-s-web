@@ -37,6 +37,15 @@ Provide a source-compatible `QProcess` for WASM in
    `Ngspice::slotSimulate`** (TECHNICAL_DESIGN.md §4).
 5. `QProcess::splitCommand(QStringView)` is not reimplemented: QtCore already
    exports it under the same mangled name.
+6. Interactive programs (added 2026-12, for *View > Octave Window*): a
+   launcher may install an input handler (`qucswebSetInputHandler`) that
+   receives every `write()` to the running process's stdin, synchronously,
+   and optionally an end-of-input handler (`closeWriteChannel()`). Output is
+   streamed with `qucswebAppendOutput()` as it arrives, which emits
+   `readyRead`/`readyReadStandardOutput`/`readyReadStandardError` per chunk,
+   so upstream's line-by-line dialogue code (`qucs/octave_window.cpp`) works
+   unchanged. Without a handler, stdin is discarded as before.
+   `adapters/octave/qucsweb_octave_launcher.cpp` is the first user.
 
 ## Consequences
 - Upstream process code compiles unmodified, and behaves on WASM as on a desktop

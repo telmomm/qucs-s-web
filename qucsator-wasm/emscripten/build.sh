@@ -12,17 +12,21 @@
 #   1. the pinned source (upstream/qucs_s/qucsator_rf submodule) is copied to
 #      build/src and patched (patches/*.patch);
 #   2. a native build of that copy provides the generator tools (repl_reg,
-#      gperfappgen), which a cross build cannot run;
-#   3. the WebAssembly build links qucsator_rf as an ES module factory.
+#      gperfappgen, and qucsator_rf itself for the converter's component
+#      list), which a cross build cannot run;
+#   3. the WebAssembly build links qucsator_rf and the data file converter
+#      qucsconv_rf as ES module factories.
 #
 # Output (dist/, not versioned):
 #   qucsator.mjs, qucsator.wasm   Emscripten module (createQucsatorModule)
+#   qucsconv.mjs, qucsconv.wasm   the converter (same factory interface)
 #   api/ runtime/ filesystem/     JS API (src/, copied by stage-js.sh)
 #   BUILDINFO.json                versions, flags and checksums
 #
 # Environment: JOBS (default 2), QW_OPT (default -O2), QW_CLEAN=0 to reuse
-# build/, QW_HOST_FULL=1 to also build a native qucsator_rf (reference for
-# the regression tests: build/host/src/qucsator_rf).
+# build/, QW_HOST_FULL=1 to also build a native qucsconv_rf (the native
+# qucsator_rf, build/host/src/qucsator_rf, is always built: it is the
+# reference for the regression tests).
 
 set -euo pipefail
 
@@ -95,8 +99,9 @@ fi
 
 # --- 3. Native generator tools -----------------------------------------------------
 # A plain host build (no emsdk compilers): CC/CXX are not set by emsdk_env.
-HOST_TARGETS=(repl_reg gperfappgen)
-if [ "$QW_HOST_FULL" = 1 ]; then HOST_TARGETS+=(qucsator_rf); fi
+# qucsator_rf: "qucsator_rf -l" writes the converter's qucsdefs.h (patch 0003).
+HOST_TARGETS=(repl_reg gperfappgen qucsator_rf)
+if [ "$QW_HOST_FULL" = 1 ]; then HOST_TARGETS+=(qucsconv_rf); fi
 log "Native build: ${HOST_TARGETS[*]}"
 if [ ! -f "$HOST_DIR/build.ninja" ]; then
   cmake -S "$SRC_DIR" -B "$HOST_DIR" -G Ninja -DCMAKE_BUILD_TYPE=Release \
@@ -143,7 +148,7 @@ if [ ! -f "$WASM_DIR/build.ninja" ]; then
     > "$BUILD_DIR/wasm-configure.log" 2>&1 \
     || { tail -30 "$BUILD_DIR/wasm-configure.log"; die "WebAssembly configure failed"; }
 fi
-ninja -C "$WASM_DIR" -j "$JOBS" qucsator_rf > "$BUILD_DIR/wasm-build.log" 2>&1 \
+ninja -C "$WASM_DIR" -j "$JOBS" qucsator_rf qucsconv_rf > "$BUILD_DIR/wasm-build.log" 2>&1 \
   || { tail -40 "$BUILD_DIR/wasm-build.log"; die "WebAssembly build failed"; }
 
 # --- 5. Assemble dist/ -------------------------------------------------------------
@@ -151,16 +156,22 @@ log "Assembling $DIST_DIR"
 rm -rf "$DIST_DIR"
 mkdir -p "$DIST_DIR"
 # An ES module (EXPORT_ES6), although the toolchain names it .js.
-cp "$WASM_DIR/src/qucsator_rf.js" "$DIST_DIR/qucsator.mjs"
-cp "$WASM_DIR/src/qucsator_rf.wasm" "$DIST_DIR/qucsator.wasm"
 # The factory looks for its .wasm under its own build name.
-sed -i.bak 's/qucsator_rf\.wasm/qucsator.wasm/g' "$DIST_DIR/qucsator.mjs"
-rm -f "$DIST_DIR/qucsator.mjs.bak"
+stage_module() {   # <build path without extension> <dist name>
+  cp "$1.js" "$DIST_DIR/$2.mjs"
+  cp "$1.wasm" "$DIST_DIR/$2.wasm"
+  sed -i.bak "s/$(basename "$1")\\.wasm/$2.wasm/g" "$DIST_DIR/$2.mjs"
+  rm -f "$DIST_DIR/$2.mjs.bak"
+}
+stage_module "$WASM_DIR/src/qucsator_rf" qucsator
+stage_module "$WASM_DIR/src/converter/qucsconv_rf" qucsconv
 sh "$HERE/stage-js.sh" "$DIST_DIR"
 
 WASM_SHA="$(sha256 "$DIST_DIR/qucsator.wasm")"
 WASM_SIZE="$(wc -c < "$DIST_DIR/qucsator.wasm" | tr -d ' ')"
 WASM_GZ="$(gzip -9 -c "$DIST_DIR/qucsator.wasm" | wc -c | tr -d ' ')"
+CONV_SHA="$(sha256 "$DIST_DIR/qucsconv.wasm")"
+CONV_SIZE="$(wc -c < "$DIST_DIR/qucsconv.wasm" | tr -d ' ')"
 PATCHES_SHA="$(cat "$ROOT"/patches/*.patch | { sha256sum 2>/dev/null || shasum -a 256; } | cut -d' ' -f1)"
 cat > "$DIST_DIR/BUILDINFO.json" <<EOF
 {
@@ -172,7 +183,9 @@ cat > "$DIST_DIR/BUILDINFO.json" <<EOF
   "features": { "verilogA": false, "threads": false },
   "wasmSha256": "$WASM_SHA",
   "wasmBytes": $WASM_SIZE,
-  "wasmGzipBytes": $WASM_GZ
+  "wasmGzipBytes": $WASM_GZ,
+  "qucsconvWasmSha256": "$CONV_SHA",
+  "qucsconvWasmBytes": $CONV_SIZE
 }
 EOF
-log "Done: qucsator.wasm $WASM_SIZE bytes ($WASM_GZ gzip -9), sha256 $WASM_SHA"
+log "Done: qucsator.wasm $WASM_SIZE bytes ($WASM_GZ gzip -9), sha256 $WASM_SHA; qucsconv.wasm $CONV_SIZE bytes"

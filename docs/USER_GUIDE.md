@@ -10,7 +10,9 @@ and the simulations all stay in your browser on your computer.
 ## Supported browsers
 - Current Chromium-based browsers (Chrome, Edge, Brave…) and Firefox, on a desktop or laptop.
 - Safari has not been validated yet. Small phone screens are not supported.
-- The first visit downloads about 7 MB (compressed). Later visits use the browser cache.
+- The first visit downloads about 12 MB (compressed). The simulators download
+  on first use (ngspice about 1.8 MB, Qucsator about 0.5 MB) and GNU Octave
+  only when you open its window (about 24 MB). Later visits use the browser cache.
 
 ## Where your files live
 - Qucs-S works in a virtual home folder, `/home/web_user`. Projects go in
@@ -65,7 +67,7 @@ verified so far.
 
 ### Qucsator-RF
 Qucsator-RF, Qucs-S's RF and microwave simulator, also runs in the browser
-(compiled to WebAssembly, about 0.4 MB more to download on first use). Choose
+(compiled to WebAssembly, about 0.5 MB more to download on first use). Choose
 **Qucsator** in the simulator selector of the toolbar **before opening** a
 Qucsator schematic (as on the desktop, components that only Qucsator has,
 such as harmonic balance, are not loaded while Ngspice is selected): S-parameters, AC, DC, transient,
@@ -73,15 +75,17 @@ harmonic balance and noise work as on the desktop. Verilog-A modules loaded at
 run time, digital simulation and ASCO optimisation are not available.
 
 ## Examples
-**File > Examples** opens about a hundred ready-to-simulate schematics from
+**File > Examples** opens about 190 ready-to-simulate schematics from
 Qucs-S. Some are basic, like diodes, BJTs, filters and op-amps. Others show
 oscillators, mixers, power supplies or ngspice features. To try one, open it
-and choose *Simulation > Simulate*.
+and choose *Simulation > Simulate*. The examples in the `qucsator` folder
+(RF filters, amplifiers, oscillators, mixers...) need **Qucsator**: select it
+in the simulator selector before opening them.
 - The examples are copied into `QucsWorkspace/examples` in your browser
   storage. Your edits and simulation results are kept there.
 - To get an original example back, delete the file and reload the page.
-- Examples that need parts not yet available in the browser (digital logic
-  and other XSPICE models, Verilog-A) are not included. See
+- Examples that need parts not available in the browser (Verilog-A models,
+  external programs) are not included. See
   [EXAMPLES.md](EXAMPLES.md).
 
 ## Tools menu
@@ -93,19 +97,40 @@ module*. Close a tool's window to end it. Results that a tool puts on the
 clipboard (for example a synthesized filter) paste into a schematic with
 *Edit > Paste* as on the desktop.
 
-*RF Layout* (a separate desktop program) and the *Data files converter*
-(part of Qucsator-RF) are shown disabled.
+The *Data files converter* (Qucsator-RF's `qucsconv_rf`, compiled to
+WebAssembly) converts files in browser storage, for example a Touchstone or
+CSV file into a Qucs dataset: copy the file in first (*File > Open* or
+*Browser > Upload*). *RF Layout* (a separate desktop program) is shown
+disabled.
+
+## Octave window
+*View > Octave Window* opens the Octave dock at the bottom of the window and
+starts GNU Octave 10.3.0 inside the page. The first time, the browser
+downloads about 24 MB, and starting takes 10 to 40 seconds; later starts use
+the browser cache. Type a command in the line at the bottom of the dock and
+press Enter (Page Up/Page Down recall previous commands).
+
+- Octave starts in your work directory and sees the files in browser
+  storage (`QucsWorkspace`), so after a simulation you can, for example, run
+  `d = loadQucsDataSet('myschematic.dat'); v = getQucsVariable(d, 'out.v')`.
+  The Qucs-S dataset scripts (`loadQucsDataSet`, `getQucsVariable`,
+  `showQucsDataSet`, ...) are on Octave's path.
+- Files Octave writes in `QucsWorkspace` appear in Qucs-S's file views.
+- Not available: plots (`plot` reports that no graphics toolkit is
+  available), `fft` (built without FFTW), Octave Forge packages (`pkg`) and
+  running other programs (`system`).
+- `exit` ends the session; open the window again to start a new one.
 
 ## Not available in the browser
 - Printing (use *File > Export as image* and print the file).
-- External programs: Octave (*View > Octave Window* is disabled), Xyce,
-  SpiceOpus, Qucs-RFLayout (*Tools > RF Layout*) and the data files converter.
+- External programs: Xyce, SpiceOpus and Qucs-RFLayout (*Tools > RF Layout*).
 - OSDI / Verilog-A compiled models.
 
 ## Known issues
 See [COMPATIBILITY.md](COMPATIBILITY.md) and the issue tracker. In
-particular, under automated Firefox testing typed characters could appear
-twice in Qt text fields (FEASIBILITY_REPORT E15). Please report it if you see this.
+particular, *Ctrl+V* (Cmd+V on macOS) does not paste a schematic that
+another tool or program put on the clipboard (for example a synthesized
+filter): use *Edit > Paste*.
 
 Qucs-S Web is an independent project, not affiliated with or endorsed by the
 Qucs-S developers. Licences: the links in the app footer.

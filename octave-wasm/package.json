@@ -1,0 +1,19 @@
+{
+  "name": "octave-wasm",
+  "version": "0.1.0",
+  "description": "GNU Octave (emscripten-forge WebAssembly build) as an interactive session in a Web Worker",
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./dist/api/octave-wasm.mjs"
+  },
+  "scripts": {
+    "build": "emscripten/build.sh",
+    "stage": "sh emscripten/stage-js.sh",
+    "test": "sh emscripten/stage-js.sh && node --test --test-concurrency=1 --test-timeout=900000 'tests/regression/*.test.mjs'"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -13,7 +13,8 @@ namespace qucsweb {
 // cannot run, instead of letting them fail with "Failed to execute":
 //   - View > Octave Window (GNU Octave; docs/COMPATIBILITY.md);
 //   - Tools > RF Layout (separate Qucs-RFLayout program);
-//   - Tools > Data files converter (qucsconv_rf, Qucsator-RF).
+//   - Tools > Data files converter (qucsconv_rf, Qucsator-RF), only when the
+//     build does not ship qucsator-wasm's converter.
 void disableUnavailableFeatures(QMainWindow *window);
 
 } // namespace qucsweb

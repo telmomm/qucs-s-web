@@ -31,6 +31,11 @@ amd64 and arm64.
   changed: `ngspice-wasm/` and `qucsator-wasm/` (Qucsator-RF; its source is a
   nested submodule of upstream Qucs-S, fetched on the host). Force with
   `REBUILD_NGSPICE=1` / `REBUILD_QUCSATOR=1`.
+- And GNU Octave for *View > Octave Window* (`octave-wasm/`): the pinned
+  emscripten-forge package is downloaded and checked on the host, and the
+  driver is compiled in the `emscripten/emsdk:3.1.73` image (the package's
+  ABI, see `octave-wasm/octave.lock`). `REBUILD_OCTAVE=1` forces it,
+  `SKIP_OCTAVE=1` builds without Octave (the window is then disabled).
 
 ## 3. Native development build (macOS / Linux)
 1. `brew install cmake ninja` (or the distro packages).
@@ -50,6 +55,8 @@ amd64 and arm64.
    `./ngspice-wasm/emscripten/build.sh` and `./qucsator-wasm/emscripten/build.sh`
    (with emsdk active). Qucsator-RF also needs `brew install bison dos2unix`
    (flex, gperf and a C++ compiler come with Xcode); see `qucsator-wasm/README.md`.
+   Octave: `OCTAVE_EMSDK=/path/to/emsdk-3.1.73 ./octave-wasm/emscripten/build.sh`
+   (needs an emsdk 3.1.73, not 4.0.7; see `octave-wasm/README.md`).
 
 Notes:
 - Do not use `qt-cmake` from the WASM kit. It comes from a Windows-built

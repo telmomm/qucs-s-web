@@ -83,7 +83,7 @@ public:
     ProcessChannel readChannel() const { return m_readChannel; }
     void setReadChannel(ProcessChannel channel) { m_readChannel = channel; }
     void closeReadChannel(ProcessChannel) {}
-    void closeWriteChannel() {}
+    void closeWriteChannel();
 
     void setStandardInputFile(const QString &fileName) { m_stdinFile = fileName; }
     QString standardInputFile() const { return m_stdinFile; }
@@ -137,6 +137,12 @@ public:
     void qucswebFailToStart(const QString &reason);
     // Called by kill()/terminate(); set by launchers that can cancel.
     void qucswebSetCancelHandler(std::function<void()> handler) { m_cancel = std::move(handler); }
+    // Receives what the caller write()s to the process's stdin while it is
+    // running (interactive programs, e.g. Octave). Without a handler, stdin
+    // data is discarded. Called synchronously from write().
+    void qucswebSetInputHandler(std::function<void(const QByteArray &)> handler) { m_input = std::move(handler); }
+    // Called by closeWriteChannel() (end of stdin), if set.
+    void qucswebSetInputClosedHandler(std::function<void()> handler) { m_inputClosed = std::move(handler); }
 
 public Q_SLOTS:
     void terminate();
@@ -174,6 +180,8 @@ private:
     QString m_pendingFailure;
     bool m_failurePending = false;
     std::function<void()> m_cancel;
+    std::function<void(const QByteArray &)> m_input;
+    std::function<void()> m_inputClosed;
 
     Q_DISABLE_COPY(QProcess)
 };

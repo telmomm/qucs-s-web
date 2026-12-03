@@ -42,9 +42,10 @@ test('Qucs-S GUI starts', async ({ page }, testInfo) => {
   await expect(page.locator('#error')).toBeHidden();
 });
 
-// Features that need a desktop program are switched off, not left to fail
-// (adapters/browser/qucsweb_unavailable.cpp): View > Octave Window.
-test('Octave window is disabled in the browser', async ({ page }, testInfo) => {
+// View > Octave Window runs GNU Octave (octave-wasm, tests/smoke/octave.spec.mjs)
+// when the build ships it; otherwise it is switched off, not left to fail
+// (adapters/browser/qucsweb_unavailable.cpp). The screenshot shows which.
+test('View menu shows the Octave window entry', async ({ page }, testInfo) => {
   await page.addInitScript(pointerTypeShim);
   const step = stepper(page, testInfo);
   await openApp(page);

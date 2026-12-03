@@ -9,8 +9,10 @@ anything outside this directory.
 ## Option A: local Emscripten
 
 Requirements: Emscripten **4.0.7** (`emsdk install 4.0.7 && emsdk activate 4.0.7`),
-`make`, `patch`, `curl`, `tar`, `gzip`, a POSIX shell with bash. No autotools,
-bison or flex (the release tarball contains the generated files).
+`make`, `patch`, `curl`, `tar`, `gzip`, a POSIX shell with bash, and a host
+C compiler (`cc`, or `CC_FOR_BUILD=...`) for the XSPICE code model
+preprocessor `cmpp`. No autotools, bison or flex (the release tarball
+contains the generated files). The Emscripten Docker images have `cc`.
 
 ```sh
 source ~/emsdk/emsdk_env.sh          # or let build.sh find ~/emsdk (or $EMSDK)
@@ -45,13 +47,21 @@ the calling user at the end.
 2. Downloads the tarball to `upstream/` (once) and verifies its SHA-256.
 3. Extracts it into `build/` and applies `patches/*.patch` in order.
 4. `emconfigure configure --host=wasm32-unknown-emscripten --prefix=/ngspice
-   --disable-xspice --disable-osdi --disable-openmp --without-x
-   --with-readline=no --with-editline=no --with-fftw3=no --disable-shared`
-   with `CFLAGS=-O2 -DNGSPICE_WASM_SANDBOX -fno-builtin-log10 -ffile-prefix-map=...`
+   --enable-xspice --disable-osdi --disable-openmp --without-x
+   --with-readline=no --with-editline=no --with-fftw3=no --disable-shared
+   CC_FOR_BUILD=cc`
+   with `CFLAGS=-O2 -DNGSPICE_WASM_SANDBOX -DNGSPICE_WASM_STATIC_CM -fno-builtin-log10 -ffile-prefix-map=...`
    (explicit cross-compilation, so configure behaves the same on every host),
-   then fixes the host-dependent values in `config.h` (see Reproducibility).
-5. `emmake make -j$JOBS`.
-6. Relinks `src/ngspice` with `src/bindings/sandbox.c` and the module flags:
+   then fixes the host-dependent values in `config.h` (see Reproducibility)
+   and makes the code model makefile's `.cm` link a relocatable link on
+   every host (`src/xspice/icm/makedefs`).
+5. `emmake make -j$JOBS cmpp=<host cmpp>`: ngspice, `cmpp` (host compiler)
+   and the XSPICE code models (cmpp-generated C, compiled with `emcc`).
+6. Archives the code model objects into `libngwcm.a`, compiles
+   `src/bindings/codemodel_lib.c` once per library and
+   `src/bindings/codemodels.c` (static code models, see
+   [LIMITATIONS.md](LIMITATIONS.md#how-the-static-linking-works)), then
+   relinks `src/ngspice` with them, `src/bindings/sandbox.c` and the module flags:
    `-sMODULARIZE -sEXPORT_ES6 -sEXPORT_NAME=createNgspiceModule
    -sENVIRONMENT=web,worker,node -sINVOKE_RUN=0 -sEXIT_RUNTIME
    -sALLOW_MEMORY_GROWTH -sINITIAL_MEMORY=32MB -sMAXIMUM_MEMORY=4GB
@@ -110,8 +120,9 @@ Docker build (`emscripten/emsdk:4.0.7-arm64`, Ubuntu 22.04) produce the same
 `ngspice.wasm` sha256 `613e6bf1b88646d1b8240db7623eba048d458bfbaa693b91a203859d9539a58e`
 (patches 0001–0002). With patch 0003 the macOS build gives
 `cf21566a5f2abe8595bf89be9a416d1ed82be57534476d27e74b19429f8f5e1b`.
-`BUILDINFO.json` records `patchesSha256`, so `scripts/docker-build.sh`
-rebuilds the engine when the patch series changes.
+`BUILDINFO.json` records `patchesSha256` and `buildSha256` (this script plus
+`src/bindings/*.c|h`, the sandbox and the static code models), so
+`scripts/docker-build.sh` rebuilds the engine when either changes.
 (`wasmGzipBytes` in `BUILDINFO.json` differs between hosts because the
 gzip programs differ; it is informational only.)
 

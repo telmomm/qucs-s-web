@@ -1,0 +1,38 @@
+ngspice-wasm: register the standard XSPICE code models from a static table.
+
+ngspice loads code model libraries (analog.cm, digital.cm, ...) with
+dlopen() when spinit runs `codemodel <path>`. A WebAssembly program built
+without Emscripten dynamic linking cannot dlopen() anything. ngspice-wasm
+links the code model objects into the program instead
+(ngspice-wasm/src/bindings/codemodels.c). When NGSPICE_WASM_STATIC_CM is
+defined, load_opus() asks that table for the library with the same file
+name and registers its devices and user-defined node types exactly as it
+does for a library it has loaded. Other names (user code models) fail with
+an error message, like a library that cannot be opened.
+
+Port-specific; without NGSPICE_WASM_STATIC_CM nothing changes.
+
+--- a/src/spicelib/devices/dev.c
++++ b/src/spicelib/devices/dev.c
+@@ -402,6 +402,21 @@
+     SPICEdev **devs;
+     Evt_Udn_Info_t **udns;
+     funptr_t fetch;
++#ifdef NGSPICE_WASM_STATIC_CM
++    /* WebAssembly build (ngspice-wasm): there is no dlopen(). The standard
++     * code model libraries are linked into the program; look the library
++     * up by its file name and register its devices and node types. */
++    {
++        int nudn;
++        extern int ngw_static_codemodel(const char *name, int *ndevs,
++                SPICEdev ***pdevs, int *nudns, Evt_Udn_Info_t ***pudns);
++        if (ngw_static_codemodel(name, &num, &devs, &nudn, &udns) != 0)
++            return 1;
++        add_device(num, devs, 1);
++        add_udn(nudn, udns);
++        return 0;
++    }
++#endif
+
+     lib = dlopen(name, RTLD_NOW);
+ //    fprintf(stdout, "Lib %s has handle %p\n", name, lib);

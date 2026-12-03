@@ -6,6 +6,7 @@
 # Usage: scripts/docker-build.sh [Release|Debug]
 # Env:   JOBS (default 3, safe for a 4 GB Docker Desktop VM)
 #        REBUILD_NGSPICE=1 to force rebuilding ngspice-wasm
+#        REBUILD_OCTAVE=1 / SKIP_OCTAVE=1 for octave-wasm
 #        IMAGE (default qucs-s-web-build)
 #        REBUILD_IMAGE=1 to force "docker build"
 set -euo pipefail
@@ -57,11 +58,14 @@ else
   got="$(shasum -a 256 "$tarball" | cut -d' ' -f1)"
 fi
 [[ "$got" == "$NGSPICE_TARBALL_SHA256" ]] || { echo "checksum mismatch for $tarball" >&2; exit 1; }
-# Rebuild when the pinned commit or the patch series changed.
+# Rebuild when the pinned commit, the patch series or the build script and
+# linked-in sources (src/bindings: sandbox, static XSPICE code models) changed.
 patches_sha="$(cat "$ngw"/patches/*.patch | { sha256sum 2>/dev/null || shasum -a 256; } | cut -d' ' -f1)"
+ngw_build_sha="$(LC_ALL=C; cat "$ngw/emscripten/build.sh" "$ngw"/src/bindings/*.[ch] | { sha256sum 2>/dev/null || shasum -a 256; } | cut -d' ' -f1)"
 if [[ "${REBUILD_NGSPICE:-0}" == 1 ]] \
    || ! grep -q "\"ngspiceCommit\": \"$NGSPICE_GIT_COMMIT\"" "$ngw/dist/BUILDINFO.json" 2>/dev/null \
-   || ! grep -q "\"patchesSha256\": \"$patches_sha\"" "$ngw/dist/BUILDINFO.json" 2>/dev/null; then
+   || ! grep -q "\"patchesSha256\": \"$patches_sha\"" "$ngw/dist/BUILDINFO.json" 2>/dev/null \
+   || ! grep -q "\"buildSha256\": \"$ngw_build_sha\"" "$ngw/dist/BUILDINFO.json" 2>/dev/null; then
   echo "==> Building ngspice-wasm $NGSPICE_VERSION (JOBS=$jobs)"
   docker run --rm -v "$root":/src -w /src --user "$(id -u):$(id -g)" -e JOBS="$jobs" \
     "$image" bash -c 'source "$EMSDK/emsdk_env.sh" >/dev/null 2>&1 && ./ngspice-wasm/emscripten/build.sh'
@@ -110,6 +114,27 @@ elif [[ "${REBUILD_XYCE:-0}" == 1 ]] \
     "$image" bash -c 'source "$EMSDK/emsdk_env.sh" >/dev/null 2>&1 && ./xyce-wasm/emscripten/build.sh'
 else
   echo "==> xyce-wasm $XYCE_VERSION already built (REBUILD_XYCE=1 to force)"
+fi
+
+# octave-wasm (GNU Octave, View > Octave Window). The pinned emscripten-forge
+# package is fetched and verified on the host; the driver side module is
+# compiled with the Emscripten of that package (octave.lock), in its own image.
+ow="$root/octave-wasm"
+# shellcheck source=../octave-wasm/octave.lock
+source "$ow/octave.lock"
+if [[ "${SKIP_OCTAVE:-0}" != 1 ]]; then
+  "$ow/emscripten/build.sh" fetch
+  if [[ "${REBUILD_OCTAVE:-0}" == 1 ]] \
+     || ! grep -q "\"packageSha256\": \"$OCTAVE_PKG_SHA256\"" "$ow/dist/BUILDINFO.json" 2>/dev/null \
+     || [[ "$ow/src/driver/qw_octave_driver.cc" -nt "$ow/dist/BUILDINFO.json" ]]; then
+    ow_image="$OCTAVE_EMSDK_IMAGE"
+    [[ "$(uname -m)" == arm64 || "$(uname -m)" == aarch64 ]] && ow_image="$OCTAVE_EMSDK_IMAGE-arm64"
+    echo "==> Building octave-wasm $OCTAVE_VERSION ($ow_image)"
+    docker run --rm -v "$root":/src -w /src --user "$(id -u):$(id -g)" -e HOME=/tmp \
+      "$ow_image" ./octave-wasm/emscripten/build.sh build
+  else
+    echo "==> octave-wasm $OCTAVE_VERSION already built (REBUILD_OCTAVE=1 to force)"
+  fi
 fi
 
 echo "==> Building ($build_type, JOBS=$jobs) → build/wasm-docker"

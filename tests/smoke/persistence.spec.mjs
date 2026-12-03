@@ -31,8 +31,8 @@ const readStoredFile = (page, path) => page.evaluate(([db, key]) => new Promise(
 }), [HOME_DB, path]);
 
 test('schematic saved in the browser survives closing the tab and reopens', async ({ context, page: firstPage, browserName }, testInfo) => {
-  test.fixme(browserName === 'firefox',
-    'E15: under Playwright Firefox every typed character reaches Qt twice ("rc" becomes "rrcc"), so the file name is wrong. Needs a check in a real Firefox.');
+  test.fixme(browserName === 'firefox' && testInfo.project.name === 'firefox',
+    'E15: Playwright\'s patched Firefox delivers every typed character to Qt twice ("rc" becomes "rrcc"). A stock Firefox does not: run the firefox-stock project (QUCS_WEB_FIREFOX).');
   await context.addInitScript(pointerTypeShim);
   let page = firstPage;
   let act = stepper(page, testInfo);

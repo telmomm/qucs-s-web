@@ -119,3 +119,60 @@ test('open, save back and save to computer (File System Access API)', async ({ p
   await step('06-saved-to-computer', () => page.mouse.click(60, UI.fileItem.saveToComputer));
   await expect.poll(() => page.evaluate(() => window.__writes), { timeout: 20_000 }).toContain(`saved-${NAME}`);
 });
+
+// The same path with real FileSystemFileHandle objects (Chromium's own
+// implementation: getFile, queryPermission, createWritable), taken from the
+// origin private file system instead of a picker. Only the picker dialog and
+// the OS file are left out: those need a person (docs/COMPATIBILITY.md,
+// "Manual checks").
+function opfsFileSystemAccess(files) {
+  const root = navigator.storage.getDirectory();
+  window.__ready = (async () => {
+    const dir = await root;
+    for (const [name, text] of Object.entries(files)) {
+      const w = await (await dir.getFileHandle(name, { create: true })).createWritable();
+      await w.write(text);
+      await w.close();
+    }
+  })();
+  window.showOpenFilePicker = async () => {
+    await window.__ready;
+    const dir = await root;
+    return Promise.all(Object.keys(files).map((n) => dir.getFileHandle(n)));
+  };
+  window.showSaveFilePicker = async ({ suggestedName }) =>
+    (await root).getFileHandle(`saved-${suggestedName}`, { create: true });
+}
+const readOpfs = (page, name) => page.evaluate(async (n) => {
+  try {
+    return await (await (await (await navigator.storage.getDirectory()).getFileHandle(n)).getFile()).text();
+  } catch { return null; }
+}, name);
+
+test('open, save back and save to computer with real file handles (OPFS)', async ({ page, browserName }, testInfo) => {
+  test.skip(browserName !== 'chromium', 'Chromium-only API');
+  const original = readFileSync(path.join(PROJECTS, NAME), 'utf8');
+  await page.addInitScript(opfsFileSystemAccess, { [NAME]: original });
+  const { step, fileMenu } = await start(page, testInfo);
+
+  await step('01-file-menu', fileMenu);
+  await step('02-opened', () => page.mouse.click(60, UI.fileItem.open));
+  await expect.poll(() => readStored(page, `${WS}/${NAME}`), { timeout: 20_000 }).toBe(original);
+
+  // Place a resistor so that Save has something new to write back.
+  await step('03-edited', async () => {
+    await page.mouse.click(95, 235);
+    await page.waitForTimeout(600);
+    await page.mouse.click(1000, 600);
+    await page.waitForTimeout(600);
+    await page.keyboard.press('Escape');
+  });
+  await step('04-file-menu', fileMenu);
+  await step('05-saved', () => page.mouse.click(60, UI.fileItem.save));
+  await expect.poll(() => readOpfs(page, NAME), { timeout: 20_000 }).not.toBe(original);
+  expect(await readOpfs(page, NAME)).toBe(await readStored(page, `${WS}/${NAME}`));
+
+  await step('06-file-menu', fileMenu);
+  await step('07-saved-to-computer', () => page.mouse.click(60, UI.fileItem.saveToComputer));
+  await expect.poll(() => readOpfs(page, `saved-${NAME}`), { timeout: 20_000 }).toBe(await readOpfs(page, NAME));
+});

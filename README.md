@@ -49,11 +49,12 @@ and Firefox. What works today:
   simulate.
 - **Tools menu:** filter and active filter synthesis, line calculation,
   attenuator and power combiner synthesis, S-parameter viewer, RxCalc,
-  matching circuit and text editor run inside the page.
+  matching circuit, text editor and the data files converter run inside the
+  page.
 - **XSPICE in the browser:** digital gates and flip-flops, ADC/DAC bridges
   and the standard analog code models (for example the 555 timer example).
 - Not available: features that need desktop programs, such as the Octave
-  window, RF Layout and the data files converter (disabled), and loading
+  window and RF Layout (disabled), and loading
   extra XSPICE code model libraries (`.cm` files). See
   [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) and [ROADMAP.md](ROADMAP.md).
 

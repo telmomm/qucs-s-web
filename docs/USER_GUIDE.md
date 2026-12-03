@@ -109,8 +109,9 @@ disabled.
 
 ## Known issues
 See [COMPATIBILITY.md](COMPATIBILITY.md) and the issue tracker. In
-particular, under automated Firefox testing typed characters could appear
-twice in Qt text fields (FEASIBILITY_REPORT E15). Please report it if you see this.
+particular, *Ctrl+V* (Cmd+V on macOS) does not paste a schematic that
+another tool or program put on the clipboard (for example a synthesized
+filter): use *Edit > Paste*.
 
 Qucs-S Web is an independent project, not affiliated with or endorsed by the
 Qucs-S developers. Licences: the links in the app footer.

@@ -72,13 +72,13 @@ reasonable patches?**
 - [x] Browser menu → Upload from computer: the file is copied into the persistent `QucsWorkspace` (`files.spec.mjs`, Edge + Firefox)
 - [x] Browser menu → Download file / Download folder as .zip. Our own stored-ZIP writer; the archive passes `unzip -t` and the round trip is byte-identical (`files.spec.mjs`)
 - [x] Upload a project .zip: extracted into the workspace with stored or deflate entries and CRC-32 checks. Path traversal, absolute paths and `__MACOSX` are rejected, with size and entry limits (`files.spec.mjs`, Edge + Firefox)
-- [ ] Manual check of the Chromium native file picker (`showOpenFilePicker`; tests use the `<input type=file>` fallback)
+- [~] Chromium native file picker (`showOpenFilePicker`): everything after the dialog is automated with real file handles (`localfiles.spec.mjs`, OPFS). The dialog itself is browser UI that automation cannot drive: **needs a person**, checklist in `docs/COMPATIBILITY.md` ("Manual checks")
 - [x] ~~Route `QFileDialog::get*` through an adapter~~: not needed. Qt's own file dialogs browse the persistent virtual file system, and Save As and Open work unmodified
 - [x] File > Open from the computer (several files or a .zip), File > Save to computer, write-back on Save in Chromium (File System Access API), without patching upstream (`localfiles.spec.mjs`, Chromium + Firefox)
 - [x] Warn before closing the tab with unsaved changes; request persistent storage (`session.spec.mjs`)
-- [ ] Manual check of the Chromium write-back with the real file picker (tests use an in-page fake)
-- [ ] Check E15 (doubled keystrokes) in a real Firefox
-- [x] Persistence: IDBFS + autoPersist on the home directory (Q5). A schematic survives closing the tab (`persistence.spec.mjs`, Edge; Firefox blocked by E15)
+- [~] Chromium write-back: automated with real `FileSystemFileHandle` writes (OPFS), not only the in-page fake. Writing to a file on disk through the OS dialog and its permission prompt **needs a person** (same checklist)
+- [x] Check E15 (doubled keystrokes) in a real Firefox: a stock Firefox 161 over WebDriver BiDi types correctly; E15 is an artefact of Playwright's patched Firefox. `persistence.spec.mjs` passes there (`firefox-stock` project, `QUCS_WEB_FIREFOX`)
+- [x] Persistence: IDBFS + autoPersist on the home directory (Q5). A schematic survives closing the tab (`persistence.spec.mjs`, Edge and stock Firefox)
 - [x] Reference projects in `tests/projects/`: 10 upstream examples (RC, RLC, diodes, BJT, op-amp, subcircuit, library part). All give identical desktop netlists after a web save (`compat-desktop.spec.mjs`)
 - [x] Round trip with desktop Qucs-S 26.1.1 (`compat-desktop.spec.mjs`, needs `QUCS_S_DESKTOP`). Desktop → web → desktop gives an identical ngspice netlist; a schematic drawn in the web netlists on the desktop. Byte differences are only the version header, view geometry, marker format and one label offset (Q14)
 - [x] Fill in `docs/COMPATIBILITY.md` for the editor rows
@@ -88,8 +88,8 @@ file is byte-compatible with desktop Qucs-S.**
 
 **Status (2026-11-27): met in Chromium, with one adjustment.** Saving with
 26.1.1 rewrites the version header and view geometry on any platform, so the
-check is netlist equivalence, not byte identity. Firefox is pending E15
-(doubled keystrokes; manual check).
+check is netlist equivalence, not byte identity. Firefox: met in a stock
+Firefox 161 (E15 was a test-driver artefact, closed 2026-12-03).
 
 ## Phase 3: Local simulation seam (WP5, reshaped by ADR-0015): *done 2026-11-28*
 
@@ -170,7 +170,7 @@ must not block the editor milestones.
 |-----------|--------|-------|--------|
 | M1 | Qucs-S starts in the browser via WASM | 1 | ☑ 2026-11-27 |
 | M2 | Schematic editor operational | 2 | ☑ 2026-11-28 |
-| M3 | Project created, saved and reopened | 2 | ☑ 2026-11-28 (Chromium; Firefox pending E15) |
+| M3 | Project created, saved and reopened | 2 | ☑ 2026-11-28 (Chromium); Firefox 2026-12-03 |
 | M4 | ngspice-WASM runs reference cases | 5 | ☑ 2026-11-28 (also from the Qucs-S UI) |
 | M5 | ~~Qucs-S Web submits a remote simulation~~ | 4 | dropped (ADR-0015) |
 | M6 | ~~Remote results shown in Qucs-S~~ | 4 | dropped (ADR-0015) |

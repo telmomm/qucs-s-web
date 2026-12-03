@@ -12,14 +12,24 @@
 import { NgspiceWasm } from './ngspice-wasm/api/ngspice-wasm.mjs';
 
 const ngspice = new NgspiceWasm();
-let qucsator = null;   // Promise<QucsatorWasm>
+const qucsatorEngines = {};   // name -> Promise<QucsatorWasm>
 
-function qucsatorEngine() {
-  qucsator ??= import('./qucsator-wasm/api/qucsator-wasm.mjs').then(
-    ({ QucsatorWasm }) => new QucsatorWasm(),
-    (err) => { qucsator = null; throw new Error(`Qucsator-RF is not part of this build (${err?.message ?? err})`); },
+// 'qucsator' (qucsator_rf) or 'qucsconv' (qucsconv_rf, the data file
+// converter of Tools > Data files converter). Both are Qucsator-RF programs
+// with the same runBatch API; they differ only in the module they load.
+function qucsatorEngine(name = 'qucsator') {
+  qucsatorEngines[name] ??= import('./qucsator-wasm/api/qucsator-wasm.mjs').then(
+    ({ QucsatorWasm }) => new QucsatorWasm(name === 'qucsator' ? {} : {
+      // Strings: the URLs are posted to the worker.
+      moduleUrl: new URL(`./qucsator-wasm/${name}.mjs`, import.meta.url).href,
+      wasmUrl: new URL(`./qucsator-wasm/${name}.wasm`, import.meta.url).href,
+    }),
+    (err) => {
+      delete qucsatorEngines[name];
+      throw new Error(`Qucsator-RF is not part of this build (${err?.message ?? err})`);
+    },
   );
-  return qucsator;
+  return qucsatorEngines[name];
 }
 
 const failure = (name, err) => ({
@@ -34,14 +44,14 @@ const failure = (name, err) => ({
 globalThis.qucsWebSim ??= {
   engine: 'ngspice-wasm',
 
-  // req: { engine?: 'ngspice' | 'qucsator', args, cwd, files, outputs? }
+  // req: { engine?: 'ngspice' | 'qucsator' | 'qucsconv', args, cwd, files, outputs? }
   //   -> { exitCode, crashed, stdout, stderr, files }
   runBatch(req) {
     const abort = new AbortController();
     const request = { args: req.args, cwd: req.cwd, files: req.files };
     let run;
-    if (req.engine === 'qucsator') {
-      run = qucsatorEngine()
+    if (req.engine === 'qucsator' || req.engine === 'qucsconv') {
+      run = qucsatorEngine(req.engine)
         .then((engine) => engine.runBatch({ ...request, outputs: req.outputs ?? [] }, { signal: abort.signal }))
         .then(
           (r) => ({

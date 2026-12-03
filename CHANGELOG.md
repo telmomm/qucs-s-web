@@ -31,6 +31,33 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: Se
 - File > Examples now includes the digital flip-flop example, the 555
   timer, the Gilbert mixer and the five op-amp templates (114 schematics,
   104 demos).
+- File > Examples also includes the upstream **Qucsator examples** that run
+  with qucsator-wasm: 76 schematics in `examples/qucsator`, 67 of them demos
+  (S-parameters, AC, DC, transient, harmonic balance, noise). Select
+  Qucsator before opening them. Screened with
+  `scripts/screen-examples.mjs --qucsator` (docs/EXAMPLES.md).
+- **Tools > Data files converter** works: qucsator-wasm also builds
+  Qucsator-RF's converter `qucsconv_rf` (`qucsconv.wasm`, 0.36 MB, loaded on
+  first use; qucsator-wasm patch 0003), for SPICE, Touchstone, CSV, CITI,
+  ZVR, MDL and Qucs datasets in browser storage.
+- **Local limits measured** (`scripts/measure-limits.mjs`,
+  docs/COMPATIBILITY.md "Local limits"): time and memory per transient
+  point for both engines, and the 4 GB memory ceiling, where ngspice ends
+  with a clear error instead of crashing.
+- Smoke tests: optional `firefox-stock` project (a release Firefox over
+  WebDriver BiDi, `QUCS_WEB_FIREFOX`); write-back tested with real file
+  handles (origin private file system); converter and Ctrl+V paste checks.
+
+### Changed
+- ROADMAP: the remote-backend items (Phases 4 and 6) are marked as closed,
+  won't do (ADR-0015); Q8 (Qucsator-RF in WebAssembly) is closed.
+- E15 (doubled keystrokes in Firefox) is closed as an artefact of
+  Playwright's patched Firefox: a stock Firefox types correctly, and the
+  persistence test passes there.
+
+### Known issues
+- *Ctrl+V* does not paste a schematic put on the clipboard by another tool
+  (for example filter synthesis); *Edit > Paste* does.
 
 ### Fixed
 - Docker/CI link failure `undefined symbol: qResourceFeatureZstd()`: the

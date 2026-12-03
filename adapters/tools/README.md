@@ -16,9 +16,10 @@ them into the main WebAssembly binary and opens their main window in-process.
 | Receiver calculator | `rxcalc` | `rxcalc` (submodule) | `start/rxcalc.cpp` |
 
 Text Editor, Matching Circuit and *Compact modelling > Build Verilog-A module*
-are already in-process in upstream. *RF Layout* (separate Qucs-RFLayout
-program) and *Data files converter* (`qucsconv_rf`, Qucsator-RF) are disabled
-with an explanation (`adapters/browser/qucsweb_unavailable.cpp`).
+are already in-process in upstream. *Data files converter* runs
+`qucsconv_rf` from qucsator-wasm through the simulation launcher
+(`adapters/simulation/`). *RF Layout* (separate Qucs-RFLayout program) is
+disabled with an explanation (`adapters/browser/qucsweb_unavailable.cpp`).
 
 How it works, without patching upstream:
 

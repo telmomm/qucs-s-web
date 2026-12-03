@@ -73,10 +73,12 @@ harmonic balance and noise work as on the desktop. Verilog-A modules loaded at
 run time, digital simulation and ASCO optimisation are not available.
 
 ## Examples
-**File > Examples** opens about a hundred ready-to-simulate schematics from
+**File > Examples** opens about 190 ready-to-simulate schematics from
 Qucs-S. Some are basic, like diodes, BJTs, filters and op-amps. Others show
 oscillators, mixers, power supplies or ngspice features. To try one, open it
-and choose *Simulation > Simulate*.
+and choose *Simulation > Simulate*. The examples in the `qucsator` folder
+(RF filters, amplifiers, oscillators, mixers...) need **Qucsator**: select it
+in the simulator selector before opening them.
 - The examples are copied into `QucsWorkspace/examples` in your browser
   storage. Your edits and simulation results are kept there.
 - To get an original example back, delete the file and reload the page.
@@ -93,19 +95,23 @@ module*. Close a tool's window to end it. Results that a tool puts on the
 clipboard (for example a synthesized filter) paste into a schematic with
 *Edit > Paste* as on the desktop.
 
-*RF Layout* (a separate desktop program) and the *Data files converter*
-(part of Qucsator-RF) are shown disabled.
+The *Data files converter* (Qucsator-RF's `qucsconv_rf`, compiled to
+WebAssembly) converts files in browser storage, for example a Touchstone or
+CSV file into a Qucs dataset: copy the file in first (*File > Open* or
+*Browser > Upload*). *RF Layout* (a separate desktop program) is shown
+disabled.
 
 ## Not available in the browser
 - Printing (use *File > Export as image* and print the file).
 - External programs: Octave (*View > Octave Window* is disabled), Xyce,
-  SpiceOpus, Qucs-RFLayout (*Tools > RF Layout*) and the data files converter.
+  SpiceOpus and Qucs-RFLayout (*Tools > RF Layout*).
 - OSDI / Verilog-A compiled models.
 
 ## Known issues
 See [COMPATIBILITY.md](COMPATIBILITY.md) and the issue tracker. In
-particular, under automated Firefox testing typed characters could appear
-twice in Qt text fields (FEASIBILITY_REPORT E15). Please report it if you see this.
+particular, *Ctrl+V* (Cmd+V on macOS) does not paste a schematic that
+another tool or program put on the clipboard (for example a synthesized
+filter): use *Edit > Paste*.
 
 Qucs-S Web is an independent project, not affiliated with or endorsed by the
 Qucs-S developers. Licences: the links in the app footer.

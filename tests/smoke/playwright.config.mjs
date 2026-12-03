@@ -31,5 +31,13 @@ export default defineConfig({
     { name: 'msedge', use: { ...devices['Desktop Edge'], channel: 'msedge' } },
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+    // A stock (release) Firefox driven over WebDriver BiDi instead of
+    // Playwright's patched build, whose keyboard path doubles typed
+    // characters in Qt (FEASIBILITY_REPORT E15). Set QUCS_WEB_FIREFOX to its
+    // executable (e.g. /Applications/Firefox.app/Contents/MacOS/firefox).
+    ...(process.env.QUCS_WEB_FIREFOX ? [{
+      name: 'firefox-stock',
+      use: { ...devices['Desktop Firefox'], channel: 'moz-firefox', launchOptions: { executablePath: process.env.QUCS_WEB_FIREFOX } },
+    }] : []),
   ],
 });

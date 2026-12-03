@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "qucsweb_unavailable.h"
 
+#include <QtCore/QFileInfo>
 #include <QtGui/QAction>
 #include <QtWidgets/QDockWidget>
 #include <QtWidgets/QMainWindow>
@@ -14,6 +15,7 @@ struct Unavailable {
     const char *text;    // upstream action text, without '&'
     const char *label;   // text shown instead
     const char *why;     // status tip / tool tip
+    const char *unlessExists = nullptr;   // available after all if this file exists
 };
 
 const Unavailable kUnavailable[] = {
@@ -23,11 +25,12 @@ const Unavailable kUnavailable[] = {
     // part of Qucs-S and has no browser build.
     {"RF Layout", QT_TRANSLATE_NOOP("QObject", "RF Layout (not available in the browser)"),
      QT_TRANSLATE_NOOP("QObject", "Qucs-RFLayout is a separate desktop program, not available in the browser")},
-    // Tools > Data files converter runs qucsconv_rf, part of Qucsator-RF.
-    // TODO(qucsator-rf): enable when the Qucsator-RF WebAssembly build ships
-    // the converter and a launcher handles "qucsconv_rf".
+    // Tools > Data files converter runs qucsconv_rf, part of Qucsator-RF. The
+    // simulation launcher runs it from qucsator-wasm; the placeholder exists
+    // only when the build ships it (QucsWebWasm.cmake).
     {"Data files converter", QT_TRANSLATE_NOOP("QObject", "Data files converter (not available in the browser)"),
-     QT_TRANSLATE_NOOP("QObject", "The converter (qucsconv_rf, part of Qucsator-RF) is not available in the browser yet")},
+     QT_TRANSLATE_NOOP("QObject", "The converter (qucsconv_rf, part of Qucsator-RF) is not part of this build"),
+     "/usr/local/bin/qucsconv_rf"},
 };
 
 void disableAction(QAction *a, const Unavailable &u)
@@ -51,7 +54,8 @@ void disableInMenu(QMenu *menu)
         }
         const QString text = a->text().remove(u'&');
         for (const Unavailable &u : kUnavailable)
-            if (text.compare(QLatin1String(u.text), Qt::CaseInsensitive) == 0)
+            if (text.compare(QLatin1String(u.text), Qt::CaseInsensitive) == 0
+                && !(u.unlessExists && QFileInfo::exists(QLatin1String(u.unlessExists))))
                 disableAction(a, u);
     }
 }

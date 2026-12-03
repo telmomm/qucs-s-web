@@ -107,10 +107,15 @@ patch and keeps a single, lazily loaded `ngspice.wasm`.
   starting at 32 MB and growing on demand. Browsers may refuse growth earlier on
   devices with little RAM. A run that cannot grow ends with
   `exitStatus: 'crash'`. Long transients that keep every vector in memory
-  are the main risk. Not yet measured (ROADMAP: document in the root
-  `docs/COMPATIBILITY.md`).
-- **CPU time.** No limit unless `timeoutMs` is given. Speed relative to native
-  ngspice has not been measured yet (the test circuits finish in a few ms).
+  are the main risk: about 30 bytes per stored value, so about 10⁸ values
+  (for example 100 nodes × 10⁶ points) reach the ceiling. At the ceiling
+  the run ends with "Not enough memory or heap corruption" and exit code 1.
+  Measurements: "Local limits" in the root `docs/COMPATIBILITY.md`
+  (`scripts/measure-limits.mjs`).
+- **CPU time.** No limit unless `timeoutMs` is given. Measured on an Apple
+  M2: 6–10 µs per transient point for a 10-node circuit (10⁶ points in
+  about 10 s), about 50 µs per point for 100 nodes. Speed relative to native
+  ngspice has not been measured.
 - **No progress reporting.** ngspice runs to completion inside the worker;
   intermediate output is delivered only with the result. Upstream Qucs-S does
   not show live ngspice output either (it reads the log at the end).

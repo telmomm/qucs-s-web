@@ -114,7 +114,7 @@
         <img class="logo" src="qucs-s-web-horizontal.svg" alt="">
         <p class="tagline">Circuit simulation in the browser <span class="badge">Experimental</span></p>
         <div class="progress" id="progress" role="progressbar" aria-label="Loading"><div></div></div>
-        <p id="status">Loading Qucs-S (about 7&nbsp;MB compressed)…</p>
+        <p id="status">Loading Qucs-S (about 12&nbsp;MB on the first visit)…</p>
         <div id="error" role="alert">
           <strong>Qucs-S Web stopped.</strong>
           <code id="error-text"></code>

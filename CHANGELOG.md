@@ -3,6 +3,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: Se
 
 ## [Unreleased]
 
+### Changed
+- Download sizes shown on the landing page, the loading screen and in the
+  user guide match what GitHub Pages actually serves (about 12 MB for the app;
+  simulators and Octave on first use).
+
 ### Added
 - **GNU Octave runs in the browser** (`octave-wasm/`): *View > Octave Window*
   opens the upstream Octave dock on GNU Octave 10.3.0 (the emscripten-forge

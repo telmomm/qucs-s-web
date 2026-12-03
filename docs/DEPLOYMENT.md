@@ -31,7 +31,7 @@ Use [`web/deployment/nginx.conf`](../web/deployment/nginx.conf):
 - `.js`, `.wasm`, `.data`: long cache is acceptable **only** if file names change
   between versions. Otherwise use `no-cache` with ETags. Mixing a new `qucs-s.js`
   with an old cached `qucs-s.wasm` fails with `import env:... must be an object`.
-- gzip or brotli for `.wasm`, `.js` and `.data` (30 MB → about 7 MB with brotli).
+- gzip or brotli for `.wasm`, `.js` and `.data` (the app: about 40 MB → about 12 MB with the gzip GitHub Pages uses).
 - HTTPS is recommended (IndexedDB and some file APIs need a secure context
   outside localhost).
 

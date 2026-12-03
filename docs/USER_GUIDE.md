@@ -10,7 +10,9 @@ and the simulations all stay in your browser on your computer.
 ## Supported browsers
 - Current Chromium-based browsers (Chrome, Edge, Brave…) and Firefox, on a desktop or laptop.
 - Safari has not been validated yet. Small phone screens are not supported.
-- The first visit downloads about 7 MB (compressed). Later visits use the browser cache.
+- The first visit downloads about 12 MB (compressed). The simulators download
+  on first use (ngspice about 1.8 MB, Qucsator about 0.5 MB) and GNU Octave
+  only when you open its window (about 24 MB). Later visits use the browser cache.
 
 ## Where your files live
 - Qucs-S works in a virtual home folder, `/home/web_user`. Projects go in
@@ -65,7 +67,7 @@ verified so far.
 
 ### Qucsator-RF
 Qucsator-RF, Qucs-S's RF and microwave simulator, also runs in the browser
-(compiled to WebAssembly, about 0.4 MB more to download on first use). Choose
+(compiled to WebAssembly, about 0.5 MB more to download on first use). Choose
 **Qucsator** in the simulator selector of the toolbar **before opening** a
 Qucsator schematic (as on the desktop, components that only Qucsator has,
 such as harmonic balance, are not loaded while Ngspice is selected): S-parameters, AC, DC, transient,

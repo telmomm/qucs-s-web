@@ -157,7 +157,7 @@
             <a class="btn primary" href="qucs-s.html">Launch Qucs-S Web &rarr;</a>
             <a class="btn" href="https://github.com/telmomm/qucs-s-web">Source code</a>
           </div>
-          <p class="note">For Chrome, Edge and Firefox on a desktop or laptop. The first load downloads about 10&nbsp;MB.</p>
+          <p class="note">For Chrome, Edge and Firefox on a desktop or laptop. The first visit downloads about 12&nbsp;MB; the simulators (about 2&nbsp;MB) and Octave (about 24&nbsp;MB) download only when first used.</p>
         </div>
         <img class="shot" src="images/editor.png" alt="Qucs-S running in the browser with an example schematic opened">
       </div>

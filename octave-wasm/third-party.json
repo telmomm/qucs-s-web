@@ -1,7 +1,7 @@
 [
   {
     "name": "GNU Octave (octave-wasm, emscripten-forge build)",
-    "version": "10.3.0 (package octave-10.3.0-pl5321h9022273_3, recipe and patches in octave-wasm/dist/recipe/)",
+    "version": "10.3.0 (package octave-10.3.0-pl5321h9022273_3, recipe and patches served in octave-wasm/recipe/)",
     "license": "GPL-3.0-or-later",
     "copyright": "Copyright (C) 1993-2025 The Octave Project Developers (see the AUTHORS file in the Octave source).\nIncludes gnulib and the numerical libraries Octave bundles (ODEPACK, QUADPACK, DASSL, DASPK, DASRT, AMOS, SLATEC, RANLIB and others), distributed with Octave under its licence or in the public domain.\nWebAssembly port: emscripten-forge, https://github.com/emscripten-forge/recipes (recipes/recipes_emscripten/octave).\nSource: https://ftp.gnu.org/gnu/octave/octave-10.3.0.tar.gz"
   },

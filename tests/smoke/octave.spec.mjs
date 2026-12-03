@@ -13,7 +13,11 @@ test('Octave window evaluates commands in GNU Octave', async ({ page, request },
 
   await page.addInitScript(pointerTypeShim);
   const step = stepper(page, testInfo);
+  // octave-wasm is downloaded only when the dock starts Octave.
+  const octaveRequests = [];
+  page.on('request', (r) => { if (r.url().includes('/octave-wasm/')) octaveRequests.push(r.url()); });
   await openApp(page);
+  expect(octaveRequests, 'nothing of octave-wasm is loaded at start-up').toEqual([]);
 
   // Record what the launcher reads from the bridge (stdin and output).
   await page.evaluate(() => {
@@ -36,6 +40,7 @@ test('Octave window evaluates commands in GNU Octave', async ({ page, request },
   // The dock sends 'cd "<work dir>"' as soon as Octave is running.
   await expect.poll(input, { timeout: 30_000 }).toMatch(/^cd "/);
   await expect.poll(output, { timeout: 600_000, intervals: [2_000] }).toMatch(/GNU Octave, version 10\.3\.0/);
+  expect(octaveRequests.some((u) => u.endsWith('/octave-wasm/octave-cli.wasm'))).toBe(true);
   await waitForQtIdle(page);
 
   // Type into the dock's input line (bottom of the dock).
@@ -48,6 +53,18 @@ test('Octave window evaluates commands in GNU Octave', async ({ page, request },
   await page.keyboard.type("which loadQucsDataSet");
   await page.keyboard.press('Enter');
   await expect.poll(output, { timeout: 60_000 }).toMatch(/loadQucsDataSet.*\/share\/qucs-s\/octave\/loadQucsDataSet\.m/);
+
+  // Octave sees the app's files (the examples copied into QucsWorkspace)...
+  await page.keyboard.type("seen = numel(glob([getenv('HOME') '/QucsWorkspace/examples/*'])) > 0");
+  await page.keyboard.press('Enter');
+  await expect.poll(output, { timeout: 60_000 }).toMatch(/seen = 1/);
+
+  // ...and reads a Qucs dataset with the Qucs-S scripts.
+  await page.keyboard.type("f = fopen('octave_smoke.dat', 'w'); fprintf(f, '<Qucs Dataset 26.1.1>\\n<indep time 2>\\n  +0\\n  +1\\n</indep>\\n<dep out.v time>\\n  +2.5\\n  +4.5\\n</dep>\\n'); fclose(f);");
+  await page.keyboard.press('Enter');
+  await page.keyboard.type("d = loadQucsDataSet('octave_smoke.dat'); vsum = sum(getQucsVariable(d, 'out.v'))");
+  await page.keyboard.press('Enter');
+  await expect.poll(output, { timeout: 60_000 }).toMatch(/vsum = 7/);
 
   // Errors go to stderr and the session continues.
   await page.keyboard.type('no_such_function_xyz');

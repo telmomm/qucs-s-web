@@ -20,8 +20,9 @@ const qucsatorEngines = {};   // name -> Promise<QucsatorWasm>
 function qucsatorEngine(name = 'qucsator') {
   qucsatorEngines[name] ??= import('./qucsator-wasm/api/qucsator-wasm.mjs').then(
     ({ QucsatorWasm }) => new QucsatorWasm(name === 'qucsator' ? {} : {
-      moduleUrl: new URL(`./qucsator-wasm/${name}.mjs`, import.meta.url),
-      wasmUrl: new URL(`./qucsator-wasm/${name}.wasm`, import.meta.url),
+      // Strings: the URLs are posted to the worker.
+      moduleUrl: new URL(`./qucsator-wasm/${name}.mjs`, import.meta.url).href,
+      wasmUrl: new URL(`./qucsator-wasm/${name}.wasm`, import.meta.url).href,
     }),
     (err) => {
       delete qucsatorEngines[name];

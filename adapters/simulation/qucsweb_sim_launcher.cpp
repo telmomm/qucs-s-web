@@ -187,7 +187,10 @@ bool launch(QProcess &process)
             return true;
         }
         req[QStringLiteral("engine")] = QStringLiteral("qucsconv");
-        req[QStringLiteral("cwd")] = base;
+        // The engine returns the files created under cwd: use the output's
+        // (or input's) folder, never "/" (Qt's current directory here).
+        const QString anchor = (outputs.isEmpty() ? inputs : outputs).first().toString();
+        req[QStringLiteral("cwd")] = QFileInfo(anchor).absolutePath();
         req[QStringLiteral("inputs")] = inputs;
         req[QStringLiteral("outputs")] = outputs;
     } else if (engine == Engine::Ngspice) {

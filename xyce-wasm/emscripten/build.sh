@@ -147,14 +147,20 @@ if want lapack && ! done_stage lapack; then
   done
   cp "$F2C"/*.h "$L/include/" 2>/dev/null || true
   cp "$CL"/INCLUDE/f2c.h "$L/include/f2c.h"
+  # The few libI77 (Fortran I/O) entry points LAPACK references: stubs.
+  cp "$HERE/f2c-io-stubs.c" "$L/src/f2c_io_stubs.c"
   python3 "$HERE/clapack-void.py" "$L"/src/*.c "$L/include/f2c.h" "$L/include/clapack.h"
+  # REAL FUNCTIONs return float and ilaenv_ takes 9 arguments, as Trilinos
+  # declares them (writes include/qw_abi_rename.h and src/qw_abi_wrappers.c).
+  python3 "$HERE/clapack-abi.py" "$L"
   # sig_die/s_stop/exit_ end the program: exit() is fine in Emscripten.
   # -Wno-*: f2c output relies on implicit int and K&R prototypes.
   LAPACK_CFLAGS="$C_FLAGS -I$L/include -DNO_BLAS_WRAP -Wno-implicit-function-declaration -Wno-implicit-int -Wno-deprecated-non-prototype -Wno-parentheses -Wno-shift-op-parentheses -Wno-logical-op-parentheses -Wno-bitwise-op-parentheses -Wno-dangling-else -Wno-unused-value -Wno-pointer-sign -Wno-incompatible-pointer-types -Wno-int-conversion -Wno-return-type"
   export LAPACK_CFLAGS
   # Batches of 64 files per emcc call (its start-up dominates for f2c files).
-  ( cd "$L/src" && ls *.c | xargs -n 64 -P "$JOBS" sh -c 'cd ../obj && emcc $LAPACK_CFLAGS -c $(printf "../src/%s " "$@") 2>>../compile.log' sh ) \
+  ( cd "$L/src" && ls *.c | grep -v '^qw_abi_wrappers\.c$' | xargs -n 64 -P "$JOBS" env EMCC_CORES=1 sh -c 'cd ../obj && emcc $LAPACK_CFLAGS -include ../include/qw_abi_rename.h -c $(printf "../src/%s " "$@") 2>>../compile.log' sh ) \
     || { grep -m10 'error' "$L/compile.log"; die "CLAPACK: compilation failed"; }
+  ( cd "$L/obj" && emcc $LAPACK_CFLAGS -c ../src/qw_abi_wrappers.c ) || die "CLAPACK: ABI wrappers failed"
   rm -f "$PREFIX/lib/libclapack.a"
   ( cd "$L/obj" && ls *.o | xargs emar qc "$PREFIX/lib/libclapack.a" && emranlib "$PREFIX/lib/libclapack.a" )
   mark lapack
@@ -269,6 +275,13 @@ if want xyce && ! done_stage xyce; then
   fi
   ninja -C "$X" -j "$JOBS" Xyce > "$BUILD_DIR/xyce-build.log" 2>&1 \
     || { grep -B2 -A12 -m3 'error' "$BUILD_DIR/xyce-build.log" | head -60; die "Xyce build failed"; }
+  # wasm-ld only warns about a call whose signature differs from the callee,
+  # but such a call traps at run time: treat it as a link error.
+  if grep -q 'function signature mismatch' "$BUILD_DIR/xyce-build.log"; then
+    grep -A2 'function signature mismatch' "$BUILD_DIR/xyce-build.log" | head -40
+    rm -f "$X"/src/Xyce.wasm "$X"/src/Xyce.js
+    die "Xyce link: function signature mismatches (see above)"
+  fi
   mark xyce
 fi
 

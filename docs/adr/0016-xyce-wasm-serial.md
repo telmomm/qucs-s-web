@@ -27,8 +27,10 @@ from the definition traps instead of working "by accident" as natively.
   `trilinos-base.cmake` minus the optional Kokkos/Tpetra-based Stokhos, ROL
   and Amesos2. Static, serial, Fortran off.
 - **BLAS/LAPACK: CLAPACK 3.2.1** (f2c translation of the reference
-  routines), with subroutines rewritten to return `void` so that their
-  signatures match Trilinos' declarations. Reference BLAS is slow for large
+  routines), with subroutines rewritten to return `void`, REAL functions
+  returning `float` and the 9-argument `ilaenv_`, so that every signature
+  matches Trilinos' declarations. The link fails on any remaining
+  `wasm-ld` signature mismatch. Reference BLAS is slow for large
   dense problems, but circuit matrices are sparse (KLU) and small.
 - **Native WebAssembly exceptions** (`-fwasm-exceptions`) for all C++ code.
 - **Xyce's basic FFT** for harmonic balance (no FFTW to port); the native
@@ -48,6 +50,10 @@ from the definition traps instead of working "by accident" as natively.
   build scripts; recorded in `xyce-wasm/third-party.json` and
   `THIRD_PARTY_NOTICES.md`.
 - Two small Trilinos patches (AztecOO prototypes for builds without
-  Fortran); nothing in Xyce itself.
+  Fortran) and one Xyce patch: `Xyce_exit()` records the exit code and
+  aborts, because `exit()` cannot unwind through the noexcept destructor
+  Xyce exits from.
+- Size: `xyce.wasm` 27.8 MB, 6.7 MB gzip-compressed (the largest engine;
+  Octave excepted). The tab downloads it only when a Xyce run starts.
 - Not available: parallel runs, `.PCE`/embedded sampling (Stokhos),
   Amesos2 solvers, Xyce plugins (ADMS Verilog-A).

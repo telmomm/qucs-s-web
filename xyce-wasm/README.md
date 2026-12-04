@@ -21,8 +21,9 @@ selects **Xyce** as simulator.
   packages Stokhos, ROL and Amesos2 (Kokkos/Tpetra stack): no polynomial
   chaos / embedded sampling (`.PCE`, `.EMBEDDEDSAMPLING`), no Amesos2
   solvers (KLU from Amesos is the default direct solver and is included).
-- **Size:** see `dist/BUILDINFO.json` (`wasmBytes`, `wasmGzipBytes`) and
-  [Size](#size).
+- **Size:** `xyce.wasm` is 27.8 MB, 6.7 MB gzip-compressed (`-O2`; exact
+  numbers in `dist/BUILDINFO.json`). Qucs-S Web loads it only when a Xyce
+  simulation starts.
 
 ## Build
 
@@ -50,6 +51,15 @@ How it is built:
   ([emscripten/clapack-void.py](emscripten/clapack-void.py)): f2c makes them
   return `int`, Trilinos declares them `void`, and in WebAssembly a call
   whose signature differs from the definition traps;
+- likewise, CLAPACK's REAL functions (`sdot_`, `slamch_`, ...) return
+  `float` and `ilaenv_` takes the two hidden string lengths, as
+  Epetra/Teuchos declare them: [emscripten/clapack-abi.py](emscripten/clapack-abi.py)
+  renames the f2c routines inside CLAPACK and adds wrappers with those
+  signatures. The build fails if `wasm-ld` still reports a function
+  signature mismatch;
+- the four Fortran I/O entry points LAPACK references (`s_wsfe`, `do_fio`,
+  `e_wsfe`: a diagnostic in `dlamch`/`slamch` that cannot trigger with IEEE
+  arithmetic; `f_exit`) are stubs ([emscripten/f2c-io-stubs.c](emscripten/f2c-io-stubs.c));
 - Trilinos: the package set of Xyce's `cmake/trilinos/trilinos-base.cmake`,
   serial, static, Fortran off
   ([emscripten/trilinos-wasm.cmake](emscripten/trilinos-wasm.cmake));
@@ -103,7 +113,8 @@ every output file, number by number, with what the native Xyce writes
 | Patch | Why | Upstreamable |
 |---|---|---|
 | `trilinos/0001-aztecoo-declare-the-c-fallback-routines.patch` | With Fortran disabled, AztecOO calls its C translations (`az_dlaic1_c`, `az_rcm_c`...) without prototypes; clang 16+ rejects implicit declarations. | Yes |
-| `trilinos/0002-aztecoo-blas-prototypes-without-fortran.patch` | Same file set: `sswap_` undeclared, and `DLAMCH`/`SLAMCH` called with a hidden string length that Trilinos' own declarations do not have (a signature mismatch traps in WebAssembly). | Yes |
+| `trilinos/0002-aztecoo-blas-prototypes-without-fortran.patch` | Same file set: `sswap_` undeclared; `DLAMCH`/`SLAMCH` called with a hidden string length, and `SDOT`/`SLAMCH` declared returning `double`, unlike Trilinos' own declarations (a signature mismatch traps in WebAssembly). | Yes |
+| `xyce/0001-wasm-exit-code-without-unwinding.patch` | Xyce exits on errors from the (noexcept) destructor of its error message; in WebAssembly `exit()` unwinds with a JavaScript exception, which a noexcept frame turns into `std::terminate`. `Xyce_exit()` records the exit code for the engine and aborts instead. | No (WebAssembly only) |
 
 ## Licence
 

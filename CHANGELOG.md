@@ -9,6 +9,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: Se
   simulators and Octave on first use).
 
 ### Added
+- **Xyce runs in the browser** (`xyce-wasm/`, ADR-0016): Xyce 7.10.0
+  (serial), Trilinos 14.4.0, SuiteSparse AMD and CLAPACK compiled to
+  WebAssembly with native exceptions. Select *Xyce* in the simulator
+  selector: DC and parameter sweeps, AC, transient, noise, S-parameters,
+  harmonic balance, DC and transient sensitivity and Xyce scripts run in a
+  Web Worker. `xyce.wasm` is downloaded (6.7 MB compressed) when the first
+  Xyce simulation starts. Output files match a native Xyce built from the
+  same sources. Parallel Xyce (MPI) is refused with an explanation; Xyce
+  plugins (Verilog-A) are not available.
+- File > Examples includes the upstream Xyce examples that run with
+  xyce-wasm (32 schematics, 27 demos).
 - **GNU Octave runs in the browser** (`octave-wasm/`): *View > Octave Window*
   opens the upstream Octave dock on GNU Octave 10.3.0 (the emscripten-forge
   WebAssembly build, pinned by SHA-256, plus a small driver compiled here).

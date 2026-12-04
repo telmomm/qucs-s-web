@@ -55,6 +55,10 @@ and Firefox. What works today:
   and the standard analog code models (for example the 555 timer example).
 - **Octave window:** *View > Octave Window* runs GNU Octave 10.3.0 in the
   page (downloaded on first use; no plots).
+- **Xyce in the browser:** select *Xyce* in the simulator selector: Xyce
+  7.10 (serial) runs DC, AC, transient, noise, S-parameter, harmonic balance
+  and sensitivity analyses in the page (`xyce-wasm/`, about 6.7 MB on first
+  use).
 - Not available: features that need desktop programs, such as RF Layout
   (disabled), and loading extra XSPICE code model libraries (`.cm` files). See
   [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) and [ROADMAP.md](ROADMAP.md).

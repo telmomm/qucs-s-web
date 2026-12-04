@@ -50,6 +50,10 @@ const readStored = (page, key) => page.evaluate(([db, k]) => new Promise((resolv
 const CASES = [
   ['xyce/Xyce_Examples/02-DiodeClipper/DiodeClipper_transient.sch', 'tran_diode_clipper', { rtol: 1e-4, atol: 1e-9 }],
   ['xyce/hb-test.sch', 'hb_diode', { rtol: 1e-6, atol: 1e-12 }],
+  // No desktop reference dataset: the command line writes S-parameter
+  // netlists with ngspice variable names (docs/EXAMPLES.md, Re-screening).
+  // The numbers are covered by xyce-wasm/tests (sparam_lc_filter).
+  ['xyce/s_param_lc_filter.sch', null, null],
 ];
 
 for (const [rel, refCase, tol] of CASES) {
@@ -94,9 +98,10 @@ for (const [rel, refCase, tol] of CASES) {
     await testInfo.attach('dataset.dat', { body: dat, contentType: 'text/plain' });
     await testInfo.attach('console.log', { body: logs.join('\n'), contentType: 'text/plain' });
     expect(dat).toContain('<Qucs Dataset');
+    expect(dat).toContain('<dep ');
 
-    const refFile = path.join(REFERENCES, refCase, 'dataset.dat');
-    if (existsSync(refFile)) {
+    const refFile = refCase && path.join(REFERENCES, refCase, 'dataset.dat');
+    if (refFile && existsSync(refFile)) {
       const web = parseQucsDataset(dat);
       const ref = parseQucsDataset(readFileSync(refFile, 'utf8'));
       expect(Object.keys(web.variables).sort()).toEqual(Object.keys(ref.variables).sort());

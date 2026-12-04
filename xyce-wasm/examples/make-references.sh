@@ -40,6 +40,19 @@ for entry in "${CASES[@]}"; do
   (cd "$work" && QT_QPA_PLATFORM=offscreen "$QUCS" -n -i "$base" -o netlist.cir --xyce >/dev/null 2>&1)
   # The first line names the schematic with its absolute path: keep it stable.
   sed -e "1s|^\\* Qucs \\([^ ]*\\) .*|* Qucs \\1  $sch|" "$work/netlist.cir" > "$dir/netlist.cir"
+  # S-parameters: the variables Qucs-S prints depend on the desktop's default
+  # simulator (SP_Sim::getExtraVariables), which the command line does not
+  # change; with Xyce selected, as in the browser, they are sdb(i,j), s(i,j),
+  # sp(i,j), y(i,j), z(i,j). Write those.
+  if grep -q 'spice4qucs_sparam.prn' "$dir/netlist.cir"; then
+    ports="$(grep -c ' port=' "$dir/netlist.cir")"
+    vars=""
+    for i in $(seq 1 "$ports"); do for j in $(seq 1 "$ports"); do
+      vars="$vars sdb($i,$j) s($i,$j) sp($i,$j) y($i,$j) z($i,$j)"
+    done; done
+    sed -i.bak -e "s|^\\(\\.PRINT ac format=std file=spice4qucs_sparam.prn\\).*|\\1$vars|" "$dir/netlist.cir"
+    rm -f "$dir/netlist.cir.bak"
+  fi
   run="$(mktemp -d)"
   cp "$dir/netlist.cir" "$run/"
   # As Qucs-S runs it (extsimkernels/xyce.cpp): -a, in the work directory.
@@ -53,6 +66,8 @@ for entry in "${CASES[@]}"; do
   (cd "$work" && PATH="$(dirname "$XYCE"):$PATH" QT_QPA_PLATFORM=offscreen \
      "$QUCS" -n --run --xyce -i "$base" -o "$dir/dataset.dat" >/dev/null 2>&1) \
     || echo "$name: desktop Qucs-S --run failed"
+  # Empty for S-parameters (ngspice variable names, see above): no reference.
+  grep -q '<dep ' "$dir/dataset.dat" 2>/dev/null || rm -f "$dir/dataset.dat"
   printf '%s\t%s\t%s\n' "$name" "$sch" "$what" > "$dir/SOURCE.txt"
   rm -rf "$work" "$run"
   echo "$name: $(ls "$dir/reference" | tr '\n' ' ')"

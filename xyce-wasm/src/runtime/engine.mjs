@@ -131,6 +131,14 @@ export class XyceEngine {
     } catch (e) {
       if (e && e.name === 'ExitStatus' && typeof e.status === 'number') {
         exitCode = e.status;
+      } else if (typeof mod.xyceExitCode === 'number') {
+        // Xyce_exit() on an error (xyce-wasm patch 0001): it records the exit
+        // code and aborts, because exit() cannot unwind through Xyce's
+        // noexcept error-message destructor. Drop the runtime's abort line.
+        exitCode = mod.xyceExitCode;
+        for (const lines of [stderr, merged]) {
+          if (lines.length && lines[lines.length - 1].startsWith('Aborted(')) lines.pop();
+        }
       } else {
         exitStatus = 'crash';
         exitCode = 1;

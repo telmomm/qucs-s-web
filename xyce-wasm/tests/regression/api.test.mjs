@@ -25,8 +25,9 @@ test('DC divider: 7.5 V in <netlist>.prn next to the netlist', async () => {
   const r = await xyce.runBatch({ args: ['/work/div.cir'], cwd: '/work', files: { 'div.cir': DIVIDER } });
   assert.equal(r.exitCode, 0, r.output);
   const prn = new TextDecoder().decode(r.files['div.cir.prn']);
+  // "Index V(OUT)": the swept source is not printed unless requested.
   const row = prn.split('\n')[1].trim().split(/\s+/).map(Number);
-  assert.ok(Math.abs(row[2] - 7.5) < 1e-9, prn);
+  assert.ok(Math.abs(row[row.length - 1] - 7.5) < 1e-9, prn);
 });
 
 test('an invalid netlist fails with a message and a non-zero exit code', async () => {

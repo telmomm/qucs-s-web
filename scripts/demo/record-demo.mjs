@@ -220,6 +220,11 @@ try {
   await pause(800);
   await clickAt(AT.consoleExit, { ms: 600, after: 300 });
   await qtIdle();
+  // A still of the result, without the demo overlay, for documents.
+  await page.screenshot({
+    path: path.join(outDir, 'result.png'),
+    style: '#demo-cursor, #demo-caption, #demo-ripple { display: none !important; }',
+  });
   await moveTo(AT.rest, 600);
   await caption('3 · Results in the Qucs-S diagrams. Nothing to install.');
   await pause(3500);

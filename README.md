@@ -47,6 +47,11 @@ same application** run in a browser tab, instead of writing a new simulator:
 - **Your files stay in your browser** (IndexedDB) and can be opened from and
   saved to your computer. Results are checked against desktop Qucs-S in CI.
 - **The whole app is static files on GitHub Pages**: no server, no account.
+- **A link can open a circuit straight away**, for lab sheets and course
+  notes: a bundled example
+  ([`?example=templates_ngspice/AC_Passive_analysis.sch`](https://telmomm.github.io/qucs-s-web/qucs-s.html?example=templates_ngspice/AC_Passive_analysis.sch))
+  or a schematic published on GitHub (`?open=https://github.com/…/circuit.sch`).
+  See [Open a circuit from a link](docs/USER_GUIDE.md#open-a-circuit-from-a-link).
 
 ```mermaid
 flowchart LR

@@ -80,6 +80,29 @@ jobs:
             grep -E '^(OCTAVE_VERSION|OCTAVE_PKG_NAME|OCTAVE_PKG_SHA256)=' octave-wasm/octave.lock
           } > "$out"/BUILD-INFO.txt
           touch "$out"/.nojekyll
+
+      # Optional usage counter (ADR-0017, docs/PRIVACY.md). Only when the
+      # repository variable GOATCOUNTER_CODE is set (Settings > Secrets and
+      # variables > Actions > Variables); otherwise the site has no analytics.
+      - name: Add the usage counter (optional)
+        env:
+          GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GOATCOUNTER_CODE:-}" ]; then echo "GOATCOUNTER_CODE not set: no analytics"; exit 0; fi
+          case "$GOATCOUNTER_CODE" in *[!a-z0-9-]*) echo "invalid GOATCOUNTER_CODE" >&2; exit 1;; esac
+          cp web/deployment/analytics.js _site/analytics.js
+          tag="<script src=\"analytics.js\" data-goatcounter-code=\"$GOATCOUNTER_CODE\" defer></script>"
+          for f in _site/index.html _site/qucs-s.html; do
+            grep -q '</head>' "$f"
+            sed -i "s#</head>#    $tag\n  </head>#" "$f"
+            grep -q 'data-goatcounter-code' "$f"
+          done
+
+      - name: Check the site
+        run: |
+          set -euo pipefail
+          out=_site
           ls -la "$out"
           # GitHub Pages limit: 100 MB per file.
           find "$out" -type f -size +95M -print -exec false {} +

@@ -278,7 +278,7 @@
       <div class="wrap">
         <span>Qucs-S Web v@QUCS_WEB_VERSION@ by <a href="https://github.com/telmomm">telmomm</a>. Based on
           <a href="https://github.com/ra3xdh/qucs_s">Qucs-S @QUCS_VERSION@</a>. An independent project, not affiliated with or endorsed by the Qucs-S developers.</span>
-        <span><a href="LICENSE.txt">GPL-3.0-or-later</a> · <a href="THIRD_PARTY_LICENSES.txt">Third-party licences</a> · <a href="BUILD-INFO.txt">Build info</a></span>
+        <span><a href="LICENSE.txt">GPL-3.0-or-later</a> · <a href="THIRD_PARTY_LICENSES.txt">Third-party licences</a> · <a href="BUILD-INFO.txt">Build info</a> · <a href="https://github.com/telmomm/qucs-s-web/blob/main/docs/PRIVACY.md">Privacy</a></span>
       </div>
     </footer>
   </body>

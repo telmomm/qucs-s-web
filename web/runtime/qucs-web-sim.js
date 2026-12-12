@@ -104,6 +104,12 @@ globalThis.qucsWebSim ??= {
         );
     }
     run.abort = () => abort.abort();
+    // Announce that a simulation ran (engine name only, never the circuit).
+    // The optional, opt-in usage counter on the published site listens for it
+    // (docs/adr/0017-privacy-friendly-usage-analytics.md); nothing else does.
+    try {
+      globalThis.dispatchEvent?.(new CustomEvent('qsw:simulation', { detail: { engine: req.engine ?? 'ngspice' } }));
+    } catch { /* never let telemetry affect a run */ }
     return run;
   },
 

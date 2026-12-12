@@ -132,6 +132,8 @@ Full instructions: [docs/BUILDING.md](docs/BUILDING.md).
 - [docs/USER_GUIDE.md](docs/USER_GUIDE.md): using the app (files, Browser menu, limits)
 - [docs/EXAMPLES.md](docs/EXAMPLES.md): the examples shipped in *File > Examples*
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): GitHub Pages and other static hosts
+- [docs/PRIVACY.md](docs/PRIVACY.md): what the published site counts (and what it never sends)
+- [docs/DISSEMINATION.md](docs/DISSEMINATION.md): dissemination plan and how its reach is measured
 
 ## Licence
 

@@ -1,0 +1,57 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Qucs-S Web contributors
+//
+// Command-line stand-in for a native `Xyce`, running xyce-wasm (dist/) in
+// Node.js. For tests and example screening: put xyce-wasm/bin first on PATH
+// and desktop Qucs-S (`qucs-s -n --run --xyce -i x.sch -o x.dat`) runs the
+// WebAssembly build exactly as the browser does (same request shape as
+// adapters/simulation/qucsweb_sim_launcher.cpp: the top-level files of the
+// working directory, the netlist and the files it includes; the files Xyce
+// writes there come back).
+import { readdirSync, readFileSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const { XyceWasm } = await import(path.join(here, '../dist/api/xyce-wasm.mjs'));
+
+const cwd = process.cwd();
+const args = process.argv.slice(2);
+const files = {};
+for (const name of readdirSync(cwd)) {
+  const p = path.join(cwd, name);
+  if (statSync(p).isFile()) files[name] = readFileSync(p);
+}
+// Absolute paths among the arguments (the netlist) and what they include.
+const INCLUDE = /^\s*\.(?:include|inc|lib)\s+(?:"([^"]+)"|'([^']+)'|(\S+))/gim;
+const queue = args.filter((a) => a.startsWith('/') && statSync(a, { throwIfNoEntry: false })?.isFile());
+for (const a of queue) files[a] = readFileSync(a);
+while (queue.length) {
+  const f = queue.shift();
+  for (const m of readFileSync(f, 'utf8').matchAll(INCLUDE)) {
+    const ref = m[1] || m[2] || m[3];
+    const abs = path.isAbsolute(ref) ? ref : path.join(cwd, ref);
+    if (files[ref] || !statSync(abs, { throwIfNoEntry: false })?.isFile()) continue;
+    files[ref] = readFileSync(abs);
+    queue.push(abs);
+  }
+}
+
+const xyce = new XyceWasm({ timeoutMs: 600_000 });
+try {
+  const r = await xyce.runBatch({ args, cwd, files });
+  process.stdout.write(r.output);
+  for (const [name, data] of Object.entries(r.files)) {
+    if (name.startsWith('/') || name.includes('..')) continue;
+    const out = path.join(cwd, name);
+    mkdirSync(path.dirname(out), { recursive: true });
+    writeFileSync(out, data);
+  }
+  process.exitCode = r.exitCode;
+} catch (e) {
+  process.stderr.write(`xyce-wasm: ${e?.message ?? e}\n`);
+  process.exitCode = 1;
+} finally {
+  xyce.terminate();
+}

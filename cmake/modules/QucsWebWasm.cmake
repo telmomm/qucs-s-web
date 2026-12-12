@@ -62,6 +62,11 @@ function(qucs_web_configure_wasm_target target)
     target_link_options(${target} PRIVATE
       "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/adapters/simulation/qucsator-placeholder@/usr/local/bin/qucsator_rf")
   endif()
+  # Xyce (xyce-wasm/dist, built by xyce-wasm/emscripten/build.sh): same rule.
+  if(EXISTS "${CMAKE_SOURCE_DIR}/xyce-wasm/dist/xyce.wasm")
+    target_link_options(${target} PRIVATE
+      "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/adapters/simulation/xyce-placeholder@/usr/local/bin/Xyce")
+  endif()
   # Its data file converter (Tools > Data files converter): upstream looks
   # for qucsconv_rf next to qucsator_rf.
   if(EXISTS "${CMAKE_SOURCE_DIR}/qucsator-wasm/dist/qucsconv.wasm")
@@ -123,6 +128,11 @@ function(qucs_web_install_web_files target)
   else()
     message(STATUS "qucsator-wasm/dist not built: Qucsator is not offered as a simulator")
   endif()
+  if(EXISTS "${CMAKE_SOURCE_DIR}/xyce-wasm/dist/xyce.wasm")
+    file(COPY "${CMAKE_SOURCE_DIR}/xyce-wasm/dist/" DESTINATION "${out}/xyce-wasm")
+  else()
+    message(STATUS "xyce-wasm/dist not built: Xyce is not offered as a simulator")
+  endif()
   # GNU Octave (octave-wasm/dist, built by octave-wasm/emscripten/build.sh).
   if(EXISTS "${CMAKE_SOURCE_DIR}/octave-wasm/dist/octave-cli.wasm")
     file(COPY "${CMAKE_SOURCE_DIR}/octave-wasm/dist/" DESTINATION "${out}/octave-wasm")
@@ -142,6 +152,9 @@ function(qucs_web_install_web_files target)
   endif()
   if(EXISTS "${CMAKE_SOURCE_DIR}/qucsator-wasm/dist/qucsator.wasm")
     list(APPEND _qucs_web_lic_extra --extra-json "${CMAKE_SOURCE_DIR}/qucsator-wasm/third-party.json")
+  endif()
+  if(EXISTS "${CMAKE_SOURCE_DIR}/xyce-wasm/dist/xyce.wasm")
+    list(APPEND _qucs_web_lic_extra --extra-json "${CMAKE_SOURCE_DIR}/xyce-wasm/third-party.json")
   endif()
   if(EXISTS "${CMAKE_SOURCE_DIR}/octave-wasm/dist/octave-cli.wasm")
     list(APPEND _qucs_web_lic_extra --extra-json "${CMAKE_SOURCE_DIR}/octave-wasm/third-party.json")

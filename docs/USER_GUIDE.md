@@ -11,8 +11,8 @@ and the simulations all stay in your browser on your computer.
 - Current Chromium-based browsers (Chrome, Edge, Brave…) and Firefox, on a desktop or laptop.
 - Safari has not been validated yet. Small phone screens are not supported.
 - The first visit downloads about 12 MB (compressed). The simulators download
-  on first use (ngspice about 1.8 MB, Qucsator about 0.5 MB) and GNU Octave
-  only when you open its window (about 24 MB). Later visits use the browser cache.
+  on first use (ngspice about 1.8 MB, Qucsator about 0.5 MB, Xyce about
+  6.7 MB) and GNU Octave only when you open its window (about 24 MB). Later visits use the browser cache.
 
 ## Where your files live
 - Qucs-S works in a virtual home folder, `/home/web_user`. Projects go in
@@ -74,13 +74,23 @@ such as harmonic balance, are not loaded while Ngspice is selected): S-parameter
 harmonic balance and noise work as on the desktop. Verilog-A modules loaded at
 run time, digital simulation and ASCO optimisation are not available.
 
+### Xyce
+Xyce, Sandia's SPICE-compatible simulator, runs in the browser as well
+(serial version, about 6.7 MB more to download the first time a Xyce
+simulation starts). Choose **Xyce** in the simulator selector **before
+opening** a Xyce schematic. DC and parameter sweeps, AC, transient, noise,
+S-parameters, harmonic balance, DC and transient sensitivity and Xyce
+scripts work as on the desktop. Not available: parallel Xyce (MPI; the
+serial engine runs instead) and Verilog-A plugins. Large circuits run slower than a native Xyce (one thread).
+
 ## Examples
-**File > Examples** opens about 190 ready-to-simulate schematics from
+**File > Examples** opens about 220 ready-to-simulate schematics from
 Qucs-S. Some are basic, like diodes, BJTs, filters and op-amps. Others show
 oscillators, mixers, power supplies or ngspice features. To try one, open it
 and choose *Simulation > Simulate*. The examples in the `qucsator` folder
-(RF filters, amplifiers, oscillators, mixers...) need **Qucsator**: select it
-in the simulator selector before opening them.
+(RF filters, amplifiers, oscillators, mixers...) need **Qucsator**, and those
+in the `xyce` folder need **Xyce**: select it in the simulator selector before
+opening them.
 - The examples are copied into `QucsWorkspace/examples` in your browser
   storage. Your edits and simulation results are kept there.
 - To get an original example back, delete the file and reload the page.
@@ -123,7 +133,8 @@ press Enter (Page Up/Page Down recall previous commands).
 
 ## Not available in the browser
 - Printing (use *File > Export as image* and print the file).
-- External programs: Xyce, SpiceOpus and Qucs-RFLayout (*Tools > RF Layout*).
+- External programs: SpiceOpus, parallel Xyce (MPI) and Qucs-RFLayout
+  (*Tools > RF Layout*).
 - OSDI / Verilog-A compiled models.
 
 ## Known issues

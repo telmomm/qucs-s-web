@@ -157,7 +157,7 @@
             <a class="btn primary" href="qucs-s.html">Launch Qucs-S Web &rarr;</a>
             <a class="btn" href="https://github.com/telmomm/qucs-s-web">Source code</a>
           </div>
-          <p class="note">For Chrome, Edge and Firefox on a desktop or laptop. The first visit downloads about 12&nbsp;MB; the simulators (about 2&nbsp;MB) and Octave (about 24&nbsp;MB) download only when first used.</p>
+          <p class="note">For Chrome, Edge and Firefox on a desktop or laptop. The first visit downloads about 12&nbsp;MB; ngspice and Qucsator (about 2&nbsp;MB), Xyce (about 7&nbsp;MB) and Octave (about 24&nbsp;MB) download only when first used.</p>
         </div>
         <img class="shot" src="images/editor.png" alt="Qucs-S running in the browser with an example schematic opened">
       </div>
@@ -219,7 +219,7 @@
           <thead><tr><th>Feature</th><th>Status</th></tr></thead>
           <tbody>
             <tr><td>XSPICE: extra code model libraries (<code>.cm</code> files) and user C code models</td><td>Not available. The built-in digital and analog code models work (for example the 555 timer)</td></tr>
-            <tr><td>Xyce simulator</td><td>Not available</td></tr>
+            <tr><td>Xyce simulator</td><td>Serial Xyce works (downloaded on first use). Parallel Xyce (MPI) and Verilog-A plugins are not available</td></tr>
             <tr><td>Octave window, RF Layout, data files converter</td><td>Disabled in the menus</td></tr>
             <tr><td>Writing back to the original file on your computer</td><td>Chrome and Edge only. Firefox and Safari download a copy instead</td></tr>
             <tr><td>Safari, phones and small screens</td><td>Not validated or not supported</td></tr>

@@ -1,0 +1,44 @@
+[
+  {
+    "name": "Xyce (xyce-wasm engine, serial)",
+    "version": "7.10.0 (a592a42ae7472151d1c8e3bca0ca62d27476f2f3), patches in xyce-wasm/patches/",
+    "license": "GPL-3.0-or-later",
+    "copyright": "Copyright 2002-2025 National Technology & Engineering Solutions of Sandia, LLC (NTESS). Under the terms of Contract DE-NA0003525 with NTESS, the U.S. Government retains certain rights in this software. https://xyce.sandia.gov"
+  },
+  {
+    "name": "Trilinos: Teuchos, Epetra, EpetraExt, Triutils, AztecOO, Belos, Ifpack, NOX/LOCA, TrilinosCouplings (linked into xyce-wasm)",
+    "version": "14.4.0",
+    "license": "BSD-3-Clause AND LGPL-2.1-or-later",
+    "copyright": "Copyright National Technology & Engineering Solutions of Sandia, LLC (NTESS). https://trilinos.github.io. Packages under the 3-clause BSD licence; some NOX, Belos, Ifpack and TrilinosCouplings files under LGPL-2.1-or-later."
+  },
+  {
+    "name": "Trilinos: Amesos, Sacado (linked into xyce-wasm)",
+    "version": "14.4.0",
+    "license": "LGPL-2.1-or-later",
+    "copyright": "Copyright National Technology & Engineering Solutions of Sandia, LLC (NTESS). https://trilinos.github.io"
+  },
+  {
+    "name": "KLU, BTF and COLAMD (SuiteSparse copies bundled with Trilinos, used by Amesos)",
+    "version": "Trilinos 14.4.0 packages/common/auxiliarySoftware/SuiteSparse",
+    "license": "LGPL-2.1-or-later AND BSD-3-Clause",
+    "copyright": "Copyright (c) Timothy A. Davis, Ekanathan Palamadai Natarajan and University of Florida. KLU and BTF: LGPL-2.1-or-later; COLAMD: BSD-3-Clause."
+  },
+  {
+    "name": "SuiteSparse_config and AMD (linked into xyce-wasm)",
+    "version": "7.8.3",
+    "license": "BSD-3-Clause",
+    "copyright": "Copyright (c) 1996-2024, Timothy A. Davis, Patrick R. Amestoy, and Iain S. Duff."
+  },
+  {
+    "name": "CLAPACK: reference BLAS and LAPACK translated to C (linked into xyce-wasm)",
+    "version": "3.2.1",
+    "license": "BSD-3-Clause",
+    "copyright": "Copyright (c) 1992-2008 The University of Tennessee. All rights reserved. Subroutines rewritten to return void by xyce-wasm/emscripten/clapack-void.py."
+  },
+  {
+    "name": "libf2c subset (arithmetic and string helpers used by CLAPACK)",
+    "version": "CLAPACK 3.2.1 F2CLIBS",
+    "license": "HPND",
+    "copyright": "Copyright 1990 - 1997 by AT&T, Lucent Technologies and Bellcore."
+  }
+]

@@ -13,11 +13,16 @@ browser:
   selector of the toolbar **before opening** one of them: the default
   simulator of the browser build is ngspice, and as on the desktop,
   Qucsator-only components are not loaded while Ngspice is selected.
+- `xyce/`: 32 schematics that run with xyce-wasm, including 27 demos (DC and
+  parameter sweeps, AC, transient, harmonic balance, S-parameters, DC and
+  transient sensitivity, Xyce scripts, a diode PDE model). The other 5 are
+  subcircuits. **Select Xyce** in the simulator selector before opening one
+  of them, for the same reason.
 
 ## Where they come from
 - Source: `upstream/qucs_s/examples/ngspice`,
   `upstream/qucs_s/examples/templates_ngspice` and
-  `upstream/qucs_s/examples/qucsator` of the pinned Qucs-S checkout
+  `upstream/qucs_s/examples/qucsator` and `upstream/qucs_s/examples/xyce` of the pinned Qucs-S checkout
   (`toolchain.lock`). They are part of Qucs-S and are distributed under its
   licence, GPL-2.0-or-later (`upstream/qucs_s/COPYING`).
 - The curated list is in `cmake/modules/QucsWebExamples.cmake`. Configuring
@@ -25,7 +30,8 @@ browser:
   build preloads that folder at `/share/qucs-s/examples-dist`. That adds
   about 410 KB (ngspice) plus 240 KB (Qucsator), uncompressed, to
   `qucs-s.data`. The Qucsator examples are only included when the build
-  ships `qucsator-wasm/dist`.
+  ships `qucsator-wasm/dist`, the Xyce examples only when it ships
+  `xyce-wasm/dist`.
 - The same commit also preloads `library/spicelibrary` at
   `/share/qucs-s/spicelibrary`, upstream's `SpiceLibDir`. Several SPICE
   components use those subcircuits: the relay (`spdt.cir`), the magnetic
@@ -59,7 +65,8 @@ Qucsator and run with qucsator-wasm, using `scripts/screen-examples.mjs`
 
 | Left out | Reason |
 |---|---|
-| `examples/xyce` | Xyce is not in the browser |
+| `xyce/XyceDigital` | The netlists include `XyceDigital.lib` from a Windows path (`C:/QUCS-S 24.3.0/...`) that exists nowhere else, so they fail on the desktop too |
+| `xyce/Xyce_Examples/09-Lorenz` | Includes op-amp and multiplier libraries from another user's home folder (`/users/russo/.qucs/user_lib`) |
 | `qucsator/General Electronics/Waveform generation/sawtooth-discreet.sch` | Old diode property layout: Qucsator's netlist checker rejects it (`no such variable 'normal'`), as on the desktop |
 | `qucsator/RF/Filters/filter_optimization.sch` | Needs ASCO optimisation, an external program |
 | `qucsator/RF/Amplifiers/Distortion Simulation/Amp_Two_Tone.sch` | Native Qucsator-RF 1.0.7 fails too, after about 6 minutes ("Jacobian singular"); qucsator-wasm hit the 2-minute screening limit |
@@ -82,7 +89,18 @@ You need a native Qucs-S build (docs/BUILDING.md) and `ngspice-wasm/dist`:
 node scripts/screen-examples.mjs <path to native qucs-s> upstream/qucs_s/examples/ngspice
 node scripts/screen-examples.mjs <path to native qucs-s> upstream/qucs_s/examples/templates_ngspice
 node scripts/screen-examples.mjs --qucsator <path to native qucs-s> upstream/qucs_s/examples/qucsator
+node scripts/screen-examples-xyce.mjs <path to native qucs-s> upstream/qucs_s/examples/xyce
 ```
+
+`screen-examples-xyce.mjs` needs `xyce-wasm/dist`: desktop Qucs-S runs its
+own Xyce driver with `xyce-wasm/bin/Xyce` (xyce-wasm in Node) as `Xyce`.
+The command line cannot screen the S-parameter examples: Qucs-S chooses the
+S-parameter variable names from the desktop's default simulator setting,
+which `--xyce` does not change, so the netlist asks Xyce for ngspice names.
+The six S-parameter examples were netlisted, given the Xyce names (as the
+browser writes them with Xyce selected) and run with xyce-wasm by hand
+(2026-12-04: all ran; `s_param_lc_filter.sch` is also checked in the
+browser by `tests/smoke/xyce.spec.mjs`).
 
 `--qucsator` needs `qucsator-wasm/dist`. `ok` means the example ran and wrote
 results. `no-output` is a subcircuit or symbol (with `--qucsator` a

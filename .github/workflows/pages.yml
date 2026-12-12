@@ -64,6 +64,7 @@ jobs:
           # In-browser simulation engine and its bridge, when built (Phase 5).
           if [ -d "$b"/ngspice-wasm ]; then cp -R "$b"/ngspice-wasm "$out"/; fi
           if [ -d "$b"/qucsator-wasm ]; then cp -R "$b"/qucsator-wasm "$out"/; fi
+          if [ -d "$b"/xyce-wasm ]; then cp -R "$b"/xyce-wasm "$out"/; fi
           if [ -f "$b"/qucs-web-sim.js ]; then cp "$b"/qucs-web-sim.js "$out"/; fi
           # GNU Octave (View > Octave Window), loaded only when the dock opens.
           if [ -d "$b"/octave-wasm ]; then cp -R "$b"/octave-wasm "$out"/; fi
@@ -75,6 +76,7 @@ jobs:
             git -C upstream/qucs_s rev-parse HEAD | sed 's/^/qucs-s: /'
             grep -E '^(QT_VERSION|EMSDK_VERSION|NGSPICE_VERSION)=' toolchain.lock
             grep -E '^(QUCSATOR_VERSION|QUCSATOR_COMMIT)=' qucsator-wasm/qucsator.lock
+            grep -E '^(XYCE_VERSION|XYCE_COMMIT|TRILINOS_VERSION)=' xyce-wasm/xyce.lock
             grep -E '^(OCTAVE_VERSION|OCTAVE_PKG_NAME|OCTAVE_PKG_SHA256)=' octave-wasm/octave.lock
           } > "$out"/BUILD-INFO.txt
           touch "$out"/.nojekyll

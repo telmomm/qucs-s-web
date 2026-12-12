@@ -19,11 +19,11 @@
 
 // clang-format off
 
-// Starts a run on the engine `req.engine` ("ngspice", "qucsator" or
-// "qucsconv", see web/runtime/qucs-web-sim.js). Collects the input files from
+// Starts a run on the engine `req.engine` ("ngspice", "qucsator", "qucsconv"
+// or "xyce", see web/runtime/qucs-web-sim.js). Collects the input files from
 // the virtual FS:
-//  - req.scanCwd: the regular files at the top level of `cwd` (ngspice: the
-//    netlist, .spiceinit and auxiliary files), keyed by name;
+//  - req.scanCwd: the regular files at the top level of `cwd` (ngspice and
+//    Xyce: the netlist, .spiceinit and auxiliary files), keyed by name;
 //  - req.inputs: absolute paths (qucsator: the netlist; qucsconv: the file
 //    to convert), keyed by path;
 //  - followed references, bounded: req.follow == "spice" follows
@@ -135,7 +135,7 @@ EM_JS(void, qucsweb_sim_cancel, (int id), {
 namespace qucsweb {
 namespace {
 
-enum class Engine { None, Ngspice, Qucsator, Qucsconv };
+enum class Engine { None, Ngspice, Qucsator, Qucsconv, Xyce, Mpi };
 
 Engine engineFor(const QString &program)
 {
@@ -146,6 +146,12 @@ Engine engineFor(const QString &program)
         return Engine::Qucsator;
     if (base == QLatin1String("qucsconv_rf") || base == QLatin1String("qucsconv_rf.exe"))
         return Engine::Qucsconv;
+    if (base == QLatin1String("xyce") || base == QLatin1String("xyce.exe"))
+        return Engine::Xyce;
+    // Parallel Xyce (XyceParExecutable, "mpirun -np %p .../Xyce"): MPI has no
+    // browser equivalent; xyce-wasm is the serial build.
+    if (base == QLatin1String("mpirun") || base == QLatin1String("mpiexec"))
+        return Engine::Mpi;
     return Engine::None;
 }
 
@@ -161,6 +167,13 @@ bool launch(QProcess &process)
     const Engine engine = engineFor(process.program());
     if (engine == Engine::None)
         return false;   // other programs keep failing with FailedToStart
+
+    if (engine == Engine::Mpi) {
+        process.qucswebFailToStart(QStringLiteral(
+            "Parallel Xyce (MPI) is not available in the browser; the serial Xyce runs instead "
+            "when XyceExecutable is the default /usr/local/bin/Xyce."));
+        return true;
+    }
 
     QStringList args = process.arguments();
     QJsonObject req;
@@ -193,10 +206,14 @@ bool launch(QProcess &process)
         req[QStringLiteral("cwd")] = QFileInfo(anchor).absolutePath();
         req[QStringLiteral("inputs")] = inputs;
         req[QStringLiteral("outputs")] = outputs;
-    } else if (engine == Engine::Ngspice) {
-        // Qucs-S runs ngspice in its work directory with a relative netlist.
-        engineName = QStringLiteral("ngspice-wasm");
-        req[QStringLiteral("engine")] = QStringLiteral("ngspice");
+    } else if (engine == Engine::Ngspice || engine == Engine::Xyce) {
+        // Qucs-S runs ngspice in its work directory with a relative netlist,
+        // and Xyce there with an absolute one ("Xyce -a <workdir>/
+        // spice4qucs.<analysis>.cir", extsimkernels/xyce.cpp). Xyce writes its
+        // .prn files into that directory, which the run sends back.
+        const bool xyce = engine == Engine::Xyce;
+        engineName = xyce ? QStringLiteral("xyce-wasm") : QStringLiteral("ngspice-wasm");
+        req[QStringLiteral("engine")] = xyce ? QStringLiteral("xyce") : QStringLiteral("ngspice");
         req[QStringLiteral("cwd")] = process.workingDirectory();
         req[QStringLiteral("scanCwd")] = true;
         req[QStringLiteral("follow")] = QStringLiteral("spice");

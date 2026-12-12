@@ -1,0 +1,27 @@
+--- a/packages/aztecoo/src/az_aztec.h
++++ b/packages/aztecoo/src/az_aztec.h
+@@ -629,6 +629,24 @@
+ 
+ #define AZ_DLASWP_F77  az_dlaswp_c
+ #define AZ_DLAIC1_F77  az_dlaic1_c
++
++/* The C translations (az_c_util.c, az_c_reorder.c) used instead of the
++ * Fortran routines. Declared here because C99 compilers (clang 16+, e.g.
++ * Emscripten) reject implicit function declarations. */
++#ifdef __cplusplus
++extern "C" {
++#endif
++int az_dlaswp_c(int *n, double *a, int *lda, int *k1, int *k2, int *ipiv,
++                int *incx);
++int az_dlaic1_c(int *job, int *j, double *x, double *sest, double *w,
++                double *gamma, double *sestpr, double *s, double *c);
++int az_fnroot_c(int *root, int *xadj, int *adjncy, int *mask, int *nlvl,
++                int *xls, int *ls);
++int az_rcm_c(int *root, int *xadj, int *adjncy, int *mask, int *perm,
++             int *ccsize, int *deg);
++#ifdef __cplusplus
++}
++#endif
+ 
+ #endif /* ndef FORTRAN_DISABLED */
+ 

@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Pinned sources for xyce-wasm (sourced by shell scripts).
+# Tarballs are fetched by emscripten/build.sh into build/downloads/ and
+# checked against these SHA-256 sums before use.
+
+# Xyce: latest release. Serial build (no MPI).
+XYCE_VERSION=7.10.0
+XYCE_COMMIT=a592a42ae7472151d1c8e3bca0ca62d27476f2f3
+XYCE_URL=https://github.com/Xyce/Xyce/archive/refs/tags/Release-7.10.0.tar.gz
+XYCE_SHA256=b5a883196f0a2b3972fd13c541fecf04735bfabc7d124d7c7e17de707204f4e2
+XYCE_DIR=Xyce-Release-7.10.0
+
+# Trilinos: the version Xyce 7.10 is tested against (its INSTALL.md and
+# gitlab-ci/ci.yml: trilinos-release-14-4-0). Epetra, required by Xyce, was
+# removed from later Trilinos releases.
+TRILINOS_VERSION=14.4.0
+TRILINOS_URL=https://github.com/trilinos/Trilinos/archive/refs/tags/trilinos-release-14-4-0.tar.gz
+TRILINOS_SHA256=8e7d881cf6677aa062f7bfea8baa1e52e8956aa575d6a4f90f2b6f032632d4c6
+TRILINOS_DIR=Trilinos-trilinos-release-14-4-0
+
+# SuiteSparse: only SuiteSparse_config and AMD (used by Trilinos/Amesos KLU).
+SUITESPARSE_VERSION=7.8.3
+SUITESPARSE_URL=https://github.com/DrTimothyAldenDavis/SuiteSparse/archive/refs/tags/v7.8.3.tar.gz
+SUITESPARSE_SHA256=ce39b28d4038a09c14f21e02c664401be73c0cb96a9198418d6a98a7db73a259
+SUITESPARSE_DIR=SuiteSparse-7.8.3
+
+# CLAPACK: reference BLAS and LAPACK 3.2.1 translated to C by f2c (no
+# Fortran compiler for WebAssembly).
+CLAPACK_VERSION=3.2.1
+CLAPACK_URL=https://www.netlib.org/clapack/clapack-3.2.1-CMAKE.tgz
+CLAPACK_SHA256=0b3f782bc24845d85f36bafbff0f2f1384dc72df730fda4e7924ec1a70baca5a
+CLAPACK_DIR=clapack-3.2.1-CMAKE
+
+# flex: only its FlexLexer.h C++ header (Xyce's scanners include it; macOS
+# SDKs no longer ship it). Same version as the flex that generates them.
+FLEX_VERSION=2.6.4
+FLEX_URL=https://github.com/westes/flex/releases/download/v2.6.4/flex-2.6.4.tar.gz
+FLEX_SHA256=e87aae032bf07c26f85ac0ed3250998c37621d95f8bd748b31f15b33c45ee995
+FLEX_DIR=flex-2.6.4

@@ -36,6 +36,10 @@ amd64 and arm64.
   driver is compiled in the `emscripten/emsdk:3.1.73` image (the package's
   ABI, see `octave-wasm/octave.lock`). `REBUILD_OCTAVE=1` forces it,
   `SKIP_OCTAVE=1` builds without Octave (the window is then disabled).
+- And Xyce (`xyce-wasm/`): tarballs fetched and checked on the host, Trilinos
+  and Xyce compiled in the image (the longest build, about an hour on 4
+  cores). `REBUILD_XYCE=1` forces it, `SKIP_XYCE=1` builds without Xyce (it
+  is then missing from the simulator selector).
 
 ## 3. Native development build (macOS / Linux)
 1. `brew install cmake ninja` (or the distro packages).
@@ -57,6 +61,8 @@ amd64 and arm64.
    (flex, gperf and a C++ compiler come with Xcode); see `qucsator-wasm/README.md`.
    Octave: `OCTAVE_EMSDK=/path/to/emsdk-3.1.73 ./octave-wasm/emscripten/build.sh`
    (needs an emsdk 3.1.73, not 4.0.7; see `octave-wasm/README.md`).
+   Xyce: `JOBS=4 ./xyce-wasm/emscripten/build.sh` (needs `brew install bison`;
+   see `xyce-wasm/README.md`).
 
 Notes:
 - Do not use `qt-cmake` from the WASM kit. It comes from a Windows-built

@@ -17,5 +17,6 @@
 | [0013](0013-asyncify-for-modal-dialogs.md) | Asyncify for modal dialogs | Accepted (validated in PoC) |
 | [0014](0014-qprocess-facade.md) | QProcess facade instead of patching call sites | Accepted |
 | [0015](0015-local-only-simulation-static-hosting.md) | Local-only simulation, static hosting on GitHub Pages | Accepted |
+| [0016](0016-xyce-wasm-serial.md) | Xyce in the browser: serial build with Trilinos and CLAPACK | Accepted |
 
 New ADRs: copy [0000-template.md](0000-template.md), take the next number, add a row here.

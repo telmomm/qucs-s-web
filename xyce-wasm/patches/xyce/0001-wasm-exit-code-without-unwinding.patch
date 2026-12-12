@@ -1,0 +1,28 @@
+--- a/src/CircuitPKG/N_CIR_Xyce.C
++++ b/src/CircuitPKG/N_CIR_Xyce.C
+@@ -46,6 +46,9 @@
+ #include <string>
+ #include <cassert>
+ #include <stdexcept>
++#ifdef __EMSCRIPTEN__
++#include <emscripten.h>
++#endif
+ #include <ctime>
+ #include <numeric>
+ #if (__cplusplus>=201703L)
+@@ -2430,6 +2433,15 @@
+   if ((me == 0 || asymmetric) && code != 0)
+     MPI_Abort(MPI_COMM_WORLD,code);
+   MPI_Finalize();
++#elif defined(__EMSCRIPTEN__)
++  // Xyce exits on errors from the destructor of Report::Message, which is
++  // noexcept. In WebAssembly, exit() unwinds with a JavaScript exception,
++  // and a noexcept frame turns that into std::terminate. Leave the exit code
++  // for the xyce-wasm engine instead, and stop without unwinding.
++  std::cout.flush();
++  std::cerr.flush();
++  EM_ASM({ Module['xyceExitCode'] = $0; }, code);
++  abort();
+ #else
+   exit(code);
+ #endif

@@ -2,13 +2,13 @@
 //
 // Bridge between Qucs-S Web's simulation launcher (C++,
 // adapters/simulation/qucsweb_sim_launcher.cpp) and the in-browser engines:
-// ngspice-wasm (ngspice-wasm/docs/API.md) and qucsator-wasm (Qucsator-RF,
-// same API). Contract: docs/SIMULATION_API.md.
+// ngspice-wasm (ngspice-wasm/docs/API.md), qucsator-wasm (Qucsator-RF, same
+// API) and xyce-wasm (Xyce, same API). Contract: docs/SIMULATION_API.md.
 //
 // Loaded as an ES module by the HTML shell. It defines globalThis.qucsWebSim;
 // nothing is downloaded until the first simulation (or the idle warm-up of
-// ngspice below). qucsator-wasm is loaded on its first use only, and only if
-// the build ships it.
+// ngspice below). qucsator-wasm and xyce-wasm are loaded on their first use
+// only, and only if the build ships them.
 import { NgspiceWasm } from './ngspice-wasm/api/ngspice-wasm.mjs';
 
 const ngspice = new NgspiceWasm();
@@ -32,6 +32,16 @@ function qucsatorEngine(name = 'qucsator') {
   return qucsatorEngines[name];
 }
 
+let xyce = null;   // Promise<XyceWasm>
+
+function xyceEngine() {
+  xyce ??= import('./xyce-wasm/api/xyce-wasm.mjs').then(
+    ({ XyceWasm }) => new XyceWasm(),
+    (err) => { xyce = null; throw new Error(`Xyce is not part of this build (${err?.message ?? err})`); },
+  );
+  return xyce;
+}
+
 const failure = (name, err) => ({
   exitCode: -1,
   crashed: true,
@@ -44,7 +54,7 @@ const failure = (name, err) => ({
 globalThis.qucsWebSim ??= {
   engine: 'ngspice-wasm',
 
-  // req: { engine?: 'ngspice' | 'qucsator' | 'qucsconv', args, cwd, files, outputs? }
+  // req: { engine?: 'ngspice' | 'qucsator' | 'qucsconv' | 'xyce', args, cwd, files, outputs? }
   //   -> { exitCode, crashed, stdout, stderr, files }
   runBatch(req) {
     const abort = new AbortController();
@@ -63,6 +73,20 @@ globalThis.qucsWebSim ??= {
             files: r.files,
           }),
           (err) => failure('qucsator-wasm', err),
+        );
+    } else if (req.engine === 'xyce') {
+      run = xyceEngine()
+        .then((engine) => engine.runBatch(request, { signal: abort.signal }))
+        .then(
+          (r) => ({
+            exitCode: r.exitCode,
+            crashed: r.exitStatus === 'crash',
+            // Qucs-S reads Xyce's log and progress on stdout only.
+            stdout: r.output ?? (r.stdout + r.stderr),
+            stderr: r.error ? `${r.error}\n` : '',
+            files: r.files,
+          }),
+          (err) => failure('xyce-wasm', err),
         );
     } else {
       run = ngspice

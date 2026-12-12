@@ -133,6 +133,8 @@ must not block the editor milestones.
 - [x] Optional: qucsator_rf to WASM spike (Q8). Went beyond a spike: `qucsator-wasm/` is a second engine, shipped in 0.2.0 (dbb4791). Q8 closed
 - [x] GNU Octave for *View > Octave Window* (`octave-wasm/`, Q12): emscripten-forge Octave 10.3.0 + line driver, loaded on first use
 - [ ] Octave: plots in the dock (a graphics toolkit for the worker), FFTW
+- [x] Xyce (serial) in the browser (`xyce-wasm/`, ADR-0016): Xyce 7.10.0 + Trilinos 14.4.0 + CLAPACK, loaded on first use; regression tests against a native Xyce from the same sources
+- [ ] Xyce: smaller download (`-Oz`/wasm-opt, dropping unused Trilinos packages), FFTW for harmonic balance
 
 ## Phase 6: Scalable backend (WP6) → **M7**: *closed, out of scope (ADR-0015)*
 

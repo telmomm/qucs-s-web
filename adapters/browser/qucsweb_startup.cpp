@@ -77,6 +77,12 @@ void seedBrowserDefaults()
     // Qucsator-RF (qucsator-wasm), offered in the simulator selector when the
     // build ships it (the placeholder exists only then, QucsWebWasm.cmake).
     seed("Qucsator", QStringLiteral("/usr/local/bin/qucsator_rf"));
+    // Xyce (xyce-wasm, serial), offered the same way. Parallel Xyce needs
+    // MPI, which the browser cannot run: no mpirun command is seeded and the
+    // launcher refuses one (qucsweb_sim_launcher.cpp).
+    seed("XyceExecutable", QStringLiteral("/usr/local/bin/Xyce"));
+    seed("XyceParExecutable", QString());
+    seed("Nprocs", 1);
     seed("DefaultSimulator", 1);   // spicecompat::simNgspice
     s.sync();
 }

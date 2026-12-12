@@ -95,6 +95,27 @@ else
   echo "==> qucsator-wasm $QUCSATOR_VERSION already built (REBUILD_QUCSATOR=1 to force)"
 fi
 
+# xyce-wasm (Xyce + the Trilinos subset it needs, serial). The pinned
+# tarballs are fetched and checked on the host (stage "fetch"), the rest is
+# built in the image. The longest engine build (about an hour on 4 cores):
+# SKIP_XYCE=1 leaves it out (Xyce is then not offered as a simulator).
+xw="$root/xyce-wasm"
+# shellcheck source=../xyce-wasm/xyce.lock
+source "$xw/xyce.lock"
+xw_patches_sha="$(cat "$xw"/patches/*/*.patch | { sha256sum 2>/dev/null || shasum -a 256; } | cut -d' ' -f1)"
+if [[ "${SKIP_XYCE:-0}" == 1 ]]; then
+  echo "==> xyce-wasm skipped (SKIP_XYCE=1)"
+elif [[ "${REBUILD_XYCE:-0}" == 1 ]] \
+   || ! grep -q "\"xyceCommit\": \"$XYCE_COMMIT\"" "$xw/dist/BUILDINFO.json" 2>/dev/null \
+   || ! grep -q "\"patchesSha256\": \"$xw_patches_sha\"" "$xw/dist/BUILDINFO.json" 2>/dev/null; then
+  echo "==> Building xyce-wasm $XYCE_VERSION (JOBS=$jobs)"
+  QW_STAGES=fetch "$xw/emscripten/build.sh"
+  docker run --rm -v "$root":/src -w /src --user "$(id -u):$(id -g)" -e JOBS="$jobs" \
+    "$image" bash -c 'source "$EMSDK/emsdk_env.sh" >/dev/null 2>&1 && ./xyce-wasm/emscripten/build.sh'
+else
+  echo "==> xyce-wasm $XYCE_VERSION already built (REBUILD_XYCE=1 to force)"
+fi
+
 # octave-wasm (GNU Octave, View > Octave Window). The pinned emscripten-forge
 # package is fetched and verified on the host; the driver side module is
 # compiled with the Emscripten of that package (octave.lock), in its own image.

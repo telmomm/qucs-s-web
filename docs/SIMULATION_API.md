@@ -28,11 +28,20 @@ The launcher sends the netlist (and every quoted absolute path in it that is a
 file, e.g. `File="…/x.s2p"`) to `qucsator-wasm`, and writes back only the
 dataset named by `-o`.
 
+Xyce (selected as simulator) takes the ngspice path: one
+`QProcess::start("/usr/local/bin/Xyce", ["-a", "<cache>/spice4qucs.<analysis>.cir"])`
+per analysis, with the work directory as cwd (upstream
+`extsimkernels/xyce.cpp`). The launcher sends the files of the work directory
+and the netlist's includes to `xyce-wasm` and writes back every file Xyce
+creates (`.prn`, `.HB.FD.prn`, `.SENS.prn`, `spice4qucs_sparam.prn`,
+Touchstone). `mpirun`/`mpiexec` (parallel Xyce) fails to start with an
+explanation.
+
 ## `globalThis.qucsWebSim` (provided by `web/runtime/qucs-web-sim.js`)
 
 ```ts
 runBatch(req: {
-  engine?: "ngspice" | "qucsator";       // default "ngspice"
+  engine?: "ngspice" | "qucsator" | "qucsconv" | "xyce"; // default "ngspice"
   args: string[];                        // upstream command-line arguments, e.g. ["spice4qucs.cir"]
   cwd: string;                           // work directory, e.g. "/home/web_user/.cache/this.program/qucs-s"
   files: { [name: string]: Uint8Array }; // ngspice: every regular file in cwd (top level) and

@@ -25,8 +25,9 @@ const FILE_MENU_REGION = { x: 0, y: 60, width: 450, height: 400 };
 const SIM_MENU_REGION = { x: 370, y: 60, width: 340, height: 120 };
 const SELECTOR_REGION = { x: 1080, y: 60, width: 200, height: 120 };
 // Simulator selector (combo box at the right of the toolbar, Qucs-S 26.1.1)
-// and its "Qucsator" entry once open. Recalibrate after an upstream bump.
-const SELECTOR = { x: 1150, qucsatorY: 109 };
+// and its "Qucsator" entry once open: Ngspice, Xyce, Qucsator, 27 px apart
+// (third since xyce-wasm adds Xyce). Recalibrate after an upstream bump.
+const SELECTOR = { x: 1150, qucsatorY: 136 };
 
 const readStored = (page, key) => page.evaluate(([db, k]) => new Promise((resolve) => {
   const req = indexedDB.open(db);

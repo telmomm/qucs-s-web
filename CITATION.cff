@@ -1,14 +1,33 @@
 cff-version: 1.2.0
 message: "If you use Qucs-S Web, please cite it as below, and also cite Qucs-S."
 title: "Qucs-S Web"
+abstract: >-
+  Qucs-S Web runs the Qucs-S circuit simulator GUI in a web browser,
+  compiled to WebAssembly with Qt for WebAssembly and Emscripten, together
+  with ngspice, Qucsator-RF and Xyce. All computation runs on the user's
+  machine; the application is a set of static files.
 type: software
 license: GPL-3.0-or-later
 version: 0.2.0
 date-released: 2026-11-28
+repository-code: "https://github.com/telmomm/qucs-s-web"
+url: "https://telmomm.github.io/qucs-s-web/"
+keywords:
+  - circuit simulation
+  - SPICE
+  - ngspice
+  - Xyce
+  - Qucs-S
+  - WebAssembly
+  - electronics education
 authors:
-  - name: "Qucs-S Web contributors"
+  - given-names: Telmo
+    family-names: Miguel-Medina
+    orcid: "https://orcid.org/0009-0004-0654-6650"
 references:
   - type: software
     title: "Qucs-S: Quite universal circuit simulator with SPICE"
+    authors:
+      - name: "The Qucs-S developers"
     repository-code: "https://github.com/ra3xdh/qucs_s"
     license: GPL-2.0-or-later

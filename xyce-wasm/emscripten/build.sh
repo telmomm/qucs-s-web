@@ -123,7 +123,11 @@ if want lapack && ! done_stage lapack; then
   L="$BUILD_DIR/lapack"
   rm -rf "$L"; mkdir -p "$L/src" "$L/obj"
   CL="$SRC_DIR/$CLAPACK_DIR"
-  cp "$CL"/BLAS/SRC/*.c "$CL"/SRC/*.c "$L/src/"
+  # BLAS and LAPACK both ship xerbla.c and xerbla_array.c; LAPACK's copies
+  # win, as before. Two cp calls: newer coreutils refuse to overwrite a file
+  # the same cp just created ("will not overwrite just-created").
+  cp "$CL"/BLAS/SRC/*.c "$L/src/"
+  cp -f "$CL"/SRC/*.c "$L/src/"
   # Machine parameters and LSAME from INSTALL/ (as the CLAPACK build does).
   cp "$CL"/INSTALL/{dlamch,slamch,lsame,second,dsecnd,ilaver}.c "$L/src/"
   # The extra-precise refinement routines need XBLAS (not built by CLAPACK

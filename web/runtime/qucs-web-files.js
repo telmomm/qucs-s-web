@@ -104,6 +104,81 @@ function pickWithInput(accept) {
   });
 }
 
+// ---------------------------------------------------------------------------
+// Links that open a circuit (docs/USER_GUIDE.md, "Open a circuit from a link"):
+//
+//   qucs-s.html?example=ngspice/RC_filter.sch       a bundled example
+//   qucs-s.html?open=https://.../circuit.sch        a .sch, .dpl or .zip on the web
+//   ...&sim=ngspice|qucsator|xyce                   simulator to select first
+//
+// For ?example= the simulator follows from the folder (qucsator/, xyce/)
+// unless sim= says otherwise. A github.com "blob" link is turned into its raw
+// file. The server must allow cross-origin requests (GitHub raw files and
+// gists do). Only the page's own query is read, and it is removed from the
+// address bar once handled, so a reload does not open the circuit again.
+
+const LINK_EXTENSIONS = ['.sch', '.dpl', '.zip'];
+const LINK_MAX_BYTES = 10 * 1024 * 1024;
+const SIMULATORS = ['ngspice', 'qucsator', 'xyce'];
+
+// github.com/<owner>/<repo>/blob/<ref>/<path> -> raw.githubusercontent.com
+export function rawGitHubUrl(url) {
+  const m = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/.exec(url);
+  return m ? `https://raw.githubusercontent.com/${m[1]}/${m[2]}/${m[3]}` : url;
+}
+
+// Parses a page query string. Returns null when it asks for nothing.
+export function parseLinkQuery(search) {
+  const q = new URLSearchParams(search);
+  const example = q.get('example');
+  const open = q.get('open');
+  let sim = (q.get('sim') ?? '').toLowerCase();
+  if (sim && !SIMULATORS.includes(sim)) return { error: `unknown simulator "${q.get('sim')}" (use ${SIMULATORS.join(', ')})` };
+  if (example !== null) {
+    const path = example.replace(/^\/+/, '');
+    if (!path || path.split('/').some((p) => p === '..' || p === '.' || p === '')
+        || !/\.(sch|dpl)$/i.test(path)) {
+      return { error: `"${example}" is not an example schematic (for example ngspice/RC_filter.sch)` };
+    }
+    if (!sim) sim = path.startsWith('qucsator/') ? 'qucsator' : path.startsWith('xyce/') ? 'xyce' : '';
+    return { kind: 'example', example: path, sim };
+  }
+  if (open !== null) {
+    let url;
+    try {
+      url = new URL(rawGitHubUrl(open.trim()), globalThis.location?.href);
+    } catch {
+      return { error: `"${open}" is not a valid address` };
+    }
+    const sameOrigin = url.origin === globalThis.location?.origin;
+    if (url.protocol !== 'https:' && !sameOrigin) return { error: 'only https:// addresses can be opened' };
+    const name = decodeURIComponent(url.pathname.split('/').pop() ?? '');
+    if (!LINK_EXTENSIONS.some((e) => name.toLowerCase().endsWith(e))) {
+      return { error: `"${name || url.href}" is not a .sch, .dpl or .zip file` };
+    }
+    return { kind: 'remote', url: url.href, name, host: url.host, sim };
+  }
+  return sim ? { kind: 'none', sim } : null;
+}
+
+async function fetchLimited(url) {
+  const res = await fetch(url, { credentials: 'omit', redirect: 'follow' });
+  if (!res.ok) throw new Error(`the server answered ${res.status} ${res.statusText}`.trim());
+  const declared = Number(res.headers.get('content-length') ?? 0);
+  if (declared > LINK_MAX_BYTES) throw new Error('the file is larger than 10 MB');
+  const data = new Uint8Array(await res.arrayBuffer());
+  if (data.length > LINK_MAX_BYTES) throw new Error('the file is larger than 10 MB');
+  return data;
+}
+
+function forgetQuery() {
+  try {
+    const u = new URL(globalThis.location.href);
+    for (const k of ['example', 'open', 'sim']) u.searchParams.delete(k);
+    history.replaceState(history.state, '', u.href);
+  } catch { /* keep the address as is */ }
+}
+
 async function writeHandle(handle, data) {
   const w = await handle.createWritable();
   try {
@@ -151,6 +226,27 @@ globalThis.qucsWebFiles ??= {
 
   unlink(path) {
     if (links.delete(path)) persist(path);
+  },
+
+  // What the page's address asks to open (see "Links that open a circuit").
+  // Resolves { ok, kind: 'none' | 'example' | 'remote', example?, sim, source?,
+  // files: [{ name, data, token: '' }], error? }. Called once at start-up.
+  async fromUrl() {
+    const link = parseLinkQuery(globalThis.location?.search ?? '');
+    if (!link) return { ok: true, kind: 'none', sim: '', files: [] };
+    forgetQuery();
+    if (link.error) return { ok: false, kind: 'none', sim: '', files: [], error: link.error };
+    if (link.kind !== 'remote') return { ok: true, files: [], ...link };
+    try {
+      const data = await fetchLimited(link.url);
+      return { ok: true, kind: 'remote', sim: link.sim, source: link.host, files: [{ name: link.name, data, token: '' }] };
+    } catch (e) {
+      // A TypeError from fetch is almost always CORS or the network.
+      const why = e instanceof TypeError
+        ? 'the server could not be reached or does not allow other sites to read the file (CORS)'
+        : e?.message ?? String(e);
+      return { ok: false, kind: 'remote', sim: link.sim, source: link.host, files: [], error: `${link.url}: ${why}` };
+    }
   },
 
   isLinked(path) { return links.has(path); },

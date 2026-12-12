@@ -97,6 +97,32 @@ opening them.
   external programs) are not included. See
   [EXAMPLES.md](EXAMPLES.md).
 
+## Open a circuit from a link
+A link can open a circuit as soon as the page loads, which is handy in course
+material, books, forums and issue reports:
+
+| Link | Opens |
+|---|---|
+| `https://telmomm.github.io/qucs-s-web/qucs-s.html?example=templates_ngspice/AC_Passive_analysis.sch` | A bundled example (its path inside *File > Examples*) |
+| `https://telmomm.github.io/qucs-s-web/qucs-s.html?open=https://github.com/<user>/<repo>/blob/main/lab1/filter.sch` | A `.sch`, `.dpl` or project `.zip` published on the web |
+| add `&sim=ngspice`, `&sim=qucsator` or `&sim=xyce` | Selects that simulator first |
+
+- Examples in the `qucsator/` and `xyce/` folders select their simulator on
+  their own. Write spaces in paths as `%20`.
+- `open=` needs an `https://` address on a server that lets other sites read
+  the file (CORS). Files on GitHub work: a normal `github.com/.../blob/...`
+  link is turned into the raw file, and `raw.githubusercontent.com` and gist
+  raw links work as they are. A `.zip` is extracted as with *File > Open*.
+  Files up to 10 MB.
+- Publish a schematic under the name it was saved with: its diagrams refer
+  to a dataset of the same name, and Qucs-S offers to fix the names when they
+  do not match. A project `.zip` keeps everything together.
+- The file is copied into browser storage (`QucsWorkspace`) and opened; if a
+  different file with the same name is already there, you are asked whether to
+  replace it. Nothing is sent anywhere: the browser only downloads the file.
+- After opening, the address bar goes back to plain `qucs-s.html`, so a
+  reload does not open the circuit again.
+
 ## Tools menu
 The Qucs-S companion programs run inside the page, each in its own window:
 filter synthesis, active filter synthesis, line calculation, matching

@@ -69,21 +69,23 @@ test('a link with ?open=https://... (a github.com blob link) fetches and opens t
   test.skip(!(await request.get('/ngspice-wasm/ngspice.wasm')).ok(), 'ngspice-wasm is not part of this build');
   test.setTimeout(240_000);
   const sch = readFileSync(path.join(HERE, '../projects/upstream-examples/AC_Passive_analysis.sch'), 'utf8');
-  // The blob link is rewritten to raw.githubusercontent.com, served here.
+  // The blob link is rewritten to raw.githubusercontent.com, served here. The
+  // file keeps its own name: Qucs-S asks to fix the names when a schematic's
+  // dataset/display names do not match its file name.
   let fetched = '';
-  await page.route('https://raw.githubusercontent.com/someone/labs/main/lab1/RC_link.sch', (route) => {
+  await page.route('https://raw.githubusercontent.com/someone/labs/main/lab1/AC_Passive_analysis.sch', (route) => {
     fetched = route.request().url();
     return route.fulfill({ status: 200, body: sch, headers: { 'access-control-allow-origin': '*', 'content-type': 'text/plain' } });
   });
   await page.addInitScript(pointerTypeShim);
   const step = stepper(page, testInfo);
-  await openApp(page, '?open=https://github.com/someone/labs/blob/main/lab1/RC_link.sch');
+  await openApp(page, '?open=https://github.com/someone/labs/blob/main/lab1/AC_Passive_analysis.sch');
 
-  await expect.poll(() => readStored(page, `${WS}/RC_link.sch`), { timeout: 30_000 }).toContain('<Qucs Schematic');
-  expect(fetched).toBe('https://raw.githubusercontent.com/someone/labs/main/lab1/RC_link.sch');
+  await expect.poll(() => readStored(page, `${WS}/AC_Passive_analysis.sch`), { timeout: 30_000 }).toContain('<Qucs Schematic');
+  expect(fetched).toBe('https://raw.githubusercontent.com/someone/labs/main/lab1/AC_Passive_analysis.sch');
   expect(await page.evaluate(() => location.search)).toBe('');
   await simulate(page, step);
-  await expect.poll(() => readStored(page, `${WS}/RC_link.dat.ngspice`), { timeout: 120_000, intervals: [2000] })
+  await expect.poll(() => readStored(page, `${WS}/AC_Passive_analysis.dat.ngspice`), { timeout: 120_000, intervals: [2000] })
     .not.toBeNull();
   await expect(page.locator('#error')).toBeHidden();
 });

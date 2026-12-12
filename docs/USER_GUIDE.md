@@ -114,6 +114,9 @@ material, books, forums and issue reports:
   link is turned into the raw file, and `raw.githubusercontent.com` and gist
   raw links work as they are. A `.zip` is extracted as with *File > Open*.
   Files up to 10 MB.
+- Publish a schematic under the name it was saved with: its diagrams refer
+  to a dataset of the same name, and Qucs-S offers to fix the names when they
+  do not match. A project `.zip` keeps everything together.
 - The file is copied into browser storage (`QucsWorkspace`) and opened; if a
   different file with the same name is already there, you are asked whether to
   replace it. Nothing is sent anywhere: the browser only downloads the file.

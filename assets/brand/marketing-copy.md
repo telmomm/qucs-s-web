@@ -1,7 +1,6 @@
 # Qucs-S Web — Marketing copy
 
-Reference wording for posts, talks and listings. Channel-specific plans are in
-[docs/DISSEMINATION.md](../../docs/DISSEMINATION.md).
+Reference wording for posts, talks and listings.
 
 ## Tagline
 Circuit simulation in the browser.

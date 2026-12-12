@@ -1,10 +1,9 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// Records the demo of Qucs-S Web used in the README and in announcements
-// (docs/DISSEMINATION.md, phase 0): the landing page, Launch, File >
-// Examples, Simulate, and the diagrams updating. Re-run it after a release
-// so the demo shows the current version.
+// Records the demo of Qucs-S Web used in the README and in announcements:
+// the landing page, Launch, File > Examples, Simulate, and the diagrams
+// updating. Re-run it after a release so the demo shows the current version.
 //
 //   node scripts/demo/record-demo.mjs [--url URL] [--build DIR] [--out DIR]
 //

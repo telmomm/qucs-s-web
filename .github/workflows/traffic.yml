@@ -2,7 +2,7 @@
 # Archive the repository's GitHub statistics (views, clones, referrers,
 # popular pages, stars, forks, release downloads) before GitHub drops them
 # after 14 days. The CSV files are committed to the `traffic-data` branch,
-# which never triggers a site build. See docs/DISSEMINATION.md (Measuring).
+# which never triggers a site build. See docs/PRIVACY.md.
 #
 # One-time setup: create a fine-grained personal access token for this
 # repository only, with "Administration: Read-only" (the traffic API needs

@@ -5,7 +5,7 @@
 
 ## Context
 
-The project is being disseminated (see [DISSEMINATION.md](../DISSEMINATION.md)).
+The project is being announced to users and teachers.
 To know whether that is working, the owner needs to know how many people
 visit the site and open the app, where they come from (referrers, and
 countries or regions), and whether they actually simulate.

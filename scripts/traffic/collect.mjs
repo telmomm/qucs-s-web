@@ -4,7 +4,7 @@
 // Archive the repository's GitHub statistics, which GitHub keeps for only 14
 // days (Insights > Traffic), into CSV files that grow over time. Run daily by
 // .github/workflows/traffic.yml, which commits the files to the
-// `traffic-data` branch. See docs/DISSEMINATION.md (Measuring).
+// `traffic-data` branch. See docs/PRIVACY.md.
 //
 //   node scripts/traffic/collect.mjs <data-dir>
 //

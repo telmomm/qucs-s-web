@@ -4,8 +4,7 @@ Qucs-S Web is the original Qucs-S circuit simulator running in your browser.
 Nothing is installed and nothing is sent to a server: the program, your files
 and the simulations all stay in your browser on your computer.
 
-> **Experimental.** This is an early development build. Keep copies of
-> important projects on your computer (see *Back up and move your work*).
+> **Beta.** Keep copies of important projects on your computer (see *Back up and move your work*).
 
 ## Supported browsers
 - Current Chromium-based browsers (Chrome, Edge, Brave…) and Firefox, on a desktop or laptop.

@@ -1,0 +1,49 @@
+name: Something does not work
+description: Report a problem in Qucs-S Web (the browser version).
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please check first whether the same thing happens in desktop Qucs-S: if it does, report it to [Qucs-S](https://github.com/ra3xdh/qucs_s/issues). Known limits are listed in [COMPATIBILITY.md](https://github.com/telmomm/qucs-s-web/blob/main/docs/COMPATIBILITY.md).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: For example, File > Examples > ..., then Simulate. Attach the schematic (.sch) or project .zip if you can.
+    validations: { required: true }
+  - type: dropdown
+    id: engine
+    attributes:
+      label: Simulator
+      options: [Not related to simulation, ngspice, Qucsator, Xyce, Octave window]
+    validations: { required: true }
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Chrome 131, Firefox 133, Edge 131...
+    validations: { required: true }
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: Windows 11, macOS 15, Ubuntu 24.04, ChromeOS...
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Qucs-S Web version
+      description: Shown at the bottom of the page (for example "Qucs-S Web 0.2.0").
+  - type: textarea
+    id: console
+    attributes:
+      label: Browser console output (optional)
+      description: Press F12, open the Console tab, and paste any red errors.
+      render: text

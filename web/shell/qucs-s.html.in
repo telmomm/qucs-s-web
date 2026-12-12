@@ -15,7 +15,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, height=device-height, user-scalable=0">
     <title>Qucs-S Web: circuit simulation in the browser (experimental)</title>
-    <meta name="description" content="Experimental WebAssembly build of the Qucs-S circuit simulator GUI. Independent project, not affiliated with the Qucs-S developers.">
+    <meta name="description" content="The Qucs-S circuit simulator running in your browser, compiled to WebAssembly: draw, simulate and plot with nothing to install. Independent project, not affiliated with the Qucs-S developers.">
     <meta name="theme-color" content="#FF7900">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <style>
@@ -106,13 +106,13 @@
         <img class="brand-logo" src="qucs-s-web-horizontal.svg" alt="Qucs-S Web">
       </a>
       <span class="descriptor">Circuit simulation in the browser</span>
-      <span class="badge">Experimental</span>
+      <span class="badge">Beta</span>
     </header>
 
     <div id="app">
       <main id="splash" aria-live="polite">
         <img class="logo" src="qucs-s-web-horizontal.svg" alt="">
-        <p class="tagline">Circuit simulation in the browser <span class="badge">Experimental</span></p>
+        <p class="tagline">Circuit simulation in the browser <span class="badge">Beta</span></p>
         <div class="progress" id="progress" role="progressbar" aria-label="Loading"><div></div></div>
         <p id="status">Loading Qucs-S (about 12&nbsp;MB on the first visit)…</p>
         <div id="error" role="alert">
@@ -121,8 +121,8 @@
           <button type="button" onclick="location.reload()">Reload</button>
         </div>
         <p class="notice">
-          Early development build of Qucs-S&nbsp;@QUCS_VERSION@ compiled to WebAssembly (Qucs-S&nbsp;Web&nbsp;@QUCS_WEB_VERSION@).
-          Everything runs locally in your browser. Simulation and saving to disk are not available yet.<br>
+          Beta build of Qucs-S&nbsp;@QUCS_VERSION@ compiled to WebAssembly (Qucs-S&nbsp;Web&nbsp;@QUCS_WEB_VERSION@).
+          Everything, including simulation, runs locally in your browser. Keep copies of important work on your computer.<br>
           Independent project, not affiliated with or endorsed by the Qucs-S developers.
         </p>
         <noscript>JavaScript is disabled. Please enable JavaScript to use this application.</noscript>

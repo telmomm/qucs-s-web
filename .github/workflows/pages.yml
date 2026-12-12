@@ -25,7 +25,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    # Xyce + Trilinos alone take about an hour on the 4-core runner.
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
         with: { submodules: recursive, fetch-depth: 1 }
@@ -59,6 +60,8 @@ jobs:
           # Landing page at the site root; the app is qucs-s.html.
           cp "$b"/index.html "$out"/index.html
           cp -R "$b"/images "$out"/
+          # Link preview image (Open Graph) for social media and chat apps.
+          cp assets/social/social-preview.png "$out"/
           cp "$b"/qucs-s.html "$b"/qucs-s.js "$b"/qucs-s.wasm "$b"/qucs-s.data "$b"/qtloader.js "$out"/
           cp "$b"/*.svg "$b"/LICENSE.txt "$b"/THIRD_PARTY_NOTICES.md "$b"/THIRD_PARTY_LICENSES.txt "$out"/
           # In-browser simulation engine and its bridge, when built (Phase 5).

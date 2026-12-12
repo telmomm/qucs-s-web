@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <em>Experimental · early development · not yet available for general use</em>
+  <em>Beta · runs in Chrome, Edge and Firefox on desktop · <a href="docs/COMPATIBILITY.md">known limits</a></em>
 </p>
 
 ---

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/telmomm/qucs-s-web/discussions
+    about: Ask how to do something, share a circuit or a course that uses Qucs-S Web, or suggest an idea.
+  - name: Problems in Qucs-S itself (also on the desktop)
+    url: https://github.com/ra3xdh/qucs_s/issues
+    about: If the same thing happens in desktop Qucs-S, please report it to the Qucs-S project.

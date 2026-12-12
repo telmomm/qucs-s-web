@@ -1,0 +1,19 @@
+name: Idea or request
+description: Suggest something that would make Qucs-S Web more useful.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What would you like to do?
+      description: Describe the task or the situation (for example a course, a lab, a design) rather than the solution.
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could it work?
+  - type: dropdown
+    id: who
+    attributes:
+      label: You are mostly...
+      options: [A student, A teacher, An engineer or researcher, A radio amateur or hobbyist, A developer, Other]

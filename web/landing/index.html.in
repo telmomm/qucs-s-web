@@ -13,6 +13,17 @@
     <title>Qucs-S Web: circuit simulation in the browser</title>
     <meta name="description" content="Qucs-S Web runs the original Qucs-S circuit simulator in your browser, compiled to WebAssembly. Nothing to install; simulation runs on your own machine. Independent project, not affiliated with the Qucs-S developers.">
     <meta name="theme-color" content="#FF7900">
+    <link rel="canonical" href="https://telmomm.github.io/qucs-s-web/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Qucs-S Web">
+    <meta property="og:title" content="Qucs-S Web: circuit simulation in the browser">
+    <meta property="og:description" content="The original Qucs-S circuit simulator, compiled to WebAssembly. Draw, simulate with ngspice, Qucsator-RF or Xyce, and plot, with nothing to install. Free and open source.">
+    <meta property="og:url" content="https://telmomm.github.io/qucs-s-web/">
+    <meta property="og:image" content="https://telmomm.github.io/qucs-s-web/social-preview.png">
+    <meta property="og:image:width" content="1280">
+    <meta property="og:image:height" content="640">
+    <meta property="og:image:alt" content="Qucs-S Web: the Qucs-S editor with an AC simulation, running in a browser tab">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <style>
       :root {
@@ -148,7 +159,7 @@
     <header class="hero">
       <div class="wrap">
         <div>
-          <span class="badge">Experimental · v@QUCS_WEB_VERSION@</span>
+          <span class="badge">Beta · v@QUCS_WEB_VERSION@</span>
           <h1>Circuit simulation <em>in the browser</em>.</h1>
           <p>The original Qucs-S circuit simulator, compiled to WebAssembly. Nothing to
             install: draw, simulate and plot results in a browser tab. All computation

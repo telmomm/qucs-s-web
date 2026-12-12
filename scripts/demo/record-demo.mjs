@@ -122,6 +122,8 @@ const context = await browser.newContext({
   recordVideo: { dir: videoDir, size: { width: W, height: H } },
 });
 await context.addInitScript(overlay);
+// The recording is not a visit: keep it out of the usage counter (ADR-0017).
+await context.route(/gc\.zgo\.at|goatcounter\.com/, (route) => route.abort());
 const page = await context.newPage();
 const t0 = Date.now();
 const now = () => (Date.now() - t0) / 1000;

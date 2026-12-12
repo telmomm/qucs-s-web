@@ -4,29 +4,71 @@
 
 <p align="center">
   <strong>Circuit simulation in the browser.</strong><br>
-  Bringing the Qucs-S desktop experience to the web with WebAssembly, through an open, reproducible development effort.
+  The original Qucs-S circuit simulator, with ngspice, Qucsator-RF and Xyce, compiled to WebAssembly.<br>
+  Nothing to install. Nothing leaves your computer.
+</p>
+
+<p align="center">
+  <a href="https://telmomm.github.io/qucs-s-web/?ref=github"><strong>▶ Try it now: telmomm.github.io/qucs-s-web</strong></a>
 </p>
 
 <p align="center">
   <em>Beta · runs in Chrome, Edge and Firefox on desktop · <a href="docs/COMPATIBILITY.md">known limits</a></em>
 </p>
 
+<p align="center">
+  <a href="https://telmomm.github.io/qucs-s-web/?ref=github-gif">
+    <img src="docs/images/demo.gif" alt="Demo: the Qucs-S Web landing page, Launch, File > Examples opens an AC filter example, Simulation > Simulate runs ngspice inside the page, and the Qucs-S diagrams show the gain and phase" width="800">
+  </a><br>
+  <sub>Real recording of the published site: open an example, simulate with ngspice running inside the page, see the results in the Qucs-S diagrams (<a href="docs/images/demo.mp4">MP4</a>).</sub>
+</p>
+
 ---
 
 > Adapt Qucs-S for the web. Do not build another Qucs-S.
 
-Qucs-S Web runs the **original** [Qucs-S](https://github.com/ra3xdh/qucs_s)
-circuit simulator GUI in a web browser, compiled to WebAssembly with Qt for
-WebAssembly and Emscripten. Users install nothing, and all computation runs
-on their own machine: the app is a set of static files that can be hosted on
-GitHub Pages, with no server-side component.
+## What this project does
 
-The project only adds the layers the browser needs:
+[Qucs-S](https://github.com/ra3xdh/qucs_s) is a desktop circuit simulator:
+a Qt application that draws schematics and runs external simulators
+(ngspice, Xyce, Qucsator-RF) as separate programs. Qucs-S Web makes **that
+same application** run in a browser tab, instead of writing a new simulator:
 
-1. A reproducible WebAssembly build of upstream Qucs-S.
-2. Browser file-system and project persistence adapters.
-3. A simulation adapter that decouples the GUI from process execution.
-4. In-browser simulation with ngspice compiled to WebAssembly ([ADR-0015](docs/adr/0015-local-only-simulation-static-hosting.md)).
+- **The Qucs-S GUI is compiled, unchanged, to WebAssembly** with Qt for
+  WebAssembly and Emscripten. Only two small upstream patches were needed
+  ([patches/](patches/)).
+- **The simulators are compiled to WebAssembly too** and run in Web Workers:
+  ngspice 47 (with XSPICE), Qucsator-RF 1.0.7, Xyce 7.10 (with Trilinos), and
+  GNU Octave 10.3 for the Octave window.
+- **Where Qucs-S starts a program, a small adapter hands the job to the
+  matching worker instead** (a `QProcess` facade), and writes the results
+  back where Qucs-S expects them. The simulator kernels in Qucs-S are not
+  modified.
+- **Your files stay in your browser** (IndexedDB) and can be opened from and
+  saved to your computer. Results are checked against desktop Qucs-S in CI.
+- **The whole app is static files on GitHub Pages**: no server, no account.
+
+```mermaid
+flowchart LR
+    subgraph tab["Browser tab"]
+        gui["Qucs-S 26.1.1 GUI<br/>(Qt for WebAssembly)"]
+        facade["QProcess facade<br/>(adapters/)"]
+        subgraph workers["Web Workers"]
+            ng["ngspice-wasm"]
+            qa["qucsator-wasm"]
+            xy["xyce-wasm"]
+            oc["octave-wasm"]
+        end
+        fs[("Browser storage<br/>IndexedDB")]
+        gui -->|runs a simulator| facade
+        facade -->|netlist| workers
+        workers -->|results| facade
+        facade -->|dataset files| gui
+        gui <--> fs
+    end
+    pages["GitHub Pages<br/>(static files)"] -->|downloaded once| tab
+    pc["Your computer"] <-->|"File: Open / Save to computer"| gui
+```
 
 ## Status
 
@@ -69,11 +111,6 @@ and Firefox. What works today:
 </p>
 
 <p align="center">
-  <img src="docs/images/simulation.png" alt="Actual capture: AC simulation of a passive filter run by ngspice-wasm inside the browser, with the Qucs-S simulation console and diagrams" width="720"><br>
-  <sub>Actual capture: a simulation run by ngspice compiled to WebAssembly, inside the browser.</sub>
-</p>
-
-<p align="center">
   <img src="docs/images/file-menu.png" alt="Actual capture: the File menu with Open (from your computer), Open from browser storage, Save to computer and Examples" width="480"><br>
   <sub>Actual capture: the <em>File</em> menu connects browser storage with your computer.</sub>
 </p>
@@ -84,6 +121,9 @@ and Firefox. What works today:
 | Qt for WebAssembly | 6.10.3 (single-threaded) |
 | Emscripten | 4.0.7 |
 | ngspice | 47 (WebAssembly, `ngspice-wasm/`) |
+| Qucsator-RF | 1.0.7 (WebAssembly, `qucsator-wasm/`) |
+| Xyce | 7.10.0 with Trilinos 14.4.0 (WebAssembly, `xyce-wasm/`) |
+| GNU Octave | 10.3.0 (emscripten-forge, `octave-wasm/`) |
 
 All pins live in [toolchain.lock](toolchain.lock).
 

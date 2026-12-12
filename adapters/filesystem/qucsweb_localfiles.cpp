@@ -16,6 +16,7 @@
 #include <QtCore/QTimer>
 #include <QtGui/QAction>
 #include <QtGui/QKeySequence>
+#include <QtWidgets/QComboBox>
 #include <QtWidgets/QMainWindow>
 #include <QtWidgets/QMenu>
 #include <QtWidgets/QMenuBar>
@@ -43,17 +44,34 @@ EM_JS(int, qucsweb_files_start, (const char *opPtr, const char *argsPtr), {
     jobs.set(id, job);
     const finish = (r) => { job.result = r; job.done = true; };
     const fail = (e) => finish({ ok: false, error: String((e && e.message) || e) });
+    const stage = (files) => {
+        FS.mkdirTree(args.stagingDir);
+        return files.map((f, i) => {
+            const staged = args.stagingDir + "/" + i;
+            FS.writeFile(staged, f.data);
+            return { name: f.name, staged: staged, token: f.token || "" };
+        });
+    };
+    if (op === "fromUrl") {
+        // At start-up the module script may still be loading: wait for it
+        // (up to 10 s); a page without the bridge simply opens nothing.
+        (async () => {
+            for (let i = 0; i < 200 && !globalThis.qucsWebFiles; i++)
+                await new Promise((r) => setTimeout(r, 50));
+            const bridge = globalThis.qucsWebFiles;
+            if (!bridge || typeof bridge.fromUrl !== "function") return { ok: true, kind: "none", sim: "", files: [] };
+            const r = await bridge.fromUrl();
+            r.files = stage(r.files || []);
+            r.stagingDir = args.stagingDir;
+            return r;
+        })().then(finish, fail);
+        return id;
+    }
     if (!api) { fail("the local file bridge (qucs-web-files.js) is not loaded"); return id; }
     let run;
     if (op === "pick") {
         run = api.pick({ accept: args.accept }).then((files) => {
-            FS.mkdirTree(args.stagingDir);
-            const out = files.map((f, i) => {
-                const staged = args.stagingDir + "/" + i;
-                FS.writeFile(staged, f.data);
-                return { name: f.name, staged: staged, token: f.token || "" };
-            });
-            return { ok: true, files: out, stagingDir: args.stagingDir };
+            return { ok: true, files: stage(files), stagingDir: args.stagingDir };
         });
     } else if (op === "writeBack") {
         run = api.writeBack(args.path, FS.readFile(args.path));
@@ -352,6 +370,81 @@ void openFromComputer(QMainWindow *win)
     });
 }
 
+// Selects a simulator in the toolbar's simulator selector, as a user would
+// (upstream's QucsApp::slotChangeSimulator runs through activated()). The
+// selector is the combo box whose items carry upstream's simulator ids
+// (qucs.cpp fillSimulatorsComboBox: 1 ngspice, 2 Xyce, 8 Qucsator).
+bool selectSimulator(QMainWindow *win, const QString &sim)
+{
+    int id = 0;
+    if (sim == QLatin1String("ngspice"))
+        id = 1;
+    else if (sim == QLatin1String("xyce"))
+        id = 2;
+    else if (sim == QLatin1String("qucsator"))
+        id = 8;
+    if (!id)
+        return false;
+    const auto combos = win->findChildren<QComboBox *>();
+    for (QComboBox *c : combos) {
+        const int idx = c->findData(id);
+        if (idx < 0 || c->findText(sim, Qt::MatchContains) < 0)
+            continue;
+        if (c->currentIndex() != idx) {
+            c->setCurrentIndex(idx);
+            Q_EMIT c->activated(idx);
+        }
+        return true;
+    }
+    return false;
+}
+
+void openExample(QMainWindow *win, const QString &relative)
+{
+    const QString base = QDir(workspaceDir()).filePath(QStringLiteral("examples"));
+    const QString path = QDir::cleanPath(base + u'/' + relative);
+    if (!path.startsWith(base + u'/') || !QFileInfo(path).isFile() || !isSchematicLike(path)) {
+        QMessageBox::warning(win, QObject::tr("Open link"),
+                             QObject::tr("This link asks for the example \"%1\", which does not exist.\n\n"
+                                         "File > Examples lists the examples.")
+                                 .arg(relative));
+        return;
+    }
+    if (app::openDocument(path))
+        showStatus(win, QObject::tr("Opened the example %1.").arg(relative), 15000);
+}
+
+// Opens what the page's address asks for (?example=, ?open=, &sim=; see
+// "Links that open a circuit" in web/runtime/qucs-web-files.js). Runs once,
+// when the main window is ready.
+void openFromPageUrl(QMainWindow *win)
+{
+    QJsonObject args;
+    args[QStringLiteral("stagingDir")] = QStringLiteral("/tmp/qucsweb-link");
+    QPointer<QMainWindow> w(win);
+    runJob("fromUrl", args, win, [w](const QJsonObject &r) {
+        if (!w)
+            return;
+        const QString kind = r.value(QStringLiteral("kind")).toString();
+        const QString sim = r.value(QStringLiteral("sim")).toString();
+        if (!sim.isEmpty() && !selectSimulator(w, sim))
+            qWarning("Qucs-S Web: the link asks for simulator %s, which is not available", qPrintable(sim));
+        if (kind == QLatin1String("remote") && r.value(QStringLiteral("ok")).toBool()) {
+            openPicked(w, r);   // same path as File > Open; removes the staging copy
+            return;
+        }
+        QDir(r.value(QStringLiteral("stagingDir")).toString()).removeRecursively();
+        if (!r.value(QStringLiteral("ok")).toBool()) {
+            QMessageBox::warning(w, QObject::tr("Open link"),
+                                 QObject::tr("Could not open the circuit in this link:\n%1")
+                                     .arg(r.value(QStringLiteral("error")).toString()));
+            return;
+        }
+        if (kind == QLatin1String("example"))
+            openExample(w, r.value(QStringLiteral("example")).toString());
+    });
+}
+
 void reportWriteBack(QMainWindow *win, const QString &path, const QJsonObject &r)
 {
     const QString file = QFileInfo(path).fileName();
@@ -521,6 +614,10 @@ void installLocalFiles(QMainWindow *w)
     toComputer->setStatusTip(QObject::tr("Saves the current document and puts a copy on your computer"));
     QObject::connect(toComputer, &QAction::triggered, w, [win] { if (win) saveToComputer(win); });
     fileMenu->insertAction(before, toComputer);
+
+    // A link that opens a circuit (?example=, ?open=): once, after the
+    // window has finished starting.
+    QTimer::singleShot(0, w, [win] { if (win) openFromPageUrl(win); });
 }
 
 } // namespace qucsweb

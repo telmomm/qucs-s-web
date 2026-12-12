@@ -33,8 +33,8 @@ export async function waitForQtIdle(page, { interval = 1_000, timeout = 30_000 }
 // Load the app and wait until Qt is running and settled. Then click once on
 // the status bar (a neutral spot) so Qt activates its window: right after
 // start-up the first click is sometimes consumed by window activation.
-export async function openApp(page) {
-  await page.goto('/qucs-s.html');
+export async function openApp(page, query = '') {
+  await page.goto(`/qucs-s.html${query}`);
   await expect(page.locator('#screen')).toBeVisible({ timeout: 150_000 });
   await waitForQtIdle(page);
   await page.mouse.click(900, 682);

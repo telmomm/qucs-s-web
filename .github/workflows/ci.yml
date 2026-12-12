@@ -25,6 +25,10 @@ jobs:
         run: ./scripts/apply-patches.sh
       - name: Shellcheck
         run: shellcheck -x scripts/*.sh emscripten/*.sh
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Runtime unit tests (no build needed)
+        run: node --test 'tests/runtime/*.test.mjs'
 
   wasm-build:
     if: github.event_name == 'workflow_dispatch' && inputs.wasm_build

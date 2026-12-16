@@ -19,6 +19,9 @@ browser:
   subcircuits. **Select Xyce** in the simulator selector before opening one
   of them, for the same reason.
 
+For a short classroom activity with a prebuilt circuit, see the
+[RC low-pass filter lab](labs/rc-low-pass.md).
+
 ## Where they come from
 - Source: `upstream/qucs_s/examples/ngspice`,
   `upstream/qucs_s/examples/templates_ngspice` and

@@ -30,6 +30,19 @@ jobs:
       - name: Runtime unit tests (no build needed)
         run: node --test 'tests/runtime/*.test.mjs'
 
+  # The documentation site (Read the Docs, docs/conf.py): warnings, broken
+  # cross-references among them, fail the build, as on Read the Docs.
+  docs:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: docs/requirements.txt }
+      - run: pip install -r docs/requirements.txt
+      - name: Build the documentation
+        run: sphinx-build -W --keep-going -b html docs build/docs
+
   wasm-build:
     if: github.event_name == 'workflow_dispatch' && inputs.wasm_build
     needs: checks

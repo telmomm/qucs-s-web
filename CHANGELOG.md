@@ -3,6 +3,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: Se
 
 ## [Unreleased]
 
+### Added
+- **Documentation site for Read the Docs** (`docs/conf.py`,
+  `.readthedocs.yaml`): Sphinx with MyST and the Furo theme, one build per
+  branch and tag. Three parts: a new **user manual** (`docs/user/`) about
+  what is different in the browser (files and storage, simulators, keyboard
+  shortcuts, links, tools, Octave, limits, troubleshooting), the
+  **developer guide** and the **project records**. Documents outside
+  `docs/` (README, CHANGELOG, the engines' READMEs, ...) are included, not
+  copied; their links to source files go to GitHub. CI builds it with
+  warnings as errors.
+
+### Changed
+- `docs/USER_GUIDE.md` moved into the user manual (`docs/user/`); the file
+  remains as a list of the new pages.
+
 ## [0.3.0] - 2026-12-21 (experimental)
 Qucs-S 26.1.1 (`b88d6fe`) + 2 patches, Qt 6.10.3, Emscripten 4.0.7,
 ngspice 47 (+4 patches), Qucsator-RF 1.0.7 (+3 patches), Xyce 7.10.0 with

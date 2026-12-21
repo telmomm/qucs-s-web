@@ -51,7 +51,7 @@ same application** run in a browser tab, instead of writing a new simulator:
   notes: a bundled example
   ([`?example=templates_ngspice/AC_Passive_analysis.sch`](https://telmomm.github.io/qucs-s-web/qucs-s.html?example=templates_ngspice/AC_Passive_analysis.sch))
   or a schematic published on GitHub (`?open=https://github.com/…/circuit.sch`).
-  See [Open a circuit from a link](docs/USER_GUIDE.md#open-a-circuit-from-a-link).
+  See [Open a circuit from a link](docs/user/links.md).
 
 ```mermaid
 flowchart LR
@@ -168,13 +168,17 @@ Full instructions: [docs/BUILDING.md](docs/BUILDING.md).
 
 ## Documentation
 
+The documentation is published at Read the Docs, built from [docs/](docs/):
+a user manual, a developer guide and the project records.
+
+- [docs/user/](docs/user/index.md): **user manual**, what is different in the
+  browser (files, simulators, shortcuts, links, limits)
 - [docs/PROJECT.md](docs/PROJECT.md): master scope and planning document
 - [ROADMAP.md](ROADMAP.md): step-by-step plan with checkboxes
 - [docs/DECISIONS.md](docs/DECISIONS.md): resolved initial questions and remaining open ones
 - [docs/UPSTREAM_AUDIT.md](docs/UPSTREAM_AUDIT.md): what in Qucs-S needs adapting
 - [docs/adr/](docs/adr/): architecture decision records
 - [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md): feature matrix
-- [docs/USER_GUIDE.md](docs/USER_GUIDE.md): using the app (files, Browser menu, limits)
 - [docs/EXAMPLES.md](docs/EXAMPLES.md): the examples shipped in *File > Examples*
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): GitHub Pages and other static hosts
 - [docs/PRIVACY.md](docs/PRIVACY.md): what the published site counts (and what it never sends)

@@ -32,7 +32,7 @@ simulations do not depend on your connection.
 ## Which version am I using?
 
 The version is shown at the bottom left of the page, for example
-*Qucs-S Web 0.3.0*. The bottom right shows the Qucs-S version it is built
+*Qucs-S Web 0.3.1*. The bottom right shows the Qucs-S version it is built
 from. Mention both when you report a problem.
 
 ## Coming from desktop Qucs-S
@@ -46,7 +46,8 @@ in this manual:
 - **Saving** a new document only asks for a name, not for a folder
   ([Saving](files.md#saving)).
 - **Ctrl+W** (wire) and a few other shortcuts are kept by the browser: use
-  **Ctrl+Alt+W**, or full screen in Chrome and Edge
+  **Ctrl+Alt+W** (on a Mac, **Control+W**), or full screen in Chrome and
+  Edge
   ([Keyboard shortcuts](shortcuts.md)).
 - **Tools** (filter synthesis, line calculation, ...) open in windows inside
   the page ([Tools](tools.md)).

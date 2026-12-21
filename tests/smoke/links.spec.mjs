@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Links that open a circuit (docs/USER_GUIDE.md, "Open a circuit from a
-// link"): qucs-s.html?example=... opens a bundled example, with the simulator
+// Links that open a circuit (docs/user/links.md):
+// qucs-s.html?example=... opens a bundled example, with the simulator
 // its folder needs; ?open=https://... fetches a schematic into browser storage
 // and opens it. The proof that the document opened is that Simulate (which
 // acts on the current document) writes its dataset next to it. The query is

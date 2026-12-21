@@ -5,7 +5,8 @@ Drawing schematics, the components and the simulations themselves work as
 in desktop Qucs-S, which has its own documentation:
 [Qucs-S help](https://qucs-s-help.readthedocs.io/).
 
-If you already know Qucs-S, the four things worth reading first are:
+In the app, *Help > Qucs-S Web Manual* opens this manual. If you already
+know Qucs-S, the four things worth reading first are:
 
 1. **[Your files](files.md).** They are kept in the browser's storage, not in
    a temporary folder, and you can bring them in from and out to your

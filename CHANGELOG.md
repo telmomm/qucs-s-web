@@ -3,6 +3,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: Se
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-21 (experimental)
+Same engines and Qt as 0.3.0.
+
+### Fixed
+- **On a Mac, the Control key** gives the shortcuts the browser keeps:
+  Control+W draws a wire, Control+N opens a new document, ... (the menus'
+  "Ctrl+W"). It replaces Cmd+Option+W, which Safari and Edge keep for
+  themselves and which never reached Qucs-S: Option changes the key, and the
+  JavaScript fix for it had no effect, as Qt for WebAssembly ignores keyboard
+  events made in JavaScript. Windows and Linux keep Ctrl+Alt+W. The status
+  bar message in full screen says so.
+
 ### Added
 - **Documentation site for Read the Docs** (`docs/conf.py`,
   `.readthedocs.yaml`): Sphinx with MyST and the Furo theme, one build per
@@ -13,10 +25,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: Se
   `docs/` (README, CHANGELOG, the engines' READMEs, ...) are included, not
   copied; their links to source files go to GitHub. CI builds it with
   warnings as errors.
+  Published at <https://qucs-s-web.readthedocs.io/>.
+- **Links to the documentation:** *Help > Qucs-S Web Manual* at the top of
+  the app's Help menu (upstream's Qucs-S help stays below it), a
+  *Documentation* link in the app's footer, and the README and the landing
+  page point to Read the Docs.
 
 ### Changed
 - `docs/USER_GUIDE.md` moved into the user manual (`docs/user/`); the file
   remains as a list of the new pages.
+- ROADMAP: Phase 8 and milestone M9 are done (published on GitHub Pages
+  since 2026-11-28; releases 0.2.0, 0.3.0 and 0.3.1).
+
+### Removed
+- `adapters/browser/qucs_web_version.cpp`: an unused version string stuck
+  at 0.1.0 (the version shown comes from `CMakeLists.txt`).
 
 ## [0.3.0] - 2026-12-21 (experimental)
 Qucs-S 26.1.1 (`b88d6fe`) + 2 patches, Qt 6.10.3, Emscripten 4.0.7,

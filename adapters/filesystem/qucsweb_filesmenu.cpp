@@ -2,6 +2,7 @@
 #include "qucsweb_filesmenu.h"
 #include "qucsweb_localfiles.h"
 #include "qucsweb_savename.h"
+#include "browser/qucsweb_help.h"
 #include "browser/qucsweb_shortcuts.h"
 #include "browser/qucsweb_session.h"
 #include "browser/qucsweb_unavailable.h"
@@ -233,6 +234,7 @@ void installBrowserFilesMenuWhenReady()
                 installSessionGuards(mw);
                 installSaveNamePrompt(mw);
                 installBrowserShortcuts(mw);
+                installHelpLinks(mw);
                 timer->deleteLater();
                 return;
             }

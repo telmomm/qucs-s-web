@@ -9,11 +9,12 @@
 </p>
 
 <p align="center">
-  <a href="https://telmomm.github.io/qucs-s-web/?ref=github"><strong>▶ Try it now: telmomm.github.io/qucs-s-web</strong></a>
+  <a href="https://telmomm.github.io/qucs-s-web/?ref=github"><strong>▶ Try it now: telmomm.github.io/qucs-s-web</strong></a><br>
+  <a href="https://qucs-s-web.readthedocs.io/en/latest/"><strong>📖 Documentation: qucs-s-web.readthedocs.io</strong></a>
 </p>
 
 <p align="center">
-  <em>Beta · runs in Chrome, Edge and Firefox on desktop · <a href="docs/COMPATIBILITY.md">known limits</a></em>
+  <em>Beta · runs in Chrome, Edge and Firefox on desktop · <a href="https://qucs-s-web.readthedocs.io/en/latest/user/limitations.html">known limits</a></em>
 </p>
 
 <p align="center">
@@ -77,7 +78,7 @@ flowchart LR
 
 ## Status
 
-**Version 0.3.0 released; milestones M1–M4 and M8 reached.** The original
+**Version 0.3.1 released; milestones M1–M4 and M8 reached.** The original
 Qucs-S 26.1.1 GUI compiles to WebAssembly and runs in Chromium-based browsers
 and Firefox. What works today:
 
@@ -168,11 +169,15 @@ Full instructions: [docs/BUILDING.md](docs/BUILDING.md).
 
 ## Documentation
 
-The documentation is published at Read the Docs, built from [docs/](docs/):
-a user manual, a developer guide and the project records.
+**Read it at [qucs-s-web.readthedocs.io](https://qucs-s-web.readthedocs.io/en/latest/)**: a user manual, a
+developer guide and the project records, one version per release. It is
+built from [docs/](docs/) with Sphinx (`docs/conf.py`); the same files read
+well on GitHub:
 
-- [docs/user/](docs/user/index.md): **user manual**, what is different in the
-  browser (files, simulators, shortcuts, links, limits)
+- [User manual](https://qucs-s-web.readthedocs.io/en/latest/user/index.html) ([docs/user/](docs/user/index.md)): what
+  is different in the browser (files, simulators, shortcuts, links, limits)
+- [Developer guide](https://qucs-s-web.readthedocs.io/en/latest/developer/index.html): building, adapters, engines
+  and tests
 - [docs/PROJECT.md](docs/PROJECT.md): master scope and planning document
 - [ROADMAP.md](ROADMAP.md): step-by-step plan with checkboxes
 - [docs/DECISIONS.md](docs/DECISIONS.md): resolved initial questions and remaining open ones

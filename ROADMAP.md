@@ -154,16 +154,16 @@ must not block the editor milestones.
 - [x] Engine sandboxing: `shell` patched out, `system()`/`popen()` replaced at link time, fresh instance per run (ngspice-wasm tests)
 - [x] Failure recovery: Stop in the Qucs-S dialog cancels the engine run (`simulation-seam.spec.mjs`). An engine crash maps to QProcess CrashExit. A missing engine gives a clear FailedToStart message
 
-## Phase 8: Release & maintenance (WP8) → **M8, M9**: *done locally 2026-11-28; publication pending*
+## Phase 8: Release & maintenance (WP8) → **M8, M9**: *done 2026-11-28 (published on GitHub Pages)*
 
 - [x] Full CI: `pages.yml` runs fetch → patch → Docker build → Chromium smoke tests → publish with licence bundle and BUILD-INFO. `ci.yml` checks patches/shellcheck on every push
-- [~] Deploy the build to GitHub Pages from GitHub Actions (ADR-0015): `.github/workflows/pages.yml` written. Needs Settings > Pages > Source = GitHub Actions, then a first run
+- [x] Deploy the build to GitHub Pages from GitHub Actions (ADR-0015): `.github/workflows/pages.yml`, live at <https://telmomm.github.io/qucs-s-web/> since 2026-11-28
 - [x] README captures regenerated from the build (`docs-screenshots.spec.mjs`, `CAPTURE_DOCS=1`)
 - [x] Rehearse an upstream bump with `scripts/update-upstream.sh` (M8): 26.1.1 → `current` (+251 commits). Patches apply, build OK, the tests caught a toolbar change (docs/UPSTREAM_SYNC.md)
 - [x] Licence review: `THIRD_PARTY_LICENSES.txt` is generated from Qt's SPDX SBOMs and `LICENSES/` (66 components, 28 licences). Binary is GPL-3.0 (Qt WASM plugin is GPL-3.0-only; FTL chosen for FreeType). ngspice is added in Phase 5
-- [x] User docs (`docs/USER_GUIDE.md`), deployment guide (`docs/DEPLOYMENT.md`); examples are the reference projects in `tests/projects/`
+- [x] User docs (the user manual in `docs/user/`, built with the developer guide and project records for Read the Docs: `docs/conf.py`), deployment guide (`docs/DEPLOYMENT.md`); examples are the reference projects in `tests/projects/`
 - [x] Demo examples: File > Examples shows 106 upstream ngspice examples screened against ngspice-wasm (`docs/EXAMPLES.md`)
-- [x] Release `v0.1.0` tagged (2026-11-28). Full suite on the Docker artefacts: 27 passed, 15 skipped. **M9 completes once it is pushed and the Pages deployment is live**
+- [x] Release `v0.1.0` tagged (2026-11-28). Full suite on the Docker artefacts: 27 passed, 15 skipped. Later releases: 0.2.0 (2026-11-28), `v0.3.0` and `v0.3.1` (2026-12-21); see CHANGELOG.md
 - [ ] *Deferred, not blocking any milestone:* split `ngspice-wasm/` into its own repository (ADR-0008). Done only once it has users outside Qucs-S Web; until then it stays here on purpose. It already has no build coupling, its own lock, tests and docs, so the split is a mechanical move. `simulation-backend/` is dropped (ADR-0015)
 
 ---
@@ -180,4 +180,4 @@ must not block the editor milestones.
 | M6 | ~~Remote results shown in Qucs-S~~ | 4 | dropped (ADR-0015) |
 | M7 | ~~Backend runs several isolated jobs~~ | 6 | dropped (ADR-0015) |
 | M8 | Reproducible upstream update | 8 | ☑ 2026-11-28 (rehearsal on `current`) |
-| M9 | First public documented release | 8 | ◐ v0.1.0 tagged; publication pending (push + Pages) |
+| M9 | First public documented release | 8 | ☑ 2026-11-28 (GitHub Pages) |

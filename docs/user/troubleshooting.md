@@ -21,8 +21,8 @@ on your computer ([Back up your work](files.md#back-up-your-work)).
 
 ## Ctrl+W closes the tab
 
-The browser keeps Ctrl+W for itself. Use **Ctrl+Alt+W** (Cmd+Option+W on
-macOS), or *View > Full Screen with Desktop Shortcuts* in Chrome and Edge.
+The browser keeps Ctrl+W for itself. Use **Ctrl+Alt+W**, or on a Mac
+**Control+W** (the Control key, not Cmd), or *View > Full Screen with Desktop Shortcuts* in Chrome and Edge.
 See [Keyboard shortcuts](shortcuts.md).
 
 ## A tool window disappeared

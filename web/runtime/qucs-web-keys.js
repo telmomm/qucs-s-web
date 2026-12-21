@@ -1,46 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// Keyboard and clipboard fixes for Qucs-S Web (see
-// adapters/browser/qucsweb_shortcuts.cpp).
+// Clipboard fix for Qt for WebAssembly (see
+// adapters/browser/qucsweb_shortcuts.cpp, which also handles the shortcuts
+// the browser keeps for itself, such as Ctrl+W).
 //
-// The browser keeps some Qucs-S shortcuts for itself (Ctrl+W closes the tab),
-// so the adapters give those commands a second shortcut with Alt added:
-// Ctrl+Alt+W, which on a Mac is Cmd+Option+W. Qt for WebAssembly takes the
-// key from KeyboardEvent.key, and on a Mac Option changes it ("∑" instead of
-// "w"), so Qt would never see Cmd+Option+W. With Cmd held a key never types
-// text, so for Cmd+Option+<letter or digit> this script hands Qt the plain
-// key, taken from KeyboardEvent.code.
-//
-// Elsewhere nothing changes: on Windows and Linux Ctrl+Alt is also AltGr,
-// which types characters such as "@" on many keyboard layouts.
+// Keys cannot be fixed here: Qt for WebAssembly ignores keyboard events made
+// in JavaScript, so the shortcut fixes are done inside Qt.
 //
 // Loaded as an ES module by the HTML shell. Never blocks start-up.
-
-const isMac = /Mac/.test(navigator.platform || navigator.userAgentData?.platform || '');
-
-function plainKey(event) {
-  const m = /^(?:Key([A-Z])|Digit([0-9]))$/.exec(event.code || '');
-  if (!m) return null;
-  return m[1] ? (event.shiftKey ? m[1] : m[1].toLowerCase()) : m[2];
-}
-
-function fixOptionKey(event) {
-  if (!event.isTrusted || !event.metaKey || !event.altKey) return;
-  const key = plainKey(event);
-  if (!key || event.key === key) return;
-  event.preventDefault();
-  event.stopImmediatePropagation();
-  event.target.dispatchEvent(new KeyboardEvent(event.type, {
-    key, code: event.code, location: event.location, repeat: event.repeat,
-    ctrlKey: event.ctrlKey, altKey: event.altKey, shiftKey: event.shiftKey, metaKey: event.metaKey,
-    bubbles: true, cancelable: true, composed: true,
-  }));
-}
-
-if (isMac) {
-  window.addEventListener('keydown', fixOptionKey, true);
-  window.addEventListener('keyup', fixOptionKey, true);
-}
 
 // Ctrl+V (Cmd+V) outside Chromium.
 //

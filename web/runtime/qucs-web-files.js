@@ -105,7 +105,7 @@ function pickWithInput(accept) {
 }
 
 // ---------------------------------------------------------------------------
-// Links that open a circuit (docs/USER_GUIDE.md, "Open a circuit from a link"):
+// Links that open a circuit (docs/user/links.md):
 //
 //   qucs-s.html?example=ngspice/RC_filter.sch       a bundled example
 //   qucs-s.html?open=https://.../circuit.sch        a .sch, .dpl or .zip on the web

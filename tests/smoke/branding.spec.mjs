@@ -15,6 +15,7 @@ test('branded shell: header, footer, notices and linked files', async ({ page, r
   const footer = page.locator('#qsw-footer');
   await expect(footer.locator('a', { hasText: 'telmomm' })).toHaveAttribute('href', 'https://github.com/telmomm');
   await expect(footer.locator('a', { hasText: 'Source code on GitHub' })).toHaveAttribute('href', 'https://github.com/telmomm/qucs-s-web');
+  await expect(footer.locator('a', { hasText: 'Documentation' })).toHaveAttribute('href', 'https://qucs-s-web.readthedocs.io/en/latest/');
   await expect(footer).toContainText('not affiliated');
 
   await expect(page.locator('.notice')).toContainText('not affiliated with or endorsed by the Qucs-S developers');
@@ -31,7 +32,7 @@ test('landing page: links to the app, the docs and the repository', async ({ pag
   const launch = page.locator('a.btn.primary', { hasText: 'Launch Qucs-S Web' });
   await expect(launch).toHaveCount(2);
   await expect(launch.first()).toHaveAttribute('href', 'qucs-s.html');
-  await expect(page.locator('a', { hasText: 'User guide' })).toHaveAttribute('href', /docs\/USER_GUIDE\.md$/);
+  await expect(page.getByRole('link', { name: 'User manual', exact: true })).toHaveAttribute('href', 'https://qucs-s-web.readthedocs.io/en/latest/user/index.html');
   await expect(page.locator('footer')).toContainText('not affiliated');
 
   // Every same-site file the landing page uses is served (BUILD-INFO.txt is

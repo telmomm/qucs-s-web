@@ -1,7 +1,7 @@
 # Qucs-S Web user guide
 
-The user guide is now the **user manual** in [docs/user/](user/index.md),
-also published at Read the Docs. Its pages:
+The user guide is now the **user manual**, published at
+<https://qucs-s-web.readthedocs.io/en/latest/user/index.html> and kept in [docs/user/](user/index.md). Its pages:
 
 - [Getting started](user/getting-started.md)
 - [Your files](user/files.md): where files are kept, saving, backups

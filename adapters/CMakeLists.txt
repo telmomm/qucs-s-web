@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Qucs-S Web adapters, linked into qucs-s.
 set(QUCS_WEB_ADAPTER_SOURCES
-  browser/qucs_web_version.cpp
   filesystem/qucsweb_zip.h
   filesystem/qucsweb_zip.cpp
 )
@@ -19,6 +18,8 @@ if(EMSCRIPTEN)
     browser/qucsweb_session.cpp
     browser/qucsweb_shortcuts.h
     browser/qucsweb_shortcuts.cpp
+    browser/qucsweb_help.h
+    browser/qucsweb_help.cpp
     filesystem/qucsweb_filesmenu.h
     filesystem/qucsweb_filesmenu.cpp
     filesystem/qucsweb_localfiles.h

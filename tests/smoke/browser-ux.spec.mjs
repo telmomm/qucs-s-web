@@ -4,8 +4,8 @@
 //     (adapters/filesystem/qucsweb_savename.cpp);
 //   - Tools menu windows stay above the main window, and opening a tool that
 //     is already open brings it to the front (adapters/tools/);
-//   - browser-reserved shortcuts get a Ctrl+Alt alternative
-//     (adapters/browser/qucsweb_shortcuts.cpp);
+//   - browser-reserved shortcuts get a Ctrl+Alt alternative, or on a Mac
+//     answer to the Control key (adapters/browser/qucsweb_shortcuts.cpp);
 //   - Ctrl+C / Ctrl+V copy and paste a selection in the schematic.
 import { test, expect } from '@playwright/test';
 import { UI, clickUntilChanged, openApp, pointerTypeShim, stepper, waitForQtIdle } from './helpers.mjs';
@@ -74,15 +74,31 @@ test('A tool window stays above the schematic, and reopening it raises it', asyn
   expect(logs.filter((l) => l.includes('tool filter opened'))).toHaveLength(1);
 });
 
+const onMac = (page) => page.evaluate(() => /Mac/.test(navigator.platform));
+
 test('Browser-reserved shortcuts get a Ctrl+Alt alternative (Ctrl+Alt+W draws a wire)', async ({ page }, testInfo) => {
   const { step, logs } = await start(page, testInfo);
+  test.skip(await onMac(page), 'on a Mac the Control key is used instead');
   const line = logs.find((l) => l.includes('browser-safe shortcuts'));
   expect(line).toBeTruthy();
   expect(line).toMatch(/W → .*Alt.*W/);
   const wireButton = { x: UI.wire - 15, y: UI.toolbarY - 15, width: 30, height: 30 };
   await step('00-focus', () => page.mouse.click(1000, 600));
   const before = await page.screenshot({ clip: wireButton });
-  await step('01-ctrl-alt-w', () => page.keyboard.press('ControlOrMeta+Alt+KeyW'));
+  await step('01-ctrl-alt-w', () => page.keyboard.press('Control+Alt+KeyW'));
+  expect((await page.screenshot({ clip: wireButton })).equals(before)).toBe(false);   // wire mode on
+  await step('02-escape', () => page.keyboard.press('Escape'));
+});
+
+test('On a Mac, Control+W draws a wire (the browser keeps Cmd+W and Cmd+Option+W)', async ({ page }, testInfo) => {
+  const { step, logs } = await start(page, testInfo);
+  test.skip(!(await onMac(page)), 'macOS only');
+  expect(logs.some((l) => l.includes('browser-safe shortcuts: the Control key'))).toBe(true);
+  const wireButton = { x: UI.wire - 15, y: UI.toolbarY - 15, width: 30, height: 30 };
+  await step('00-focus', () => page.mouse.click(1000, 600));
+  const before = await page.screenshot({ clip: wireButton });
+  // Playwright's "Control" is the physical Control key, also on a Mac.
+  await step('01-control-w', () => page.keyboard.press('Control+KeyW'));
   expect((await page.screenshot({ clip: wireButton })).equals(before)).toBe(false);   // wire mode on
   await step('02-escape', () => page.keyboard.press('Escape'));
 });
@@ -116,4 +132,16 @@ test.describe('clipboard', () => {
     await waitForQtIdle(page);
     expect((await page.screenshot({ clip: COPY })).equals(before), 'a copy of R1 was placed').toBe(false);
   });
+});
+
+test('Help > Qucs-S Web Manual opens the documentation in a new tab', async ({ page, context }, testInfo) => {
+  const { step } = await start(page, testInfo);
+  await step('01-help-menu', () => clickUntilChanged(page, UI.menu.help, 51, { x: 600, y: 60, width: 400, height: 120 }));
+  // The first entry of the Help menu.
+  const [tab] = await Promise.all([
+    context.waitForEvent('page'),
+    page.mouse.click(UI.menu.help + 60, 77),
+  ]);
+  expect(tab.url()).toMatch(/^https:\/\/qucs-s-web\.readthedocs\.io\/en\/latest\/?/);
+  await tab.close();
 });

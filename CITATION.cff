@@ -8,7 +8,7 @@ abstract: >-
   machine; the application is a set of static files.
 type: software
 license: GPL-3.0-or-later
-version: 0.3.0
+version: 0.3.1
 date-released: 2026-12-21
 repository-code: "https://github.com/telmomm/qucs-s-web"
 url: "https://telmomm.github.io/qucs-s-web/"

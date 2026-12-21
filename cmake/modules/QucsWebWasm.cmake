@@ -116,7 +116,7 @@ function(qucs_web_install_web_files target)
   configure_file("${CMAKE_SOURCE_DIR}/web/runtime/qucs-web-files.js" "${out}/qucs-web-files.js" COPYONLY)
   # Unsaved-changes warning and persistent storage request.
   configure_file("${CMAKE_SOURCE_DIR}/web/runtime/qucs-web-session.js" "${out}/qucs-web-session.js" COPYONLY)
-  # Cmd+Option shortcuts on a Mac (adapters/browser/qucsweb_shortcuts.cpp).
+  # Ctrl+V outside Chromium (adapters/browser/qucsweb_shortcuts.cpp).
   configure_file("${CMAKE_SOURCE_DIR}/web/runtime/qucs-web-keys.js" "${out}/qucs-web-keys.js" COPYONLY)
   # View > Octave Window bridge; octave-wasm itself is loaded on first use.
   configure_file("${CMAKE_SOURCE_DIR}/web/runtime/qucs-web-octave.js" "${out}/qucs-web-octave.js" COPYONLY)

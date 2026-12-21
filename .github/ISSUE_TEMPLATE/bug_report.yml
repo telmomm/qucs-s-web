@@ -40,7 +40,7 @@ body:
     id: version
     attributes:
       label: Qucs-S Web version
-      description: Shown at the bottom of the page (for example "Qucs-S Web 0.2.0").
+      description: Shown at the bottom of the page (for example "Qucs-S Web 0.3.1").
   - type: textarea
     id: console
     attributes:

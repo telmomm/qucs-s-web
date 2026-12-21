@@ -236,31 +236,32 @@
             <tr><td>Safari, phones and small screens</td><td>Not validated or not supported</td></tr>
           </tbody>
         </table>
-        <p class="note">Details in the <a href="https://github.com/telmomm/qucs-s-web/blob/main/docs/COMPATIBILITY.md">compatibility matrix</a>.</p>
+        <p class="note">Details in the <a href="https://qucs-s-web.readthedocs.io/en/latest/user/limitations.html">user manual</a> and the <a href="https://qucs-s-web.readthedocs.io/en/latest/COMPATIBILITY.html">compatibility matrix</a>.</p>
       </div>
     </section>
 
     <section id="docs">
       <div class="wrap">
         <h2>Documentation and links</h2>
-        <p class="lead">The documentation lives in the GitHub repository.</p>
+        <p class="lead">The documentation is published at <a href="https://qucs-s-web.readthedocs.io/en/latest/">qucs-s-web.readthedocs.io</a>: a user manual, a developer guide and the project records.</p>
         <div class="cols">
           <div>
             <h3>Using the app</h3>
             <ul class="links">
-              <li><a href="https://github.com/telmomm/qucs-s-web/blob/main/docs/USER_GUIDE.md">User guide</a><small>Files, browser storage, simulators and limits</small></li>
-              <li><a href="https://github.com/telmomm/qucs-s-web/blob/main/docs/EXAMPLES.md">Examples</a><small>The circuits in File &gt; Examples</small></li>
-              <li><a href="https://github.com/telmomm/qucs-s-web/blob/main/docs/COMPATIBILITY.md">Compatibility</a><small>What works compared with desktop Qucs-S</small></li>
-              <li><a href="https://github.com/telmomm/qucs-s-web/blob/main/CHANGELOG.md">Changelog</a><small>What changed in each version</small></li>
+              <li><a href="https://qucs-s-web.readthedocs.io/en/latest/user/index.html">User manual</a><small>Files, browser storage, simulators, shortcuts and limits</small></li>
+              <li><a href="https://qucs-s-web.readthedocs.io/en/latest/user/examples.html">Examples</a><small>The circuits in File &gt; Examples</small></li>
+              <li><a href="https://qucs-s-web.readthedocs.io/en/latest/user/limitations.html">Limits</a><small>What desktop Qucs-S does that the browser cannot</small></li>
+              <li><a href="https://qucs-s-web.readthedocs.io/en/latest/user/whats-new.html">What's new</a><small>The changes in each version</small></li>
             </ul>
           </div>
           <div>
             <h3>Project and development</h3>
             <ul class="links">
               <li><a href="https://github.com/telmomm/qucs-s-web">Source code on GitHub</a><small>Repository, issues and releases</small></li>
-              <li><a href="https://github.com/telmomm/qucs-s-web/blob/main/ROADMAP.md">Roadmap</a><small>Phases, milestones and next steps</small></li>
-              <li><a href="https://github.com/telmomm/qucs-s-web/blob/main/docs/BUILDING.md">Building</a><small>Reproducible Docker build and local setup</small></li>
-              <li><a href="https://github.com/telmomm/qucs-s-web/blob/main/docs/TECHNICAL_DESIGN.md">Technical design</a><small>Architecture, adapters and <a href="https://github.com/telmomm/qucs-s-web/tree/main/docs/adr">ADRs</a></small></li>
+              <li><a href="https://qucs-s-web.readthedocs.io/en/latest/developer/index.html">Developer guide</a><small>Architecture, building, adapters, engines and tests</small></li>
+              <li><a href="https://qucs-s-web.readthedocs.io/en/latest/_repo/roadmap.html">Roadmap</a><small>Phases, milestones and next steps</small></li>
+              <li><a href="https://qucs-s-web.readthedocs.io/en/latest/BUILDING.html">Building</a><small>Reproducible Docker build and local setup</small></li>
+              <li><a href="https://qucs-s-web.readthedocs.io/en/latest/adr/README.html">Design decisions</a><small>Architecture decision records (ADRs)</small></li>
               <li><a href="https://github.com/telmomm/qucs-s-web/issues">Report a problem</a><small>Bugs and feature requests</small></li>
             </ul>
           </div>

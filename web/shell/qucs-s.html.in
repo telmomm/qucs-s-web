@@ -133,7 +133,7 @@
     <footer id="qsw-footer">
       <span class="left">
         Qucs-S&nbsp;Web&nbsp;@QUCS_WEB_VERSION@<span class="sep">|</span>Developed by
-        <a href="https://github.com/telmomm">telmomm</a><span class="sep">|</span><a href="https://github.com/telmomm/qucs-s-web">Source code on GitHub</a>
+        <a href="https://github.com/telmomm">telmomm</a><span class="sep">|</span><a href="https://qucs-s-web.readthedocs.io/en/latest/" target="_blank" rel="noopener">Documentation</a><span class="sep">|</span><a href="https://github.com/telmomm/qucs-s-web">Source code on GitHub</a>
       </span>
       <span class="right">
         <a href="LICENSE.txt">GPL-3.0-or-later</a><span class="sep">|</span><a href="THIRD_PARTY_LICENSES.txt">Third-party licences</a><span class="sep">|</span>Based on

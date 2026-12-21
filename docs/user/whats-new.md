@@ -3,6 +3,14 @@
 The highlights for users of each release. Every change, with technical
 details, is in the [change log](../../CHANGELOG.md).
 
+## 0.3.1 (December 2026)
+
+- **On a Mac, the Control key** gives the shortcuts the browser keeps:
+  **Control+W** draws a wire, Control+N opens a new document, and so on
+  ([Keyboard shortcuts](shortcuts.md)). Cmd+Option+W, suggested in 0.3.0,
+  is kept by Safari and Edge.
+- This user manual.
+
 ## 0.3.0 (December 2026)
 
 - **Xyce** runs in the browser, as a third simulator next to ngspice and

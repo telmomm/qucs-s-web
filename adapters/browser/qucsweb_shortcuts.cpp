@@ -10,11 +10,13 @@
 #include <QtCore/QTimer>
 #include <QtGui/QAction>
 #include <QtGui/QClipboard>
+#include <QtGui/QKeyEvent>
 #include <QtGui/QKeySequence>
 #include <QtGui/private/qguiapplication_p.h>
 #include <QtGui/qpa/qplatformclipboard.h>
 #include <QtGui/qpa/qplatformintegration.h>
 #include <QtGui/qpa/qwindowsysteminterface.h>
+#include <QtWidgets/QApplication>
 #include <QtWidgets/QMainWindow>
 #include <QtWidgets/QMenu>
 #include <QtWidgets/QMenuBar>
@@ -48,6 +50,11 @@ EM_JS(void, qucsweb_fullscreen_leave, (), {
 
 EM_JS(int, qucsweb_fullscreen_active, (), {
     return document.fullscreenElement ? 1 : 0;
+});
+
+EM_JS(int, qucsweb_is_mac, (), {
+    const p = navigator.platform || (navigator.userAgentData && navigator.userAgentData.platform) || "";
+    return /Mac/.test(p) ? 1 : 0;
 });
 
 // Text of a Ctrl+V that web/runtime/qucs-web-keys.js took from the browser
@@ -97,8 +104,9 @@ QKeySequence withAlt(const QKeySequence &key)
     return QKeySequence(QKeyCombination(c.keyboardModifiers() | Qt::AltModifier, c.key()));
 }
 
-// Every action of the main window whose (first) shortcut the browser keeps
-// gets the same shortcut with Alt added, first so the menus show it.
+// Windows and Linux: every action of the main window whose (first) shortcut
+// the browser keeps gets the same shortcut with Alt added, first so the menus
+// show it. Not on a Mac (see MacControlKeys).
 QStringList addAlternatives(QMainWindow *w)
 {
     QStringList added;
@@ -124,6 +132,37 @@ QStringList addAlternatives(QMainWindow *w)
     }
     return added;
 }
+
+// On a Mac, Qt for WebAssembly reads Cmd as Ctrl and the Control key as Meta.
+// Browsers keep Cmd+W, Cmd+N, ... and Cmd+Option+W too (Safari and Edge close
+// tabs with it), and Option changes the key ("∑" for W), but they leave
+// Control+W, Control+N, ... to the page. So for the shortcuts the browser
+// keeps, Control+<key> (Meta for Qt) is turned into Qt's Ctrl+<key>: Control+W
+// draws a wire, which is also what the menus show ("Ctrl+W"), and what
+// desktop Qucs-S users on Windows and Linux press. The key is sent again
+// through Qt's window system interface, as the paste bridge does: Qt for
+// WebAssembly ignores keyboard events made in JavaScript.
+class MacControlKeys : public QObject
+{
+public:
+    using QObject::QObject;
+
+protected:
+    bool eventFilter(QObject *, QEvent *event) override
+    {
+        if (event->type() != QEvent::KeyPress && event->type() != QEvent::KeyRelease)
+            return false;
+        auto *k = static_cast<QKeyEvent *>(event);
+        const Qt::KeyboardModifiers mods = k->modifiers() & ~Qt::KeypadModifier;
+        if (!(mods & Qt::MetaModifier) || (mods & (Qt::ControlModifier | Qt::AltModifier)))
+            return false;
+        const Qt::KeyboardModifiers asCtrl = (mods & ~Qt::MetaModifier) | Qt::ControlModifier;
+        if (!isReserved(QKeySequence(QKeyCombination(asCtrl, Qt::Key(k->key())))))
+            return false;
+        QWindowSystemInterface::handleKeyEvent(nullptr, k->type(), k->key(), asCtrl, k->text());
+        return true;
+    }
+};
 
 QMenu *menuNamed(QMainWindow *w, const QString &name)
 {
@@ -162,7 +201,8 @@ void addFullScreenAction(QMainWindow *w)
         else if (mode == 2)
             win->statusBar()->showMessage(
                 QObject::tr("Full screen. This browser still keeps Ctrl+W, Ctrl+N, ... for itself: "
-                            "use Ctrl+Alt+W, Ctrl+Alt+N, ... (Chrome and Edge pass them to Qucs-S)."),
+                            "use Ctrl+Alt+W, Ctrl+Alt+N, ... (on a Mac, the Control key: "
+                            "Control+W, Control+N, ...)."),
                 15000);
         else
             full->setChecked(false);
@@ -232,8 +272,13 @@ void installBrowserShortcuts(QMainWindow *w)
     if (!w || w->property("qucsweb_shortcuts_installed").toBool())
         return;
     w->setProperty("qucsweb_shortcuts_installed", true);
-    const QStringList added = addAlternatives(w);
-    qInfo("Qucs-S Web: browser-safe shortcuts: %s", qPrintable(added.join(QStringLiteral(", "))));
+    if (qucsweb_is_mac()) {
+        qApp->installEventFilter(new MacControlKeys(w));
+        qInfo("Qucs-S Web: browser-safe shortcuts: the Control key (Control+W, Control+N, ...)");
+    } else {
+        const QStringList added = addAlternatives(w);
+        qInfo("Qucs-S Web: browser-safe shortcuts: %s", qPrintable(added.join(QStringLiteral(", "))));
+    }
     addFullScreenAction(w);
     installPasteBridge(w);
 }

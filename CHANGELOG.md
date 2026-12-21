@@ -3,30 +3,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: Se
 
 ## [Unreleased]
 
-### Changed
-- **Saving asks only for a name.** Saving a document that has no file name
-  yet (Save, Save as, closing or simulating it) no longer opens a file dialog
-  on the virtual file system (`/home/web_user/QucsWorkspace`): a small prompt
-  asks for the name, and the document is saved in the open project or in
-  `QucsWorkspace`. *Open from browser storage* starts in `QucsWorkspace`.
-- **Tool windows stay above the schematic** (Tools menu): clicking the
-  schematic no longer hides them behind the main window, and choosing a tool
-  that is already open brings it to the front instead of opening a hidden
-  second copy.
-- Download sizes shown on the landing page, the loading screen and in the
-  user guide match what GitHub Pages actually serves (about 12 MB for the app;
-  simulators and Octave on first use).
-
-### Fixed
-- Ctrl+V (Cmd+V) pastes in Firefox and Safari, also what a tool such as
-  filter synthesis put on the clipboard: Qt 6.10 never received the
-  browser's paste event there.
+## [0.3.0] - 2026-12-21 (experimental)
+Qucs-S 26.1.1 (`b88d6fe`) + 2 patches, Qt 6.10.3, Emscripten 4.0.7,
+ngspice 47 (+4 patches), Qucsator-RF 1.0.7 (+3 patches), Xyce 7.10.0 with
+Trilinos 14.4.0 (+3 patches), GNU Octave 10.3.0 (emscripten-forge).
 
 ### Added
-- **Shortcuts the browser keeps for itself** (Ctrl+W closes the tab, Ctrl+N,
-  Ctrl+PgUp/PgDn, ...) also answer with Alt added: Ctrl+Alt+W draws a wire
-  (Cmd+Option+W on macOS). *View > Full Screen with Desktop Shortcuts* (F11)
-  lets Chrome and Edge pass the desktop shortcuts themselves to Qucs-S.
 - **Xyce runs in the browser** (`xyce-wasm/`, ADR-0016): Xyce 7.10.0
   (serial), Trilinos 14.4.0, SuiteSparse AMD and CLAPACK compiled to
   WebAssembly with native exceptions. Select *Xyce* in the simulator
@@ -36,8 +18,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: Se
   Xyce simulation starts. Output files match a native Xyce built from the
   same sources. Parallel Xyce (MPI) is refused with an explanation; Xyce
   plugins (Verilog-A) are not available.
-- File > Examples includes the upstream Xyce examples that run with
-  xyce-wasm (32 schematics, 27 demos).
 - **GNU Octave runs in the browser** (`octave-wasm/`): *View > Octave Window*
   opens the upstream Octave dock on GNU Octave 10.3.0 (the emscripten-forge
   WebAssembly build, pinned by SHA-256, plus a small driver compiled here).
@@ -47,11 +27,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: Se
   browser storage (`QucsWorkspace`) and files it writes come back. It is
   downloaded (about 24 MB compressed) only when the window is first opened.
   No plotting, FFTW or Octave Forge packages.
-- The QProcess facade forwards `write()` to a launcher's input handler
-  (interactive programs; ADR-0014).
-- Landing page at the site root (`web/landing/`): what works, getting started,
-  screenshots, current limits and links to the documentation. The app moves
-  to `qucs-s.html`, and its header logo links back to the landing page.
 - **XSPICE in the browser:** ngspice-wasm is built with XSPICE, and the
   seven standard code model libraries (`spice2poly`, `digital`, `analog`,
   `xtradev`, `xtraevt`, `table`, `tlines`) are linked into `ngspice.wasm`
@@ -62,38 +37,73 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: Se
   gzipped) and is still loaded only when a simulation starts.
   Other `.cm` libraries cannot be loaded at run time; `codemodel` reports
   that with the list of built-in libraries.
-- File > Examples now includes the digital flip-flop example, the 555
-  timer, the Gilbert mixer and the five op-amp templates (114 schematics,
-  104 demos).
-- File > Examples also includes the upstream **Qucsator examples** that run
-  with qucsator-wasm: 76 schematics in `examples/qucsator`, 67 of them demos
-  (S-parameters, AC, DC, transient, harmonic balance, noise). Select
-  Qucsator before opening them. Screened with
-  `scripts/screen-examples.mjs --qucsator` (docs/EXAMPLES.md).
+- **Open a circuit from a link:** `qucs-s.html?example=<path>` opens a
+  bundled example and selects the simulator it needs; `?open=<https URL>`
+  downloads a `.sch`, `.dpl` or project `.zip` (GitHub blob links become raw
+  links; 10 MB limit); `&sim=` selects ngspice, qucsator or xyce. For lab
+  sheets, books and issue reports (docs/USER_GUIDE.md).
+- **Shortcuts the browser keeps for itself** (Ctrl+W closes the tab, Ctrl+N,
+  Ctrl+PgUp/PgDn, ...) also answer with Alt added: Ctrl+Alt+W draws a wire
+  (Cmd+Option+W on macOS). *View > Full Screen with Desktop Shortcuts* (F11)
+  lets Chrome and Edge pass the desktop shortcuts themselves to Qucs-S.
 - **Tools > Data files converter** works: qucsator-wasm also builds
   Qucsator-RF's converter `qucsconv_rf` (`qucsconv.wasm`, 0.36 MB, loaded on
   first use; qucsator-wasm patch 0003), for SPICE, Touchstone, CSV, CITI,
   ZVR, MDL and Qucs datasets in browser storage.
+- File > Examples: the upstream **Qucsator examples** that run with
+  qucsator-wasm (76 schematics in `examples/qucsator`, 67 of them demos;
+  select Qucsator before opening them), the **Xyce examples** that run with
+  xyce-wasm (32 schematics, 27 demos), and the digital flip-flop example, the
+  555 timer, the Gilbert mixer and the five op-amp templates (114 schematics,
+  104 demos). Screened with `scripts/screen-examples.mjs` (docs/EXAMPLES.md).
+- Landing page at the site root (`web/landing/`): what works, getting started,
+  screenshots, current limits and links to the documentation. The app moves
+  to `qucs-s.html`, and its header logo links back to the landing page.
 - **Local limits measured** (`scripts/measure-limits.mjs`,
   docs/COMPATIBILITY.md "Local limits"): time and memory per transient
   point for both engines, and the 4 GB memory ceiling, where ngspice ends
   with a clear error instead of crashing.
+- Usage statistics without cookies (GoatCounter; respects Do Not Track and
+  Global Privacy Control): page views and one event per simulation engine
+  used, never circuit data (ADR-0017, docs/PRIVACY.md). Added by the Pages
+  workflow only when `GOATCOUNTER_CODE` is set.
+- The QProcess facade forwards `write()` to a launcher's input handler
+  (interactive programs; ADR-0014).
 - Smoke tests: optional `firefox-stock` project (a release Firefox over
   WebDriver BiDi, `QUCS_WEB_FIREFOX`); write-back tested with real file
-  handles (origin private file system); converter and Ctrl+V paste checks.
+  handles (origin private file system); converter, Ctrl+V paste, link,
+  shortcut, tool window and save prompt checks.
 
 ### Changed
+- **Saving asks only for a name.** Saving a document that has no file name
+  yet (Save, Save as, closing or simulating it) no longer opens a file dialog
+  on the virtual file system (`/home/web_user/QucsWorkspace`): a small prompt
+  asks for the name, and the document is saved in the open project or in
+  `QucsWorkspace`. *Open from browser storage* starts in `QucsWorkspace`.
+- **Tool windows stay above the schematic** (Tools menu): clicking the
+  schematic no longer hides them behind the main window, and choosing a tool
+  that is already open brings it to the front instead of opening a hidden
+  second copy. Windows larger than the page are fitted into it, so their
+  title bar and close button stay reachable.
+- Download sizes shown on the landing page, the loading screen and in the
+  user guide match what GitHub Pages actually serves (about 12 MB for the app;
+  simulators and Octave on first use).
 - ROADMAP: the remote-backend items (Phases 4 and 6) are marked as closed,
   won't do (ADR-0015); Q8 (Qucsator-RF in WebAssembly) is closed.
 - E15 (doubled keystrokes in Firefox) is closed as an artefact of
   Playwright's patched Firefox: a stock Firefox types correctly, and the
   persistence test passes there.
 
-### Known issues
-- *Ctrl+V* does not paste a schematic put on the clipboard by another tool
-  (for example filter synthesis); *Edit > Paste* does.
-
 ### Fixed
+- Closing the S-parameter Viewer & RF Circuit Synthesis no longer freezes
+  Qucs-S until the page is reloaded: deleting its window crashed WebAssembly
+  ("function signature mismatch"). The window is now kept hidden and opens
+  again as it was left.
+- The S-parameter viewer's window (about 1440 px wide) no longer opens with
+  its title bar outside a laptop-sized page.
+- Ctrl+V (Cmd+V) pastes in Firefox and Safari, also what a tool such as
+  filter synthesis put on the clipboard: Qt 6.10 never received the
+  browser's paste event there.
 - Docker/CI link failure `undefined symbol: qResourceFeatureZstd()`: the
   Tools menu resources are now generated with `rcc --no-zstd` (the Linux host
   rcc compresses with zstd, which the WASM Qt kit does not support).

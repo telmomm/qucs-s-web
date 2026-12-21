@@ -77,7 +77,7 @@ flowchart LR
 
 ## Status
 
-**Version 0.2.0 released; milestones M1–M4 and M8 reached.** The original
+**Version 0.3.0 released; milestones M1–M4 and M8 reached.** The original
 Qucs-S 26.1.1 GUI compiles to WebAssembly and runs in Chromium-based browsers
 and Firefox. What works today:
 

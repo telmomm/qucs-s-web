@@ -38,9 +38,13 @@ The *File* menu connects that copy with the files on your computer:
 | Action | What it does |
 |---|---|
 | **Open...** (Ctrl+O) | Opens files from your computer. They are copied into `QucsWorkspace` and opened. You can pick several files at once (a schematic with its subcircuits, symbols or `.lib` files), or a project `.zip`, which is unpacked |
-| **Open from browser storage...** | The usual Qucs-S Open dialog, on the virtual folder |
+| **Open from browser storage...** | The usual Qucs-S Open dialog, on the virtual folder (it starts in `QucsWorkspace`) |
 | **Save** (Ctrl+S) / **Save All** | Saves into browser storage. In Chrome and Edge, a file opened from your computer is **also written back to that file** (the browser asks for permission the first time) |
 | **Save as...** | Saves under a new name in browser storage |
+
+Saving a document that has no name yet (*Save*, *Save as*, closing it,
+simulating it) only asks for its **name**: there is no folder to choose. It
+is saved in the open project, or in `QucsWorkspace`.
 | **Save to computer...** | Saves the current document and puts a copy on your computer: a save dialog in Chrome and Edge (that file is then kept up to date by Save), a download in Firefox and Safari |
 
 Firefox and Safari cannot write to files on your computer: there, **Save**
@@ -128,9 +132,11 @@ The Qucs-S companion programs run inside the page, each in its own window:
 filter synthesis, active filter synthesis, line calculation, matching
 circuit, attenuator synthesis, power combining, the S-parameter viewer and
 RxCalc, plus the text editor and *Compact modelling > Build Verilog-A
-module*. Close a tool's window to end it. Results that a tool puts on the
-clipboard (for example a synthesized filter) paste into a schematic with
-*Edit > Paste* as on the desktop.
+module*. Tool windows stay above the schematic, so
+clicking the schematic does not hide them; choosing a tool that is already
+open brings its window to the front. Close a tool's window to end it.
+Results that a tool puts on the clipboard (for example a synthesized filter)
+paste into a schematic with *Edit > Paste* or Ctrl+V, as on the desktop.
 
 The *Data files converter* (Qucsator-RF's `qucsconv_rf`, compiled to
 WebAssembly) converts files in browser storage, for example a Touchstone or
@@ -156,6 +162,28 @@ press Enter (Page Up/Page Down recall previous commands).
   running other programs (`system`).
 - `exit` ends the session; open the window again to start a new one.
 
+## Keyboard shortcuts
+Qucs-S's shortcuts work as on the desktop, including Ctrl+C, Ctrl+X and
+Ctrl+V (Cmd on macOS), except those the browser keeps for itself: a web page
+never receives Ctrl+W (close tab), Ctrl+N (new window), Ctrl+PgUp/PgDn
+(switch tabs) and a few others. Those Qucs-S commands also answer to the same
+shortcut **with Alt added**, shown in the menus:
+
+| Command | Desktop | In the browser |
+|---|---|---|
+| Insert > Wire | Ctrl+W | **Ctrl+Alt+W** |
+| File > New | Ctrl+N | Ctrl+Alt+N |
+| Previous / next document | Ctrl+PgUp / Ctrl+PgDn | Ctrl+Alt+PgUp / Ctrl+Alt+PgDn |
+| Close all documents | Ctrl+Shift+Q | Ctrl+Alt+Shift+Q |
+| Project > New / Close | Ctrl+Shift+N / Ctrl+Shift+W | Ctrl+Alt+Shift+N / Ctrl+Alt+Shift+W |
+
+On macOS, Ctrl is Cmd and Alt is Option (Cmd+Option+W for a wire).
+
+To use the desktop shortcuts themselves, choose *View > Full Screen with
+Desktop Shortcuts* (F11) in Chrome or Edge: in full screen the browser lets
+Qucs-S have Ctrl+W, Ctrl+N and the others. Hold Esc to leave full screen.
+Firefox and Safari keep those shortcuts even in full screen.
+
 ## Not available in the browser
 - Printing (use *File > Export as image* and print the file).
 - External programs: SpiceOpus, parallel Xyce (MPI) and Qucs-RFLayout
@@ -163,10 +191,7 @@ press Enter (Page Up/Page Down recall previous commands).
 - OSDI / Verilog-A compiled models.
 
 ## Known issues
-See [COMPATIBILITY.md](COMPATIBILITY.md) and the issue tracker. In
-particular, *Ctrl+V* (Cmd+V on macOS) does not paste a schematic that
-another tool or program put on the clipboard (for example a synthesized
-filter): use *Edit > Paste*.
+See [COMPATIBILITY.md](COMPATIBILITY.md) and the issue tracker.
 
 Qucs-S Web is an independent project, not affiliated with or endorsed by the
 Qucs-S developers. Licences: the links in the app footer.

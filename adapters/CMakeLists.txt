@@ -17,12 +17,16 @@ if(EMSCRIPTEN)
     browser/qucsweb_unavailable.cpp
     browser/qucsweb_session.h
     browser/qucsweb_session.cpp
+    browser/qucsweb_shortcuts.h
+    browser/qucsweb_shortcuts.cpp
     filesystem/qucsweb_filesmenu.h
     filesystem/qucsweb_filesmenu.cpp
     filesystem/qucsweb_localfiles.h
     filesystem/qucsweb_localfiles.cpp
     filesystem/qucsweb_qucsapp.h
     filesystem/qucsweb_qucsapp.cpp
+    filesystem/qucsweb_savename.h
+    filesystem/qucsweb_savename.cpp
     simulation/qucsweb_sim_launcher.h
     simulation/qucsweb_sim_launcher.cpp
     octave/qucsweb_octave_launcher.h
@@ -39,6 +43,12 @@ target_include_directories(qucs_web_adapters PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 # ZlibPrivate: Qt's bundled zlib, used to inflate uploaded .zip projects.
 find_package(Qt6 REQUIRED COMPONENTS Widgets ZlibPrivate)
 target_link_libraries(qucs_web_adapters PUBLIC Qt6::Core Qt6::Widgets Qt6::ZlibPrivate)
+if(EMSCRIPTEN)
+  # GuiPrivate: QPA clipboard and key events, for Ctrl+V outside Chromium
+  # (browser/qucsweb_shortcuts.cpp).
+  find_package(Qt6 REQUIRED COMPONENTS GuiPrivate)
+  target_link_libraries(qucs_web_adapters PRIVATE Qt6::GuiPrivate)
+endif()
 target_compile_features(qucs_web_adapters PUBLIC cxx_std_17)
 # GNU Octave (octave-wasm/dist, built by octave-wasm/emscripten/build.sh):
 # View > Octave Window is enabled only when the build ships it.

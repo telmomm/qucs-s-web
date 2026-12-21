@@ -4,11 +4,29 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: Se
 ## [Unreleased]
 
 ### Changed
+- **Saving asks only for a name.** Saving a document that has no file name
+  yet (Save, Save as, closing or simulating it) no longer opens a file dialog
+  on the virtual file system (`/home/web_user/QucsWorkspace`): a small prompt
+  asks for the name, and the document is saved in the open project or in
+  `QucsWorkspace`. *Open from browser storage* starts in `QucsWorkspace`.
+- **Tool windows stay above the schematic** (Tools menu): clicking the
+  schematic no longer hides them behind the main window, and choosing a tool
+  that is already open brings it to the front instead of opening a hidden
+  second copy.
 - Download sizes shown on the landing page, the loading screen and in the
   user guide match what GitHub Pages actually serves (about 12 MB for the app;
   simulators and Octave on first use).
 
+### Fixed
+- Ctrl+V (Cmd+V) pastes in Firefox and Safari, also what a tool such as
+  filter synthesis put on the clipboard: Qt 6.10 never received the
+  browser's paste event there.
+
 ### Added
+- **Shortcuts the browser keeps for itself** (Ctrl+W closes the tab, Ctrl+N,
+  Ctrl+PgUp/PgDn, ...) also answer with Alt added: Ctrl+Alt+W draws a wire
+  (Cmd+Option+W on macOS). *View > Full Screen with Desktop Shortcuts* (F11)
+  lets Chrome and Edge pass the desktop shortcuts themselves to Qucs-S.
 - **Xyce runs in the browser** (`xyce-wasm/`, ADR-0016): Xyce 7.10.0
   (serial), Trilinos 14.4.0, SuiteSparse AMD and CLAPACK compiled to
   WebAssembly with native exceptions. Select *Xyce* in the simulator

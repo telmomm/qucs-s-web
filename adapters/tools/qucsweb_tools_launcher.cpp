@@ -95,6 +95,46 @@ private:
     bool m_done = false;
 };
 
+// Qucs-S's main window (QucsApp), the tools' transient parent.
+QWidget *qucsMainWindow()
+{
+    const auto widgets = QApplication::topLevelWidgets();
+    for (QWidget *w : widgets)
+        if (qstrcmp(w->metaObject()->className(), "QucsApp") == 0)
+            return w;
+    return nullptr;
+}
+
+// On the desktop a tool is a separate program in its own window. Here every
+// window shares the page, and Qucs-S's main window fills it: clicking the
+// schematic would raise the main window over the tool, which then seems to
+// have vanished. A Qt::Tool window with the main window as its parent stays
+// above it (Qt's WebAssembly window stack keeps such windows above their
+// transient parent), and can still be moved and closed.
+void keepAboveMainWindow(QWidget *window)
+{
+    QWidget *main = qucsMainWindow();
+    if (!main || window == main)
+        return;
+    const QPoint pos = window->pos();
+    const Qt::WindowFlags flags = (window->windowFlags() & ~Qt::WindowType_Mask) | Qt::Tool;
+    window->setParent(main, flags);   // hides the window
+    window->move(pos);
+    window->showNormal();
+    window->raise();
+    window->activateWindow();
+}
+
+// The open main window of a tool, if any.
+QWidget *openWindow(const char *toolId)
+{
+    const auto windows = appProxy(toolId)->windows();
+    for (QWidget *w : windows)
+        if (w->isVisible() && w->parentWidget() == qucsMainWindow())
+            return w;
+    return nullptr;
+}
+
 bool launch(QProcess &process)
 {
     const QString base = QFileInfo(process.program()).fileName();
@@ -102,6 +142,21 @@ bool launch(QProcess &process)
         if (base != QLatin1String(tool.program))
             continue;
         process.qucswebSetRunning();
+        // Already open: bring it to the front instead of opening a second
+        // copy. This "process" ends at once (after launchTool() has seen it
+        // start).
+        if (QWidget *open = openWindow(tool.id)) {
+            open->showNormal();
+            open->raise();
+            open->activateWindow();
+            QPointer<QProcess> p(&process);
+            QTimer::singleShot(0, qApp, [p] {
+                if (p)
+                    p->qucswebFinish(0, QProcess::NormalExit);
+            });
+            qInfo("Qucs-S Web: tool %s raised", tool.id);
+            return true;
+        }
         g_launching = &process;
         QWidget *window = tool.start(process.arguments());
         g_launching = nullptr;
@@ -109,6 +164,7 @@ bool launch(QProcess &process)
             process.qucswebFinish(1, QProcess::NormalExit);
             return true;
         }
+        keepAboveMainWindow(window);
         qInfo("Qucs-S Web: tool %s opened", tool.id);
         QPointer<QWidget> w(window);
         // QucsApp kills its tools when it exits: close the window instead.

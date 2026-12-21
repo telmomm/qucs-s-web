@@ -87,10 +87,9 @@ test.describe('functional', () => {
 
   for (const how of ['Edit > Paste', 'Ctrl+V']) test(`filter synthesis: calculate, close, paste the filter into the schematic (${how})`, async ({ page, browserName }, testInfo) => {
     test.skip(browserName !== 'chromium', 'clipboard permissions are Chromium-only in Playwright');
-    // Ctrl/Cmd+V: the browser delivers the "paste" event with the schematic
-    // text (checked), but nothing is pasted; Edit > Paste works. Known issue
-    // (docs/COMPATIBILITY.md); kept to detect a fix.
-    test.fixme(how === 'Ctrl+V', 'Ctrl+V does not paste an external clipboard schematic; use Edit > Paste');
+    // Ctrl/Cmd+V: Playwright's headless Chromium shell has no window.chrome,
+    // so Qt takes the Firefox path, where the paste event reaches Qt through
+    // web/runtime/qucs-web-keys.js and adapters/browser/qucsweb_shortcuts.cpp.
     const { step, toolsMenu, opened, logs } = await start(page, testInfo);
     await step('01-tools-menu', toolsMenu);
     await step('02-filter', () => page.mouse.click(400, UI.toolsItem.filterSynthesis));

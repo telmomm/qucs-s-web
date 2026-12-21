@@ -34,7 +34,10 @@ QWidget *startSparViewer(const QStringList &args)
         else if (info.isFile())
             w->addFile(info);
     }
-    adoptWindow(QUCSWEB_TOOL_ID, w, [w] { saveApplSettings(w); });
+    // Kept when closed: deleting the viewer crashes WebAssembly ("function
+    // signature mismatch" in its destruction), which the desktop program,
+    // ending with the viewer never deleted, does not reach.
+    adoptWindow(QUCSWEB_TOOL_ID, w, [w] { saveApplSettings(w); }, OnClose::Keep);
     w->showNormal();   // show() maximizes top-level windows on WebAssembly
     w->raise();
     w->resize(QSize(1200, 650));

@@ -16,6 +16,7 @@
 #include <QtCore/QPointer>
 #include <QtCore/QProcess>
 #include <QtCore/QTimer>
+#include <QtGui/QScreen>
 #include <QtWidgets/QApplication>
 #include <QtWidgets/QMessageBox>
 #include <QtWidgets/QWidget>
@@ -49,15 +50,36 @@ QHash<QString, ToolAppProxy *> &proxies()
 // The QProcess whose start() is opening a tool right now (see launch()).
 QPointer<QProcess> g_launching;
 
+class CloseWatcher;
+QHash<QWidget *, CloseWatcher *> &watchers()
+{
+    static QHash<QWidget *, CloseWatcher *> map;
+    return map;
+}
+
 // Watches a tool's main window: once it has been closed, runs the tool's
-// close actions, finishes the "process" and deletes the window.
+// close actions, finishes the "process" and deletes the window (or, for
+// OnClose::Keep, leaves it hidden for the next launch).
 class CloseWatcher : public QObject
 {
 public:
-    CloseWatcher(const char *id, QWidget *window, QProcess *process, std::function<void()> onClose)
-        : QObject(window), m_id(id), m_window(window), m_process(process), m_onClose(std::move(onClose))
+    CloseWatcher(const char *id, QWidget *window, QProcess *process, std::function<void()> onClose,
+                 OnClose then)
+        : QObject(window), m_id(id), m_window(window), m_process(process),
+          m_onClose(std::move(onClose)), m_then(then)
     {
         window->installEventFilter(this);
+        watchers().insert(window, this);
+    }
+    ~CloseWatcher() override { watchers().remove(watchers().key(this)); }
+
+    bool keeps() const { return m_then == OnClose::Keep; }
+
+    // A kept window opened again by a new "process".
+    void reopen(QProcess *process)
+    {
+        m_process = process;
+        m_done = false;
     }
 
 protected:
@@ -85,13 +107,16 @@ private:
         qInfo("Qucs-S Web: tool %s closed", m_id);
         if (m_process)
             m_process->qucswebFinish(0, QProcess::NormalExit);
-        m_window->deleteLater();
+        m_process = nullptr;
+        if (m_then == OnClose::Delete)
+            m_window->deleteLater();
     }
 
     const char *m_id;
     QPointer<QWidget> m_window;
     QPointer<QProcess> m_process;
     std::function<void()> m_onClose;
+    OnClose m_then;
     bool m_done = false;
 };
 
@@ -103,6 +128,31 @@ QWidget *qucsMainWindow()
         if (qstrcmp(w->metaObject()->className(), "QucsApp") == 0)
             return w;
     return nullptr;
+}
+
+// Keeps a tool's window, title bar included, within the page. Some tools'
+// layouts ask for more than a laptop's page (the S-parameter viewer, about
+// 1440 px wide): the title bar and its close button then end up out of
+// reach, as a page has no window manager to move them back. An explicit,
+// smaller minimum size overrides the layout's; the contents get tighter.
+void fitOnScreen(QWidget *window)
+{
+    QScreen *screen = window->screen();
+    if (!screen)
+        return;
+    const QRect avail = screen->availableGeometry();
+    const QRect frame = window->frameGeometry();
+    const QSize margins = frame.size() - window->size();   // title bar, borders
+    const QSize room = avail.size() - margins;
+    if (frame.width() > avail.width() || frame.height() > avail.height()) {
+        // Zero would not count as explicit: keep a small, real minimum.
+        window->setMinimumSize(QSize(640, 400).boundedTo(room));
+        window->resize(window->size().boundedTo(room));
+    }
+    QRect f = window->frameGeometry();
+    f.moveLeft(qBound(avail.left(), f.left(), qMax(avail.left(), avail.right() - f.width() + 1)));
+    f.moveTop(qBound(avail.top(), f.top(), qMax(avail.top(), avail.bottom() - f.height() + 1)));
+    window->move(f.topLeft());
 }
 
 // On the desktop a tool is a separate program in its own window. Here every
@@ -121,18 +171,37 @@ void keepAboveMainWindow(QWidget *window)
     window->setParent(main, flags);   // hides the window
     window->move(pos);
     window->showNormal();
+    fitOnScreen(window);
     window->raise();
     window->activateWindow();
 }
 
-// The open main window of a tool, if any.
-QWidget *openWindow(const char *toolId)
+// The main window of a tool that is open (visible), or closed but kept.
+QWidget *toolWindow(const char *toolId, bool visible)
 {
     const auto windows = appProxy(toolId)->windows();
     for (QWidget *w : windows)
-        if (w->isVisible() && w->parentWidget() == qucsMainWindow())
+        if (w->isVisible() == visible && w->parentWidget() == qucsMainWindow()
+            && (visible || (watchers().contains(w) && watchers().value(w)->keeps())))
             return w;
     return nullptr;
+}
+
+void showOnTop(QWidget *window)
+{
+    window->showNormal();
+    window->raise();
+    window->activateWindow();
+}
+
+// QucsApp kills its tools when it exits: close the window instead.
+void closeOnCancel(QProcess &process, QWidget *window)
+{
+    QPointer<QWidget> w(window);
+    process.qucswebSetCancelHandler([w] {
+        if (w)
+            w->close();
+    });
 }
 
 bool launch(QProcess &process)
@@ -145,16 +214,22 @@ bool launch(QProcess &process)
         // Already open: bring it to the front instead of opening a second
         // copy. This "process" ends at once (after launchTool() has seen it
         // start).
-        if (QWidget *open = openWindow(tool.id)) {
-            open->showNormal();
-            open->raise();
-            open->activateWindow();
+        if (QWidget *open = toolWindow(tool.id, true)) {
+            showOnTop(open);
             QPointer<QProcess> p(&process);
             QTimer::singleShot(0, qApp, [p] {
                 if (p)
                     p->qucswebFinish(0, QProcess::NormalExit);
             });
             qInfo("Qucs-S Web: tool %s raised", tool.id);
+            return true;
+        }
+        // Closed but kept (OnClose::Keep): show it again, as it was left.
+        if (QWidget *kept = toolWindow(tool.id, false)) {
+            watchers().value(kept)->reopen(&process);
+            showOnTop(kept);
+            closeOnCancel(process, kept);
+            qInfo("Qucs-S Web: tool %s opened again", tool.id);
             return true;
         }
         g_launching = &process;
@@ -166,12 +241,7 @@ bool launch(QProcess &process)
         }
         keepAboveMainWindow(window);
         qInfo("Qucs-S Web: tool %s opened", tool.id);
-        QPointer<QWidget> w(window);
-        // QucsApp kills its tools when it exits: close the window instead.
-        process.qucswebSetCancelHandler([w] {
-            if (w)
-                w->close();
-        });
+        closeOnCancel(process, window);
         return true;
     }
     return false;   // not a tool: another launcher, or FailedToStart
@@ -263,12 +333,12 @@ void toolExit(const char *toolId, int code)
               toolId, code);
 }
 
-void adoptWindow(const char *toolId, QWidget *window, std::function<void()> onClose)
+void adoptWindow(const char *toolId, QWidget *window, std::function<void()> onClose, OnClose then)
 {
     if (!window)
         return;
     appProxy(toolId)->addWindow(window);
-    new CloseWatcher(toolId, window, g_launching, std::move(onClose));
+    new CloseWatcher(toolId, window, g_launching, std::move(onClose), then);
 }
 
 void installToolsLauncher()

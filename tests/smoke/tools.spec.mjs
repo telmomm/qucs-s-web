@@ -164,3 +164,26 @@ test.describe('functional', () => {
     expect(lib).toMatch(/<Diode D1N4148_ .*"2\.52n"/);
   });
 });
+
+test.describe('S-parameter viewer', () => {
+  // Its layout asks for about 1440 px: the launcher fits the window, title
+  // bar and close button included, into this 1280 px page.
+  test('fits the page, closes without crashing and opens again (the window is kept)', async ({ page }, testInfo) => {
+    // Deleting the viewer crashed WebAssembly ("function signature mismatch")
+    // and left Qucs-S frozen; adapters/tools keeps its window instead.
+    const { step, toolsMenu, logs } = await start(page, testInfo);
+    page.on('pageerror', (e) => logs.push(`PAGEERROR ${e}`));
+    const count = (s) => logs.filter((l) => l.includes(s)).length;
+    for (const round of [1, 2]) {
+      await step(`0${round}-tools-menu`, toolsMenu);
+      await step(`0${round}-opened`, () => page.mouse.click(400, UI.toolsItem.sparViewer));
+      await expect.poll(() => count('tool sparviewer opened'), { timeout: 20_000 }).toBe(round);
+      await waitForQtIdle(page);
+      await step(`0${round}-closed`, () => page.mouse.click(1265, 53));   // title-bar close
+      await expect.poll(() => count('tool sparviewer closed'), { timeout: 10_000 }).toBe(round);
+    }
+    expect(count('tool sparviewer opened again')).toBe(1);
+    await step('03-still-responsive', toolsMenu);
+    expect(logs.filter((l) => l.startsWith('PAGEERROR'))).toEqual([]);
+  });
+});

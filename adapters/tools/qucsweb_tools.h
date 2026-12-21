@@ -56,10 +56,18 @@ private:
 ToolAppProxy *appProxy(const char *toolId);
 void toolExit(const char *toolId, int code);
 
+// What happens to a tool's main window once it has been closed.
+enum class OnClose {
+    Delete,   // deleted; the next launch opens a new one
+    // Hidden and shown again by the next launch. For tools whose destructor
+    // is unsafe: on the desktop it never runs, as the program just exits.
+    Keep,
+};
+
 // Called by a tool's start function with its new main window. onClose runs
-// once the window has been closed (e.g. to save the tool's settings); the
-// window is then deleted.
-void adoptWindow(const char *toolId, QWidget *window, std::function<void()> onClose = {});
+// each time the window has been closed (e.g. to save the tool's settings).
+void adoptWindow(const char *toolId, QWidget *window, std::function<void()> onClose = {},
+                 OnClose then = OnClose::Delete);
 
 // Start functions, one per tool (adapters/tools/start/*.cpp). They return the
 // tool's main window, already shown.
